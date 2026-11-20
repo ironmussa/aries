@@ -53,3 +53,41 @@ jobs:
       - run: go build ./...
       - run: go vet ./...
       - run: go test -p 1 -count=1 ./...
+
+  metrics:
+    name: Metrics (dbt on DuckDB and ClickHouse)
+    runs-on: ubuntu-latest
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:25.8
+        env:
+          CLICKHOUSE_PASSWORD: ci
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports:
+          - 8123:8123
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8123/ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ARIES_CLICKHOUSE_URL: http://localhost:8123
+      ARIES_CLICKHOUSE_PASSWORD: ci
+    defaults:
+      run:
+        working-directory: metrics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: metrics/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: ./tools/ci.sh
