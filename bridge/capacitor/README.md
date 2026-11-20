@@ -11,9 +11,9 @@ An optional Capacitor plugin (Android) that gives the [Aries TypeScript SDK](../
 Its only native dependency is Google's small Install Referrer library. It does not bring in any ad, billing or analytics SDK.
 
 **Status:**
-- Done: durable state, lifecycle and Install Referrer. These are built and unit-tested (JVM tests for the referrer logic, TypeScript tests against the real SDK).
+- Done: durable state (with migration from WebView storage), lifecycle, Install Referrer, and the AppLovin MAX, Play Billing and App Check adapters. These are built and unit-tested (JVM tests, and TypeScript tests against the real SDK and its validator).
 - Not yet verified on a device.
-- Planned: adapters for Google UMP consent, App Check, AppLovin MAX revenue and Play Billing purchases. They will take the objects your app already has, so the bridge never forces those SDKs on an app.
+- Planned: Google UMP consent.
 
 ## Install
 
@@ -40,15 +40,34 @@ const aries = await Aries.init({
   audience: "general",
   store: bridge?.store,
   lifecycle: bridge?.lifecycle,
+  getAttestation: bridge?.getAttestation, // App Check, when the app uses it
 });
-await bridge?.attach(aries); // reports the Play Install Referrer
+await bridge?.attach(aries); // Install Referrer, plus the native adapters below
 ```
 
 Call `attach` on every launch. The SDK sends `install_attribution` once per install, keeps it until analytics consent is granted, and leaves out the raw referrer and `gclid` unless ad consent is granted and the audience is `general`.
 
 ### Moving an existing install to the bridge
 
-The SDK reads its state from the store you pass. An app that already ran Aries without the bridge starts a new `install_id` the first time it uses the bridge, because the old one is in WebView storage. Adopt the bridge before the first release with Aries, or accept one new install per existing player.
+An app that already ran Aries without the bridge keeps its state. When a key is missing from native storage, the bridge reads it once from the WebView localStorage the SDK used before, copies it, and from then on uses native storage. The install keeps its `install_id`, `seq` and session. The WebView copy is left in place. Pass `createAriesBridge({ legacyStore: null })` to start fresh instead.
+
+## Native adapters
+
+Each adapter is one call from code your app already has. The bridge compiles against these SDKs but does not package them: your app brings its own, and an app without one of them never loads that adapter.
+
+| Adapter | Call it from | Aries event |
+|---|---|---|
+| AppLovin MAX | `MaxAdRevenueListener.onAdRevenuePaid(ad)`: `AriesMax.adRevenue(ad);` | `ad_impression` with revenue (USD) and its precision. A revenue of -1 (unknown) gives an impression without revenue. |
+| Play Billing | Once a purchase is `PURCHASED` and verified: `AriesBilling.purchase(purchase, productDetails, "consumable", "server");` | `purchase`. Play does not say whether a product is consumable, so you pass it; `validation` is `server`, `local` or `none`. `transaction_ref` is `play:` plus the SHA-256 of the purchase token, which never leaves the device. |
+| Firebase App Check | Nothing: install your App Check provider (for example Play Integrity) as usual | `getAttestation` returns tokens. The collector verifies them for apps registered with `attestation: firebase_app_check`. |
+
+```java
+import io.github.argenisleon.aries.capacitor.AriesMax;
+
+ad.setRevenueListener(maxAd -> AriesMax.adRevenue(maxAd));
+```
+
+Events sent before `attach` (for example an impression during startup) are kept natively and delivered when `attach` runs. Send each fact once: if your app already reports purchases to Aries from JavaScript, do not also call `AriesBilling`.
 
 ## What the plugin does natively
 

@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   <li>{@code getLifecycleState} and the {@code lifecycle} event: Android's onResume and
  *       onPause, which fire even when the page's visibility events do not.</li>
  *   <li>{@code getInstallReferrer}: the Google Play Install Referrer, read once and kept.</li>
+ *   <li>{@code getAttestation}: a Firebase App Check token, when the app uses App Check.</li>
+ *   <li>Events {@code adRevenue} and {@code purchase}, from {@link AriesMax} and {@link AriesBilling}.</li>
  * </ul>
  */
 @CapacitorPlugin(name = "Aries")
@@ -31,7 +33,39 @@ public class AriesPlugin extends Plugin {
     static final String REFERRER_PREFS = "aries_install_referrer";
     static final long REFERRER_TIMEOUT_MS = 10_000;
 
+    private static volatile AriesPlugin current;
     private volatile boolean foreground = true;
+
+    @Override
+    public void load() {
+        current = this;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (current == this) current = null;
+    }
+
+    /**
+     * Sends an adapter event to JavaScript. Retained until a listener reads it, so events from
+     * before the SDK started are not lost. Dropped when no bridge is loaded.
+     */
+    static void emit(String event, JSObject data) {
+        AriesPlugin plugin = current;
+        if (plugin != null) plugin.notifyListeners(event, data, true);
+    }
+
+    // --- Attestation -------------------------------------------------------------------------
+
+    @PluginMethod
+    public void getAttestation(PluginCall call) {
+        try {
+            AriesAppCheck.token(call);
+        } catch (NoClassDefFoundError | IllegalStateException e) {
+            // No Firebase App Check in this app, or Firebase not initialized.
+            call.resolve(new JSObject().put("token", JSObject.NULL));
+        }
+    }
 
     // --- Durable SDK state -------------------------------------------------------------------
 

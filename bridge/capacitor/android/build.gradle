@@ -40,5 +40,13 @@ dependencies {
     implementation project(':capacitor-android')
     // Small Google library for the Play Install Referrer; no other runtime dependency.
     implementation 'com.android.installreferrer:installreferrer:2.2'
+    // Adapters: compiled against, never packaged. The app brings its own copies; an app
+    // without one of them never loads that adapter's class.
+    compileOnly 'com.applovin:applovin-sdk:13.7.0'
+    compileOnly 'com.android.billingclient:billing:9.1.0'
+    compileOnly platform('com.google.firebase:firebase-bom:35.2.0')
+    compileOnly 'com.google.firebase:firebase-appcheck'
     testImplementation "junit:junit:$junitVersion"
+    // The adapter tests call pure helpers only; Billing is on the test classpath for linking.
+    testImplementation 'com.android.billingclient:billing:9.1.0'
 }

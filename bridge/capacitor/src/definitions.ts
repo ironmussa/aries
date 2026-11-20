@@ -11,7 +11,33 @@ export interface AriesNativePlugin {
    * `available` is false when Play has no referrer or the service could not be reached.
    */
   getInstallReferrer(): Promise<InstallReferrer>;
+  /** A Firebase App Check token, or null when the app does not use App Check. */
+  getAttestation(): Promise<{ token: string | null }>;
   addListener(event: "lifecycle", listener: (event: { state: "foreground" | "background" }) => void): Promise<{ remove: () => Promise<void> }>;
+  /** From `AriesMax.adRevenue(MaxAd)`. */
+  addListener(event: "adRevenue", listener: (event: NativeAdRevenue) => void): Promise<{ remove: () => Promise<void> }>;
+  /** From `AriesBilling.purchase(...)`. */
+  addListener(event: "purchase", listener: (event: NativePurchase) => void): Promise<{ remove: () => Promise<void> }>;
+}
+
+/** One paid impression as AppLovin MAX reports it. Revenue in USD. */
+export interface NativeAdRevenue {
+  format: string;
+  placement: string;
+  adUnit: string;
+  network: string;
+  revenue: number;
+  precision: string;
+}
+
+/** One Play Billing purchase. `transactionRef` is `play:` + SHA-256 of the purchase token. */
+export interface NativePurchase {
+  productId: string;
+  productType: string;
+  priceMicros: number;
+  currency: string;
+  transactionRef: string;
+  validation: string;
 }
 
 export interface InstallReferrer {
