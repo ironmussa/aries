@@ -1,0 +1,662 @@
+{
+  "genre": "Match-3 / puzzle",
+  "notes": "Levels are attempts with win or fail. Lives and coins are currencies; the rewarded ad grants extra moves.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": true
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "onboarding_step",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "tutorial",
+        "step_index": 1,
+        "step_name": "swap_tiles",
+        "status": "complete"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "onboarding_step",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "tutorial",
+        "step_index": 2,
+        "step_name": "make_combo",
+        "status": "complete"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-7198-7004-8004-000000000004",
+      "event_name": "onboarding_step",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580015000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "tutorial",
+        "step_index": 3,
+        "step_name": "use_booster",
+        "status": "complete"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-8520-7005-8005-000000000005",
+      "event_name": "attempt_start",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580020000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "level": 1
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-6f80-7006-8006-000000000006",
+      "event_name": "attempt_end",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580080000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "win",
+        "duration_ms": 45000,
+        "score": 1200
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-8308-7007-8007-000000000007",
+      "event_name": "currency_change",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580085000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "coins",
+        "direction": "gain",
+        "amount": 50,
+        "balance_after": 150,
+        "reason": "level_reward"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-9690-7008-8008-000000000008",
+      "event_name": "attempt_start",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580090000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0002"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "level": 2
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-80f0-7009-8009-000000000009",
+      "event_name": "attempt_end",
+      "seq": 9,
+      "time": {
+        "client_ts": 1763580150000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0002"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "fail",
+        "duration_ms": 70000,
+        "completion": 0.8
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-9478-700a-800a-00000000000a",
+      "event_name": "currency_change",
+      "seq": 10,
+      "time": {
+        "client_ts": 1763580155000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "lives",
+        "direction": "spend",
+        "amount": 1,
+        "balance_after": 4,
+        "reason": "level_failed"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-a800-700b-800b-00000000000b",
+      "event_name": "ad_offer",
+      "seq": 11,
+      "time": {
+        "client_ts": 1763580160000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "placement": "extra_moves",
+        "format": "rewarded",
+        "accepted": true
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-bb88-700c-800c-00000000000c",
+      "event_name": "ad_impression",
+      "seq": 12,
+      "time": {
+        "client_ts": 1763580165000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "format": "rewarded",
+        "placement": "extra_moves",
+        "network": "example_network",
+        "revenue": 0.01,
+        "revenue_currency": "USD",
+        "revenue_precision": "estimated"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-cf10-700d-800d-00000000000d",
+      "event_name": "ad_reward",
+      "seq": 13,
+      "time": {
+        "client_ts": 1763580170000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "placement": "extra_moves",
+        "verification": "client"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-e298-700e-800e-00000000000e",
+      "event_name": "attempt_start",
+      "seq": 14,
+      "time": {
+        "client_ts": 1763580175000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0003"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "level": 2
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d92-ccf8-700f-800f-00000000000f",
+      "event_name": "attempt_end",
+      "seq": 15,
+      "time": {
+        "client_ts": 1763580235000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001",
+        "attempt_id": "attempt-match3-0003"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "win",
+        "duration_ms": 80000,
+        "score": 1500
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d92-e080-7010-8010-000000000010",
+      "event_name": "milestone",
+      "seq": 16,
+      "time": {
+        "client_ts": 1763580240000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "milestone_type": "content_unlock",
+        "value": "world_2"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d92-f408-7011-8011-000000000011",
+      "event_name": "session_end",
+      "seq": 17,
+      "time": {
+        "client_ts": 1763580245000
+      },
+      "identity": {
+        "install_id": "install-match3-0001",
+        "session_id": "session-match3-0001"
+      },
+      "app": {
+        "app_id": "com.example.match3",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 420000
+      }
+    }
+  ]
+}

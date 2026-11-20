@@ -1,0 +1,440 @@
+{
+  "genre": "RPG / gacha",
+  "notes": "A gacha pull is a currency spend and an item gain sharing one transaction_id; rarity goes in context. Battles are attempts.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": false
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "currency_change",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "gems",
+        "direction": "spend",
+        "amount": 300,
+        "balance_after": 120,
+        "reason": "gacha_pull",
+        "transaction_id": "tx-pull-0001"
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "item_change",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "hero_valkyrie",
+        "item_type": "hero",
+        "direction": "gain",
+        "quantity": 1,
+        "reason": "gacha_pull",
+        "transaction_id": "tx-pull-0001",
+        "context": {
+          "rarity": "ssr",
+          "banner": "launch"
+        }
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-7198-7004-8004-000000000004",
+      "event_name": "attempt_start",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580015000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001",
+        "attempt_id": "attempt-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "dungeon": "crypt",
+          "floor": 5
+        }
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-5bf8-7005-8005-000000000005",
+      "event_name": "attempt_end",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580075000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001",
+        "attempt_id": "attempt-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "win",
+        "duration_ms": 210000
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-6f80-7006-8006-000000000006",
+      "event_name": "milestone",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580080000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "milestone_type": "player_level",
+        "value": 15
+      },
+      "state": {
+        "player_level": 14,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-8308-7007-8007-000000000007",
+      "event_name": "offer_shown",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580085000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "offer_id": "level_15_pack",
+        "product_ids": [
+          "gems_1000"
+        ],
+        "trigger": "system"
+      },
+      "state": {
+        "player_level": 15,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-9690-7008-8008-000000000008",
+      "event_name": "purchase",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580090000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "product_id": "gems_1000",
+        "product_type": "consumable",
+        "price_micros": 19990000,
+        "currency": "BRL",
+        "transaction_ref": "GPA.4444-5555-6666-77777",
+        "validation": "server"
+      },
+      "state": {
+        "player_level": 15,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-aa18-7009-8009-000000000009",
+      "event_name": "currency_change",
+      "seq": 9,
+      "time": {
+        "client_ts": 1763580095000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "gems",
+        "direction": "gain",
+        "amount": 1000,
+        "balance_after": 1120,
+        "reason": "purchase"
+      },
+      "state": {
+        "player_level": 15,
+        "spend_tier": "low"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-bda0-700a-800a-00000000000a",
+      "event_name": "session_end",
+      "seq": 10,
+      "time": {
+        "client_ts": 1763580100000
+      },
+      "identity": {
+        "install_id": "install-rpg_gacha-0001",
+        "session_id": "session-rpg_gacha-0001"
+      },
+      "app": {
+        "app_id": "com.example.rpg",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 900000
+      },
+      "state": {
+        "player_level": 15,
+        "spend_tier": "mid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "genre": "Racing",
+  "notes": "Races are attempts with rank. The lap time is placed in score, where lower is better; see the genre matrix.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": false
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "tech.load",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "phase": "track",
+        "duration_ms": 3100
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "attempt_start",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001",
+        "attempt_id": "attempt-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "track": "harbor",
+          "car": "rally_01"
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-4870-7004-8004-000000000004",
+      "event_name": "attempt_end",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580070000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001",
+        "attempt_id": "attempt-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "win",
+        "duration_ms": 92341,
+        "rank": 1,
+        "rank_total": 8,
+        "score": 92.341
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-5bf8-7005-8005-000000000005",
+      "event_name": "tech.performance",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580075000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "window_ms": 60000,
+        "fps_p50": 59.8,
+        "fps_p5": 52.0
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-6f80-7006-8006-000000000006",
+      "event_name": "attempt_start",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580080000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001",
+        "attempt_id": "attempt-racing-0002"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "track": "canyon",
+          "car": "rally_01"
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-59e0-7007-8007-000000000007",
+      "event_name": "attempt_end",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580140000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001",
+        "attempt_id": "attempt-racing-0002"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "quit",
+        "duration_ms": 40000
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-6d68-7008-8008-000000000008",
+      "event_name": "session_end",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580145000
+      },
+      "identity": {
+        "install_id": "install-racing-0001",
+        "session_id": "session-racing-0001"
+      },
+      "app": {
+        "app_id": "com.example.racing",
+        "app_version": "1.0.0",
+        "store": "apple_app_store",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "ios",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 360000
+      }
+    }
+  ]
+}

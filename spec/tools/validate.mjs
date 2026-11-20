@@ -100,6 +100,51 @@ for (const path of listJson(join(examplesDir, "invalid"))) {
   report(errors.length > 0, basename(path), errors.length ? `rejected: ${errors[0]}` : `accepted, but should fail: ${description}`);
 }
 
+// Genre sequences: every event must be valid, and the sequence must respect the
+// ordering rules a producer guarantees within one install.
+function sequenceErrors(events) {
+  const errors = [];
+  const open = new Map(); // attempt_id -> index of attempt_start
+  let current = null; // attempt in progress
+  events.forEach((e, i) => {
+    const at = `event ${i + 1} (${e.event_name})`;
+    if (i > 0) {
+      const prev = events[i - 1];
+      if (e.seq !== prev.seq + 1) errors.push(`${at}: seq ${e.seq} does not follow ${prev.seq}`);
+      if (e.identity.install_id !== prev.identity.install_id) errors.push(`${at}: install_id changes within the sequence`);
+      if (e.time.client_ts < prev.time.client_ts) errors.push(`${at}: client_ts goes backwards`);
+    }
+    const id = e.identity.attempt_id;
+    if (e.event_name === "attempt_start") {
+      if (current) errors.push(`${at}: starts an attempt while ${current} is still open`);
+      if (open.has(id)) errors.push(`${at}: attempt_id ${id} reused`);
+      open.set(id, i);
+      current = id;
+    } else if (e.event_name === "attempt_end") {
+      if (!open.has(id)) errors.push(`${at}: attempt_end without attempt_start for ${id}`);
+      open.delete(id);
+      current = null;
+    } else if (current && id !== current) {
+      errors.push(`${at}: created during attempt ${current} but carries attempt_id ${id ?? "none"}`);
+    } else if (!current && id) {
+      errors.push(`${at}: carries attempt_id ${id} outside an attempt`);
+    }
+  });
+  for (const id of open.keys()) errors.push(`attempt ${id} has no attempt_end`);
+  return errors;
+}
+
+console.log(`\nAries ${version}: genre sequences`);
+for (const path of listJson(join(examplesDir, "genres"))) {
+  const { events } = readJson(path);
+  const errors = events.flatMap((e, i) => {
+    covered.add(e.event_name?.startsWith("custom.") ? "custom" : e.event_name);
+    return check(e).map((msg) => `event ${i + 1} (${e.event_name}): ${msg}`);
+  });
+  errors.push(...sequenceErrors(events));
+  report(errors.length === 0, `${basename(path)} (${events.length} events)`, errors.join("\n       "));
+}
+
 console.log(`\nAries ${version}: schema coverage`);
 for (const path of listJson(join(schemaDir, "events"))) {
   const name = basename(path, ".json");

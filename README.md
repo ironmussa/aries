@@ -36,7 +36,7 @@ To run the schema test suite (Node.js 20 or later):
 cd spec && npm install && npm test
 ```
 
-The suite checks that every example in `spec/v0.1/examples/valid/` passes, that every case in `spec/v0.1/examples/invalid/` (a valid event plus an RFC 6902 JSON Patch) is rejected, and that every event schema has at least one valid example.
+The suite checks that every example in `spec/v0.1/examples/valid/` passes, that the 7 reference-genre sequences in `spec/v0.1/examples/genres/` are valid and well ordered, that every case in `spec/v0.1/examples/invalid/` (a valid event plus an RFC 6902 JSON Patch) is rejected, and that every event schema has at least one valid example.
 
 Schemas cover structure only. Receiver behaviors such as deduplication, setting `server_ts`, removing `device.ad_id` and dropping events without consent are tested in the collector.
 

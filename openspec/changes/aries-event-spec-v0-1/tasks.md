@@ -21,8 +21,8 @@
 
 ## 4. Genre conformance
 
-- [ ] 4.1 Write one example event sequence per reference genre (match-3, idle, roguelike, battle royale, RPG/gacha, racing, sandbox) under `spec/v0.1/examples/genres/` and verify every sequence passes the schema suite from 3.3
-- [ ] 4.2 Record any genre where a primitive needed a workaround in `spec/v0.1/genre-matrix.md` and verify each workaround is either resolved in the spec or logged as an open item for v0.2
+- [x] 4.1 Write one example event sequence per reference genre (match-3, idle, roguelike, battle royale, RPG/gacha, racing, sandbox) under `spec/v0.1/examples/genres/` and verify every sequence passes the schema suite from 3.3
+- [x] 4.2 Record any genre where a primitive needed a workaround in `spec/v0.1/genre-matrix.md` and verify each workaround is either resolved in the spec or logged as an open item for v0.2
 
 ## 5. Reference implementation mapping
 

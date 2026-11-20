@@ -1,0 +1,399 @@
+{
+  "genre": "Multiplayer shooter / battle royale",
+  "notes": "Matches are attempts; placement uses rank and rank_total. Only first place is a win.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": false
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "experiment_exposure",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "experiment_id": "matchmaking_v2",
+        "variant_id": "b",
+        "source": "in_house"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "attempt_start",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001",
+        "attempt_id": "attempt-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "mode": "squads",
+          "map": "island"
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-4870-7004-8004-000000000004",
+      "event_name": "attempt_end",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580070000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001",
+        "attempt_id": "attempt-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "fail",
+        "duration_ms": 1210000,
+        "rank": 7,
+        "rank_total": 100,
+        "score": 3
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-5bf8-7005-8005-000000000005",
+      "event_name": "offer_shown",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580075000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "offer_id": "skin_store",
+        "product_ids": [
+          "skin_neon_pack"
+        ],
+        "trigger": "player"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-6f80-7006-8006-000000000006",
+      "event_name": "purchase",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580080000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "product_id": "skin_neon_pack",
+        "product_type": "non_consumable",
+        "price_micros": 9990000,
+        "currency": "USD",
+        "transaction_ref": "GPA.0000-1111-2222-33333",
+        "validation": "server"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-8308-7007-8007-000000000007",
+      "event_name": "item_change",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580085000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "skin_neon",
+        "item_type": "skin",
+        "direction": "gain",
+        "quantity": 1,
+        "reason": "purchase"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-9690-7008-8008-000000000008",
+      "event_name": "attempt_start",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580090000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001",
+        "attempt_id": "attempt-battle_royale-0002"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "mode": "squads",
+          "map": "island"
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-80f0-7009-8009-000000000009",
+      "event_name": "attempt_end",
+      "seq": 9,
+      "time": {
+        "client_ts": 1763580150000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001",
+        "attempt_id": "attempt-battle_royale-0002"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "win",
+        "duration_ms": 1500000,
+        "rank": 1,
+        "rank_total": 100,
+        "score": 9
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-9478-700a-800a-00000000000a",
+      "event_name": "session_end",
+      "seq": 10,
+      "time": {
+        "client_ts": 1763580155000
+      },
+      "identity": {
+        "install_id": "install-battle_royale-0001",
+        "session_id": "session-battle_royale-0001"
+      },
+      "app": {
+        "app_id": "com.example.br",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 2900000
+      }
+    }
+  ]
+}

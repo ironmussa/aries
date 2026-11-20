@@ -1,0 +1,812 @@
+{
+  "genre": "Idle (timed rounds, merge, prestige)",
+  "notes": "Timed rounds always end with result timeout; completion and score carry performance. The prestige milestone is emitted before the new run_id and run_number appear.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": false
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "ad_offer",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "placement": "offline_double",
+        "format": "rewarded",
+        "accepted": true,
+        "context": {
+          "offline_minutes": 480
+        }
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "ad_impression",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "format": "rewarded",
+        "placement": "offline_double",
+        "network": "example_network",
+        "revenue": 0.015,
+        "revenue_currency": "USD",
+        "revenue_precision": "estimated"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-7198-7004-8004-000000000004",
+      "event_name": "ad_reward",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580015000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "placement": "offline_double",
+        "verification": "client"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-8520-7005-8005-000000000005",
+      "event_name": "currency_change",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580020000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "gold",
+        "direction": "gain",
+        "amount": 24000,
+        "balance_after": 25500,
+        "reason": "offline_reward",
+        "context": {
+          "offline_minutes": 480,
+          "multiplier": 2
+        }
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-98a8-7006-8006-000000000006",
+      "event_name": "attempt_start",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580025000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002",
+        "attempt_id": "attempt-idle-0001"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "stage": 14
+        }
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-8308-7007-8007-000000000007",
+      "event_name": "attempt_end",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580085000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002",
+        "attempt_id": "attempt-idle-0001"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "timeout",
+        "duration_ms": 90000,
+        "completion": 0.61,
+        "score": 9800
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-9690-7008-8008-000000000008",
+      "event_name": "currency_change",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580090000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "currency_id": "gold",
+        "direction": "spend",
+        "amount": 5000,
+        "balance_after": 30300,
+        "reason": "upgrade_power"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-aa18-7009-8009-000000000009",
+      "event_name": "item_change",
+      "seq": 9,
+      "time": {
+        "client_ts": 1763580095000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "gun_t3",
+        "item_type": "weapon",
+        "direction": "consume",
+        "quantity": 1,
+        "reason": "merge",
+        "transaction_id": "tx-idle-merge-0001"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-bda0-700a-800a-00000000000a",
+      "event_name": "item_change",
+      "seq": 10,
+      "time": {
+        "client_ts": 1763580100000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "gun_t3",
+        "item_type": "weapon",
+        "direction": "consume",
+        "quantity": 1,
+        "reason": "merge",
+        "transaction_id": "tx-idle-merge-0001"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-d128-700b-800b-00000000000b",
+      "event_name": "item_change",
+      "seq": 11,
+      "time": {
+        "client_ts": 1763580105000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "gun_t4",
+        "item_type": "weapon",
+        "direction": "gain",
+        "quantity": 1,
+        "reason": "merge",
+        "transaction_id": "tx-idle-merge-0001"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-e4b0-700c-800c-00000000000c",
+      "event_name": "attempt_start",
+      "seq": 12,
+      "time": {
+        "client_ts": 1763580110000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002",
+        "attempt_id": "attempt-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "stage": 14
+        }
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-cf10-700d-800d-00000000000d",
+      "event_name": "attempt_end",
+      "seq": 13,
+      "time": {
+        "client_ts": 1763580170000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002",
+        "attempt_id": "attempt-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "timeout",
+        "duration_ms": 90000,
+        "completion": 0.74,
+        "score": 15230
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-e298-700e-800e-00000000000e",
+      "event_name": "milestone",
+      "seq": 14,
+      "time": {
+        "client_ts": 1763580175000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0002"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "milestone_type": "prestige",
+        "value": 2,
+        "name": "doomsday"
+      },
+      "state": {
+        "run_number": 2,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-f620-700f-800f-00000000000f",
+      "event_name": "custom.prestige_upgrades_chosen",
+      "seq": 15,
+      "time": {
+        "client_ts": 1763580180000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0003"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "upgrades": [
+          "recoil_up",
+          "pushback_up"
+        ],
+        "cost": {
+          "currency_id": "prestige_points",
+          "amount": 40
+        }
+      },
+      "state": {
+        "run_number": 3,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d92-09a8-7010-8010-000000000010",
+      "event_name": "attempt_start",
+      "seq": 16,
+      "time": {
+        "client_ts": 1763580185000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0003",
+        "attempt_id": "attempt-idle-0003"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "stage": 1
+        }
+      },
+      "state": {
+        "run_number": 3,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d92-f408-7011-8011-000000000011",
+      "event_name": "attempt_end",
+      "seq": 17,
+      "time": {
+        "client_ts": 1763580245000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0003",
+        "attempt_id": "attempt-idle-0003"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "timeout",
+        "duration_ms": 90000,
+        "completion": 1.0,
+        "score": 4000
+      },
+      "state": {
+        "run_number": 3,
+        "entitlements": []
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d93-0790-7012-8012-000000000012",
+      "event_name": "session_end",
+      "seq": 18,
+      "time": {
+        "client_ts": 1763580250000
+      },
+      "identity": {
+        "install_id": "install-idle-0001",
+        "session_id": "session-idle-0001",
+        "run_id": "run-idle-0003"
+      },
+      "app": {
+        "app_id": "com.example.idle",
+        "app_version": "1.0.0",
+        "store": "google_play",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "android",
+        "runtime": "webview"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 520000
+      },
+      "state": {
+        "run_number": 3,
+        "entitlements": []
+      }
+    }
+  ]
+}

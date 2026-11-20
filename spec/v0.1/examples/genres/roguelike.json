@@ -1,0 +1,361 @@
+{
+  "genre": "Roguelike",
+  "notes": "A whole roguelike run is one attempt. Card and relic choices use custom events and item_change.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": false
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "attempt_start",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "character": "rogue",
+          "difficulty": 2
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "custom.card_chosen",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "offered": [
+          "fireball",
+          "shield",
+          "dash"
+        ],
+        "chosen": "dash",
+        "floor": 3
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-7198-7004-8004-000000000004",
+      "event_name": "item_change",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580015000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "item_id": "relic_lantern",
+        "item_type": "relic",
+        "direction": "gain",
+        "quantity": 1,
+        "reason": "chest"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-5bf8-7005-8005-000000000005",
+      "event_name": "attempt_end",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580075000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "fail",
+        "duration_ms": 1240000,
+        "completion": 0.4,
+        "context": {
+          "floor_reached": 7,
+          "killed_by": "boss_warden"
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-6f80-7006-8006-000000000006",
+      "event_name": "milestone",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580080000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "milestone_type": "content_unlock",
+        "value": "character_mage"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d90-8308-7007-8007-000000000007",
+      "event_name": "attempt_start",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580085000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0002"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "context": {
+          "character": "mage",
+          "difficulty": 2
+        }
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-6d68-7008-8008-000000000008",
+      "event_name": "attempt_end",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580145000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001",
+        "attempt_id": "attempt-roguelike-0002"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "result": "quit",
+        "duration_ms": 300000,
+        "completion": 0.1
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d91-80f0-7009-8009-000000000009",
+      "event_name": "session_end",
+      "seq": 9,
+      "time": {
+        "client_ts": 1763580150000
+      },
+      "identity": {
+        "install_id": "install-roguelike-0001",
+        "session_id": "session-roguelike-0001"
+      },
+      "app": {
+        "app_id": "com.example.roguelike",
+        "app_version": "1.0.0",
+        "store": "steam",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "windows",
+        "runtime": "native"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 1700000
+      }
+    }
+  ]
+}

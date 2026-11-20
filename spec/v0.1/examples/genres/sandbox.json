@@ -1,0 +1,306 @@
+{
+  "genre": "Narrative / sandbox",
+  "notes": "No attempts: progress is recorded with milestones and custom events.",
+  "events": [
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-3700-7001-8001-000000000001",
+      "event_name": "session_start",
+      "seq": 1,
+      "time": {
+        "client_ts": 1763580000000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "first_open": true
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-4a88-7002-8002-000000000002",
+      "event_name": "tech.load",
+      "seq": 2,
+      "time": {
+        "client_ts": 1763580005000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "phase": "world",
+        "duration_ms": 5400
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-5e10-7003-8003-000000000003",
+      "event_name": "onboarding_step",
+      "seq": 3,
+      "time": {
+        "client_ts": 1763580010000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "first_day",
+        "step_index": 1,
+        "step_name": "move",
+        "status": "complete"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-7198-7004-8004-000000000004",
+      "event_name": "onboarding_step",
+      "seq": 4,
+      "time": {
+        "client_ts": 1763580015000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "first_day",
+        "step_index": 2,
+        "step_name": "gather",
+        "status": "skip"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-8520-7005-8005-000000000005",
+      "event_name": "onboarding_step",
+      "seq": 5,
+      "time": {
+        "client_ts": 1763580020000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "funnel_id": "first_day",
+        "step_index": 3,
+        "step_name": "build",
+        "status": "complete"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-98a8-7006-8006-000000000006",
+      "event_name": "custom.structure_built",
+      "seq": 6,
+      "time": {
+        "client_ts": 1763580025000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "structure": "cabin",
+        "blocks": 240
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-ac30-7007-8007-000000000007",
+      "event_name": "milestone",
+      "seq": 7,
+      "time": {
+        "client_ts": 1763580030000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "milestone_type": "chapter_complete",
+        "value": "forest"
+      }
+    },
+    {
+      "spec_version": "0.1",
+      "event_id": "019a9d8f-bfb8-7008-8008-000000000008",
+      "event_name": "session_end",
+      "seq": 8,
+      "time": {
+        "client_ts": 1763580035000
+      },
+      "identity": {
+        "install_id": "install-sandbox-0001",
+        "session_id": "session-sandbox-0001"
+      },
+      "app": {
+        "app_id": "com.example.sandbox",
+        "app_version": "1.0.0",
+        "store": "web",
+        "sdk": {
+          "name": "aries-example",
+          "version": "0.1.0"
+        }
+      },
+      "device": {
+        "platform": "web",
+        "runtime": "browser"
+      },
+      "privacy": {
+        "audience": "general",
+        "consent": {
+          "analytics": true,
+          "ads": true
+        }
+      },
+      "properties": {
+        "duration_ms": 2400000
+      }
+    }
+  ]
+}
