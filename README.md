@@ -50,6 +50,12 @@ Schemas cover structure only. Receiver behaviors such as deduplication, setting 
 
 The first reference implementation is being built for an HTML5 game packaged with Capacitor for Android: a TypeScript SDK, a Go collector, ClickHouse storage, a dbt metrics package and Lightdash dashboards. See `openspec/changes/reference-implementation-architecture/`.
 
+### Deploy
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ETgrmx)
+
+The template deploys the whole stack with no manual step; it asks only for the dashboard admin's email. Edit `ARIES_APPS` on the `collector` service to register your game's app id. What it contains: [deploy/railway/template.md](deploy/railway/template.md). To run the same stack anywhere with Docker: [deploy/](deploy/).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

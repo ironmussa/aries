@@ -1,6 +1,6 @@
 # Railway template
 
-The definition of the one-click **Deploy on Railway** template for the Aries stack. Railway builds templates in its template editor rather than from a file, so this page is the source of truth: create or update the template by copying each service below into the editor (*Workspace → Templates → New template*), then put the template's button in the main README.
+The definition of the one-click **Deploy on Railway** template for the Aries stack: **template code `ETgrmx`**, deployed from <https://railway.com/new/template/ETgrmx> (saved, not yet published to the marketplace). Railway builds templates in its template editor rather than from a file, so this page is the source of truth: create or update the template by copying each service below into the editor (*Workspace → Templates → New template*), then put the template's button in the main README.
 
 A deployment from this template needs no manual step. The only input is the admin's email.
 
@@ -12,6 +12,10 @@ collector ──┘  public: POST /v1/batch
 lightdash-db ─ lightdash  public: dashboards
 metrics (dbt every hour; registers the Lightdash admin and creates the project on its first run)
 ```
+
+## Images
+
+The template uses `sha-2168661` of both images. To move it to a newer build, change the image tag of `bootstrap`, `collector` and `metrics` in the template editor and update this page.
 
 ## Before publishing
 
@@ -84,12 +88,13 @@ Running it again is safe. Redeploy it after changing a password, or after an upg
 |---|---|
 | Source | Image `ghcr.io/argenisleon/aries-collector:<tag>` |
 | Public domain | Yes, target port `8080` |
-| Health check | `/readyz`, timeout 600 s (the first deploy waits for `bootstrap`) |
+| Health check | `/readyz` |
 | Restart policy | On failure |
 
 | Variable | Value |
 |---|---|
 | `PORT` | `8080` |
+| `RAILWAY_HEALTHCHECK_TIMEOUT_SEC` | `600` (the first deploy waits for `bootstrap`; the editor has no timeout field) |
 | `ARIES_CLICKHOUSE_URL` | `http://${{ clickhouse.RAILWAY_PRIVATE_DOMAIN }}:8123` |
 | `ARIES_CLICKHOUSE_USER` | `collector` |
 | `ARIES_CLICKHOUSE_PASSWORD` | `${{ clickhouse.ARIES_COLLECTOR_CLICKHOUSE_PASSWORD }}` |
@@ -98,7 +103,7 @@ Running it again is safe. Redeploy it after changing a password, or after an upg
 | `ARIES_APP_KEY` | `${{ secret(32) }}` |
 | `ARIES_APPS` | `[{"key":"${{ ARIES_APP_KEY }}","app_id":"com.example.game"}]` |
 
-The deployer replaces `com.example.game` with their game's app id (template input). The game's SDK uses the collector's public domain as its endpoint and `ARIES_APP_KEY` as its key. The key is public by design: it identifies the app and is not a secret. Add apps to `ARIES_APPS` later; see [`collector/README.md`](../../collector/README.md).
+The template editor cannot ask for part of a value, so `ARIES_APPS` is deployed with `com.example.game` and its description asks the deployer to replace it with their game's app id. The game's SDK uses the collector's public domain as its endpoint and `ARIES_APP_KEY` as its key. The key is public by design: it identifies the app and is not a secret. Add apps to `ARIES_APPS` later; see [`collector/README.md`](../../collector/README.md).
 
 ### `lightdash-db`
 
@@ -161,7 +166,7 @@ Never add `LIGHTDASH_LICENSE_KEY` (see [`../lightdash/LICENSING.md`](../lightdas
 | `LIGHTDASH_URL` | `http://${{ lightdash.RAILWAY_PRIVATE_DOMAIN }}:8080` |
 | `LIGHTDASH_CLICKHOUSE_USER` | `lightdash` |
 | `LIGHTDASH_CLICKHOUSE_PASSWORD` | `${{ clickhouse.ARIES_LIGHTDASH_CLICKHOUSE_PASSWORD }}` |
-| `LIGHTDASH_ADMIN_EMAIL` | Template input, required: the deployer's email |
+| `LIGHTDASH_ADMIN_EMAIL` | Empty and required: the template asks the deployer for it |
 | `LIGHTDASH_ADMIN_PASSWORD` | `Aries-${{ secret(24) }}-1` (Lightdash requires a letter and a digit) |
 | `ARIES_DBT_INTERVAL_SECONDS` | `3600` |
 
