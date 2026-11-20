@@ -15,10 +15,10 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 3. TypeScript SDK core
 
-- [ ] 3.1 Implement the envelope builder (UUIDv7 `event_id`, persisted `seq`, identity scopes, `state`, `privacy`) and verify unit tests cover every `event-envelope` scenario that applies to producers
-- [ ] 3.2 Implement automatic session management (start, 30-minute background timeout, recovered `session_end` on next launch) and verify tests for the session scenarios in `core-events`
-- [ ] 3.3 Implement one typed public function per core primitive and `tech.*` event, plus `custom.*` events, and verify each emits schema-valid events
-- [ ] 3.4 Implement the IndexedDB queue and verify with tests that queued events survive a simulated app restart
+- [x] 3.1 Implement the envelope builder (UUIDv7 `event_id`, persisted `seq`, identity scopes, `state`, `privacy`) and verify unit tests cover every `event-envelope` scenario that applies to producers
+- [x] 3.2 Implement automatic session management (start, 30-minute background timeout, recovered `session_end` on next launch) and verify tests for the session scenarios in `core-events`
+- [x] 3.3 Implement one typed public function per core primitive and `tech.*` event, plus `custom.*` events, and verify each emits schema-valid events
+- [x] 3.4 Implement the IndexedDB queue and verify with tests that queued events survive a simulated app restart
 - [ ] 3.5 Implement transport (batching within limits, gzip where available, beacon flush with query-parameter app key, retry rules per response status) and verify tests for every producer scenario in `ingestion-protocol`
 - [ ] 3.6 Implement development-mode validation that reports violations and rejection reasons in the console, and verify it is excluded from the production build
 - [ ] 3.7 Add a bundle-size check of 15 KB gzipped to CI and verify the SDK passes it

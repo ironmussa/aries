@@ -1,2 +1,11 @@
-export const SDK_NAME = "aries-js";
-export const SDK_VERSION = "0.1.0";
+export { Aries, CONSENT_EXEMPT_EVENTS, DEFAULT_SESSION_TIMEOUT_MS, SDK_NAME, SDK_VERSION, SPEC_VERSION, detectDevice, spendTier } from "./aries.js";
+export type { AriesConfig, Audience, Consent, SpendTier } from "./aries.js";
+export { BrowserLifecycle, ManualLifecycle } from "./lifecycle.js";
+export type { Lifecycle, LifecycleState } from "./lifecycle.js";
+export { IndexedDbQueue, MemoryQueue } from "./queue.js";
+export type { EventQueue } from "./queue.js";
+export { LocalStorageStore, MemoryStore } from "./storage.js";
+export type { KeyValueStore } from "./storage.js";
+export type { FetchLike, RejectedEvent } from "./transport.js";
+export { uuidv7 } from "./uuid.js";
+export type * from "./generated/schema-types.js";
