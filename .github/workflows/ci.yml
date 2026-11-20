@@ -25,6 +25,22 @@ jobs:
   go:
     name: Collector
     runs-on: ubuntu-latest
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:25.8
+        env:
+          CLICKHOUSE_PASSWORD: ci
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports:
+          - 8123:8123
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8123/ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ARIES_TEST_CLICKHOUSE_URL: http://localhost:8123
+      ARIES_TEST_CLICKHOUSE_PASSWORD: ci
     defaults:
       run:
         working-directory: collector
@@ -33,6 +49,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: collector/go.mod
+      - run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go build ./...
       - run: go vet ./...
-      - run: go test ./...
+      - run: go test -count=1 ./...

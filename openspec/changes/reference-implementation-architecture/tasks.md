@@ -31,8 +31,8 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 5. ClickHouse storage
 
-- [ ] 5.1 Write versioned migrations for the raw events table, the dead-letter table and a read-only role, and verify they apply cleanly to an empty ClickHouse
-- [ ] 5.2 Verify that duplicate `event_id` values collapse to one row and that the read-only role cannot insert, update or delete
+- [x] 5.1 Write versioned migrations for the raw events table, the dead-letter table and a read-only role, and verify they apply cleanly to an empty ClickHouse
+- [x] 5.2 Verify that duplicate `event_id` values collapse to one row and that the read-only role cannot insert, update or delete
 
 ## 6. Go collector
 
