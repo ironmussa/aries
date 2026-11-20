@@ -45,3 +45,4 @@
 
 - {model: item_changes_daily, where: {item_id: gun_t4}, expect: {item_name: Shotgun T4, direction: gain, quantity: 1}}
 - {model: item_changes_daily, where: {item_id: gun_t3}, expect: {item_name: gun_t3, direction: consume, quantity: 2}}
+- {model: retention, where: {cohort_date: "2026-11-01", day_n: 14}, expect: {retained_installs: null}}

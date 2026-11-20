@@ -11,9 +11,22 @@ aries:
     clickhouse:
       type: clickhouse
       driver: http
+      secure: false
       host: "{{ env_var('ARIES_CLICKHOUSE_HOST', 'localhost') }}"
       port: "{{ env_var('ARIES_CLICKHOUSE_PORT', '8123') | int }}"
-      secure: "{{ ((env_var('ARIES_CLICKHOUSE_SECURE', 'false') | lower) == 'true') | as_bool }}"
+      user: "{{ env_var('ARIES_CLICKHOUSE_USER', 'default') }}"
+      password: "{{ env_var('ARIES_CLICKHOUSE_PASSWORD', '') }}"
+      schema: aries_metrics
+      threads: 4
+      custom_settings:
+        join_use_nulls: 1
+    # The same connection over TLS, for managed ClickHouse services.
+    clickhouse_tls:
+      type: clickhouse
+      driver: http
+      secure: true
+      host: "{{ env_var('ARIES_CLICKHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('ARIES_CLICKHOUSE_PORT', '8443') | int }}"
       user: "{{ env_var('ARIES_CLICKHOUSE_USER', 'default') }}"
       password: "{{ env_var('ARIES_CLICKHOUSE_PASSWORD', '') }}"
       schema: aries_metrics

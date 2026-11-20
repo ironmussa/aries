@@ -20,7 +20,8 @@ select
     install_date as cohort_date,
     day_n,
     count(*) as cohort_size,
-    sum(retained) as retained_installs,
+    -- Both are empty until day n has ended, so sums over cohorts never count unfinished days as 0.
+    case when max(target_date) < {{ as_of_date() }} then sum(retained) end as retained_installs,
     case when max(target_date) < {{ as_of_date() }} then sum(retained) / count(*) end as retention,
     {{ refreshed_at() }} as refreshed_at
 from joined

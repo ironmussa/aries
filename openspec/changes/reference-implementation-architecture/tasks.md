@@ -60,8 +60,8 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 9. Lightdash
 
-- [ ] 9.1 Review which Lightdash features live under `packages/backend/src/ee/` and record which ones the reference deployment must not use, in `deploy/lightdash/LICENSING.md`
-- [ ] 9.2 Verify whether funnel charts and custom visualizations are available in the MIT core, and record the result in the same document
+- [x] 9.1 Review which Lightdash features live under `packages/backend/src/ee/` and record which ones the reference deployment must not use, in `deploy/lightdash/LICENSING.md`
+- [x] 9.2 Verify whether funnel charts and custom visualizations are available in the MIT core, and record the result in the same document
 - [ ] 9.3 Configure Lightdash to read the dbt project through the read-only ClickHouse role, and verify a designer can open D1 retention with its description without writing SQL
 - [ ] 9.4 Build starter dashboards (cohort retention pivot with color scale, onboarding funnel, attempt performance and stall, ad fatigue, revenue) and verify they render with fixture data
 
