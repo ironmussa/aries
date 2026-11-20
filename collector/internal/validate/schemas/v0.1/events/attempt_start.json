@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/attempt_start.json",
+  "title": "Aries v0.1 event: attempt_start",
+  "description": "An attempt begins.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "attempt_start"
+    },
+    "properties": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    },
+    "identity": {
+      "required": [
+        "attempt_id"
+      ]
+    }
+  }
+}

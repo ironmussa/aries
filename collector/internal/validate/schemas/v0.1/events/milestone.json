@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/milestone.json",
+  "title": "Aries v0.1 event: milestone",
+  "description": "The player makes permanent progress.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "milestone"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "milestone_type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "milestone_type": {
+          "enum": [
+            "player_level",
+            "content_unlock",
+            "chapter_complete",
+            "prestige",
+            "other"
+          ]
+        },
+        "milestone_type_detail": {
+          "$ref": "../common.json#/$defs/detail"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "milestone_type": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "milestone_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "milestone_type_detail"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "milestone_type_detail"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

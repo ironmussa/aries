@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/tech.load.json",
+  "title": "Aries v0.1 event: tech.load",
+  "description": "Optional tech module: something finished loading.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "tech.load"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "phase",
+        "duration_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

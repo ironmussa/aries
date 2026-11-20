@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/event.json",
+  "title": "Aries v0.1 event",
+  "description": "Entry point: validates any Aries v0.1 event against the envelope and the schema for its event_name.",
+  "allOf": [
+    {
+      "$ref": "envelope.json"
+    },
+    {
+      "properties": {
+        "event_name": {
+          "anyOf": [
+            {
+              "enum": [
+                "session_start",
+                "session_end",
+                "attempt_start",
+                "attempt_end",
+                "currency_change",
+                "item_change",
+                "ad_offer",
+                "ad_impression",
+                "ad_reward",
+                "offer_shown",
+                "purchase",
+                "experiment_exposure",
+                "milestone",
+                "onboarding_step",
+                "tech.load",
+                "tech.performance"
+              ]
+            },
+            {
+              "pattern": "^custom\\.[a-z][a-z0-9_]{0,63}$"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "session_start"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/session_start.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "session_end"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/session_end.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "attempt_start"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/attempt_start.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "attempt_end"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/attempt_end.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "currency_change"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/currency_change.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "item_change"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/item_change.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "ad_offer"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/ad_offer.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "ad_impression"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/ad_impression.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "ad_reward"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/ad_reward.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "offer_shown"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/offer_shown.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "purchase"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/purchase.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "experiment_exposure"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/experiment_exposure.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "milestone"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/milestone.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "onboarding_step"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/onboarding_step.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tech.load"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/tech.load.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tech.performance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/tech.performance.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "pattern": "^custom\\."
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/custom.json"
+      }
+    }
+  ]
+}

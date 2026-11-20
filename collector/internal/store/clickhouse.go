@@ -83,7 +83,16 @@ func (c *Client) Exec(ctx context.Context, statement string) error {
 
 // QueryRows runs a SELECT and decodes each JSONEachRow line into a map.
 func (c *Client) QueryRows(ctx context.Context, query string) ([]map[string]any, error) {
-	out, err := c.do(ctx, query+" FORMAT JSONEachRow", nil, nil)
+	return c.queryWithParams(ctx, query, nil)
+}
+
+// queryWithParams runs a SELECT with query parameters (param_<name> values).
+func (c *Client) queryWithParams(ctx context.Context, query string, params url.Values) ([]map[string]any, error) {
+	settings := map[string]string{}
+	for k := range params {
+		settings[k] = params.Get(k)
+	}
+	out, err := c.do(ctx, query+" FORMAT JSONEachRow", settings, nil)
 	if err != nil {
 		return nil, err
 	}

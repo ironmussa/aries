@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/offer_shown.json",
+  "title": "Aries v0.1 event: offer_shown",
+  "description": "A paid offer is displayed.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "offer_shown"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "offer_id",
+        "product_ids",
+        "trigger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "offer_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "product_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "../common.json#/$defs/code"
+          },
+          "uniqueItems": true
+        },
+        "trigger": {
+          "enum": [
+            "player",
+            "system"
+          ]
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

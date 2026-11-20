@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/custom.json",
+  "title": "Aries v0.1 custom event",
+  "description": "A game-defined event named custom.<name>. Values may be scalars, arrays of scalars or objects of scalars.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "type": "string",
+      "pattern": "^custom\\.[a-z][a-z0-9_]{0,63}$"
+    },
+    "properties": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "../common.json#/$defs/snakeKey"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "../common.json#/$defs/scalar"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "../common.json#/$defs/scalar"
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "../common.json#/$defs/snakeKey"
+            },
+            "additionalProperties": {
+              "$ref": "../common.json#/$defs/scalar"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

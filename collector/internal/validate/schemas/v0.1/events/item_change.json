@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/item_change.json",
+  "title": "Aries v0.1 event: item_change",
+  "description": "A discrete item is gained or consumed.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "item_change"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "item_id",
+        "item_type",
+        "direction",
+        "quantity",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "item_type": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "direction": {
+          "enum": [
+            "gain",
+            "consume"
+          ]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "transaction_id": {
+          "$ref": "../common.json#/$defs/id"
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/purchase.json",
+  "title": "Aries v0.1 event: purchase",
+  "description": "A real-money purchase completes.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "purchase"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "product_id",
+        "product_type",
+        "price_micros",
+        "currency",
+        "transaction_ref",
+        "validation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "product_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "product_type": {
+          "enum": [
+            "consumable",
+            "non_consumable",
+            "subscription"
+          ]
+        },
+        "price_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "$ref": "../common.json#/$defs/currencyCode"
+        },
+        "transaction_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "validation": {
+          "enum": [
+            "server",
+            "local",
+            "none"
+          ]
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

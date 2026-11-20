@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/ad_offer.json",
+  "title": "Aries v0.1 event: ad_offer",
+  "description": "The player is shown an opt-in prompt for an ad.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "ad_offer"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "placement",
+        "format",
+        "accepted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "placement": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "format": {
+          "$ref": "../common.json#/$defs/adFormat"
+        },
+        "format_detail": {
+          "$ref": "../common.json#/$defs/detail"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "required": [
+              "format_detail"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "format_detail"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/currency_change.json",
+  "title": "Aries v0.1 event: currency_change",
+  "description": "A fungible balance changes.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "currency_change"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "currency_id",
+        "direction",
+        "amount",
+        "balance_after",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "currency_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "direction": {
+          "enum": [
+            "gain",
+            "spend"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "balance_after": {
+          "type": "number"
+        },
+        "reason": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "transaction_id": {
+          "$ref": "../common.json#/$defs/id"
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

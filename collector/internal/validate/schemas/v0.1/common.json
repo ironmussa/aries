@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/common.json",
+  "title": "Aries v0.1 shared definitions",
+  "$defs": {
+    "id": {
+      "description": "An opaque identifier.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "code": {
+      "description": "A game-defined code such as an item, placement or currency identifier.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "detail": {
+      "description": "Free description that accompanies an enumeration value of 'other'.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "uuidv7": {
+      "description": "A UUID version 7 (RFC 9562).",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "epochMillis": {
+      "description": "Unix epoch milliseconds, UTC.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "currencyCode": {
+      "description": "ISO 4217 currency code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "snakeKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "scalar": {
+      "type": ["string", "number", "boolean"]
+    },
+    "context": {
+      "description": "Game-defined attributes of a core event: flat, at most 20 keys.",
+      "type": "object",
+      "maxProperties": 20,
+      "propertyNames": { "$ref": "#/$defs/snakeKey" },
+      "additionalProperties": { "$ref": "#/$defs/scalar" }
+    },
+    "adFormat": {
+      "enum": ["rewarded", "interstitial", "banner", "native", "app_open", "other"]
+    }
+  }
+}
