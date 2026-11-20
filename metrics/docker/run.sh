@@ -1,0 +1,58 @@
+#!/bin/sh
+# Metrics job entrypoint.
+#   loop    refresh every ARIES_DBT_INTERVAL_SECONDS (default 3600) - for docker-compose
+#   once    refresh once and exit - for schedulers such as Railway cron
+#   setup   create the Lightdash project and upload the starter dashboards (first run only)
+#
+# A refresh runs `dbt build` with the transformer credentials (ARIES_CLICKHOUSE_*), then,
+# when LIGHTDASH_URL is set, publishes the metric definitions with the read-only
+# credentials (LIGHTDASH_CLICKHOUSE_USER/PASSWORD), which Lightdash uses to query.
+set -eu
+cd /app
+MODE="${1:-loop}"
+
+lightdash_env() {
+  ARIES_CLICKHOUSE_USER="$LIGHTDASH_CLICKHOUSE_USER" ARIES_CLICKHOUSE_PASSWORD="$LIGHTDASH_CLICKHOUSE_PASSWORD" "$@"
+}
+
+lightdash_login() {
+  lightdash login "$LIGHTDASH_URL" --token "$LIGHTDASH_API_KEY" >/dev/null
+}
+
+refresh() {
+  echo "$(date -u +%FT%TZ) dbt build"
+  if ! dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"; then
+    echo "dbt build failed"
+    return 1
+  fi
+  if [ -n "${LIGHTDASH_URL:-}" ] && [ -n "${LIGHTDASH_PROJECT_UUID:-}" ]; then
+    lightdash_login
+    lightdash_env lightdash deploy --project "$LIGHTDASH_PROJECT_UUID" --profiles-dir . \
+      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive
+  fi
+}
+
+case "$MODE" in
+  once)
+    refresh
+    ;;
+  loop)
+    while true; do
+      refresh || true
+      sleep "${ARIES_DBT_INTERVAL_SECONDS:-3600}"
+    done
+    ;;
+  setup)
+    : "${LIGHTDASH_URL:?set LIGHTDASH_URL}" "${LIGHTDASH_API_KEY:?set LIGHTDASH_API_KEY}"
+    dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
+    lightdash_login
+    out=$(lightdash_env lightdash deploy --create "${LIGHTDASH_PROJECT_NAME:-Aries metrics}" --profiles-dir . \
+      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive 2>&1) || { echo "$out"; exit 1; }
+    uuid=$(echo "$out" | grep -oE 'projectUuid=[0-9a-f-]+' | tail -1 | cut -d= -f2)
+    lightdash upload --project "$uuid" --force
+    echo "LIGHTDASH_PROJECT_UUID=$uuid"
+    ;;
+  *)
+    exec "$@"
+    ;;
+esac

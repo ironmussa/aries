@@ -36,5 +36,5 @@ Out of scope for v0.1:
 
 - **Depends on** `aries-event-spec-v0-1`. The protocol carries the events that change defines, and the metrics read them.
 - **New components** (built through tasks, not in this proposal): TypeScript SDK, Capacitor bridge, Go collector, dbt package, Lightdash configuration, `docker-compose.yml` and a Railway template.
-- **Duck vs Bread**: gains an Aries SDK integration and a Railway project with 5 services (collector, ClickHouse, dbt job, Lightdash, Postgres for Lightdash metadata). Its existing Firebase and ByteBrew instrumentation stays in place.
+- **Duck vs Bread**: gains an Aries SDK integration and a Railway project with 6 services (collector, ClickHouse, dbt job, Lightdash, Postgres for Lightdash metadata, S3-compatible storage). Its existing Firebase and ByteBrew instrumentation stays in place.
 - **Operating cost** for Duck vs Bread: Railway Pro plan plus usage, mainly ClickHouse storage at 0.15 USD per GB-month and backups.

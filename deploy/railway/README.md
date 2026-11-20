@@ -1,0 +1,62 @@
+# Deploying Aries on Railway
+
+The same images as [docker-compose.yml](../docker-compose.yml), as Railway services in one project. Railway's private network connects them; only the collector and Lightdash get public domains.
+
+> **Status:** the configuration files are in place, but no Railway deployment has been verified yet (task 10.2 of `reference-implementation-architecture` stays open until one is). A one-click "Deploy on Railway" template can be published from a working project.
+
+## Plan and limits
+
+Use the **Pro** plan: Hobby volumes stop at 5 GB, which is too small for events. Volume storage costs 0.15 USD per GB-month and backups are billed by incremental size.
+
+## Services
+
+| Service | Source | Public | Volume | Notes |
+|---|---|---|---|---|
+| `clickhouse` | Image `clickhouse/clickhouse-server:25.8` | no | `/var/lib/clickhouse` | Turn on **scheduled volume backups** from day one |
+| `collector` | Repo, root directory `collector` | yes (HTTPS) | — | Uses [`collector/railway.toml`](../../collector/railway.toml): Dockerfile build, health check on `/readyz` |
+| `metrics` | Repo, root directory `metrics` | no | — | Uses [`metrics/railway.toml`](../../metrics/railway.toml): runs `run.sh once` every hour at :17 as a cron job |
+| `lightdash` | Image `lightdash/lightdash:3.350.1` | yes (HTTPS) | — | |
+| `lightdash-db` | Railway PostgreSQL | no | managed | |
+| `s3` | Image `chrislusf/seaweedfs:4.01`, or any S3 service | no | `/data` | Start command as in `../seaweedfs/start-s3.sh` |
+
+Railway injects `PORT`; the collector listens on it automatically.
+
+## Variables
+
+Reference other services through Railway's private domains (`<service>.railway.internal`).
+
+**collector**
+
+| Variable | Value |
+|---|---|
+| `ARIES_CLICKHOUSE_URL` | `http://clickhouse.railway.internal:8123` |
+| `ARIES_CLICKHOUSE_USER` / `ARIES_CLICKHOUSE_PASSWORD` | `collector` and its password |
+| `ARIES_AUTO_MIGRATE` | `false` |
+| `ARIES_APPS` | Registered apps JSON (see `collector/README.md`) |
+| `ARIES_TRUST_FORWARDED_FOR` | `true` (Railway's edge sets `X-Forwarded-For`) |
+
+**metrics**
+
+| Variable | Value |
+|---|---|
+| `ARIES_CLICKHOUSE_HOST` / `ARIES_CLICKHOUSE_PORT` | `clickhouse.railway.internal` / `8123` |
+| `ARIES_CLICKHOUSE_USER` / `ARIES_CLICKHOUSE_PASSWORD` | `dbt` and its password |
+| `LIGHTDASH_URL` | `http://lightdash.railway.internal:8080` |
+| `LIGHTDASH_API_KEY`, `LIGHTDASH_PROJECT_UUID` | From the first-time setup |
+| `LIGHTDASH_CLICKHOUSE_USER` / `LIGHTDASH_CLICKHOUSE_PASSWORD` | `lightdash` and its password |
+
+**lightdash**: the same variables as in `docker-compose.yml`, with `SITE_URL` set to its public HTTPS domain, `SECURE_COOKIES=true`, `TRUST_PROXY=true` and `RUDDERSTACK_ANALYTICS_DISABLED=true`.
+
+## First deployment
+
+1. Create the `clickhouse` service with its volume and an admin password (`CLICKHOUSE_PASSWORD`).
+2. Run the migrations once with admin credentials: a one-off run of the collector image with the command `/collector migrate`.
+3. Create the three users with the statements in [`../clickhouse/create-users.sh`](../clickhouse/create-users.sh).
+4. Create `s3`, then the `lightdash` bucket through the S3 API (as `../seaweedfs/create-bucket.sh` does).
+5. Deploy `lightdash-db` and `lightdash`, create the admin account and an API token.
+6. Run the metrics service once with the command `/app/docker/run.sh setup`. Copy the printed `LIGHTDASH_PROJECT_UUID` into its variables.
+7. Deploy `collector` and point the game's SDK at its public domain.
+
+## Blocking the Lightdash CLI's telemetry
+
+The Lightdash CLI in the metrics image sends usage analytics with no opt-out, and its requests have no timeout. The image preloads [`metrics/docker/block-telemetry.cjs`](../../metrics/docker/block-telemetry.cjs), which makes the lookup of the analytics host fail immediately, so nothing is sent on Railway or anywhere else.

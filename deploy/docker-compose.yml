@@ -1,0 +1,175 @@
+# Aries reference stack. Copy .env.example to .env, set the secrets, then:
+#   docker compose up -d --build
+# Services: collector (:8080), ClickHouse, metrics job (dbt), Lightdash (:8081) with its
+# Postgres and S3-compatible storage. See README.md for the first-time Lightdash setup.
+
+name: aries
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD:?set CLICKHOUSE_ADMIN_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8123/ping"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # Applies the collector's migrations (tables and roles) with the admin user.
+  migrate:
+    build:
+      context: ../collector
+      secrets: [extra_ca]
+    image: aries-collector
+    command: ["migrate"]
+    environment:
+      ARIES_CLICKHOUSE_URL: http://clickhouse:8123
+      ARIES_CLICKHOUSE_USER: default
+      ARIES_CLICKHOUSE_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD}
+      ARIES_APPS: "[]"
+    depends_on:
+      clickhouse: {condition: service_healthy}
+    restart: "no"
+
+  # One ClickHouse user per component, each with the smallest role it needs.
+  clickhouse-users:
+    image: clickhouse/clickhouse-server:25.8
+    entrypoint: ["/bin/sh", "/scripts/create-users.sh"]
+    volumes:
+      - ./clickhouse/create-users.sh:/scripts/create-users.sh:ro
+    environment:
+      CLICKHOUSE_ADMIN_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD}
+      COLLECTOR_CLICKHOUSE_PASSWORD: ${COLLECTOR_CLICKHOUSE_PASSWORD:?set COLLECTOR_CLICKHOUSE_PASSWORD}
+      DBT_CLICKHOUSE_PASSWORD: ${DBT_CLICKHOUSE_PASSWORD:?set DBT_CLICKHOUSE_PASSWORD}
+      LIGHTDASH_CLICKHOUSE_PASSWORD: ${LIGHTDASH_CLICKHOUSE_PASSWORD:?set LIGHTDASH_CLICKHOUSE_PASSWORD}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: "no"
+
+  collector:
+    image: aries-collector
+    environment:
+      ARIES_CLICKHOUSE_URL: http://clickhouse:8123
+      ARIES_CLICKHOUSE_USER: collector
+      ARIES_CLICKHOUSE_PASSWORD: ${COLLECTOR_CLICKHOUSE_PASSWORD}
+      ARIES_AUTO_MIGRATE: "false"
+      ARIES_APPS: ${ARIES_APPS:?set ARIES_APPS}
+      ARIES_GEOIP_DB: ${ARIES_GEOIP_DB:-}
+      ARIES_TRUST_FORWARDED_FOR: ${ARIES_TRUST_FORWARDED_FOR:-false}
+    ports:
+      - "${COLLECTOR_PORT:-8080}:8080"
+    depends_on:
+      clickhouse-users: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "/collector", "healthcheck"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  metrics:
+    build:
+      context: ../metrics
+      secrets: [extra_ca]
+    image: aries-metrics
+    command: ["loop"]
+    # The Lightdash CLI sends usage analytics with no timeout and no opt-out; resolving the
+    # host locally blocks it instantly instead of waiting for TCP timeouts.
+    extra_hosts:
+      - "analytics.lightdash.com:127.0.0.1"
+    environment:
+      ARIES_DBT_TARGET: clickhouse
+      ARIES_CLICKHOUSE_HOST: clickhouse
+      ARIES_CLICKHOUSE_PORT: "8123"
+      ARIES_CLICKHOUSE_USER: dbt
+      ARIES_CLICKHOUSE_PASSWORD: ${DBT_CLICKHOUSE_PASSWORD}
+      ARIES_DBT_INTERVAL_SECONDS: ${ARIES_DBT_INTERVAL_SECONDS:-3600}
+      LIGHTDASH_URL: http://lightdash:8080
+      LIGHTDASH_API_KEY: ${LIGHTDASH_API_KEY:-}
+      LIGHTDASH_PROJECT_UUID: ${LIGHTDASH_PROJECT_UUID:-}
+      LIGHTDASH_CLICKHOUSE_USER: lightdash
+      LIGHTDASH_CLICKHOUSE_PASSWORD: ${LIGHTDASH_CLICKHOUSE_PASSWORD}
+    depends_on:
+      clickhouse-users: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  # S3-compatible storage required by Lightdash (SeaweedFS, Apache 2.0).
+  s3:
+    image: chrislusf/seaweedfs:4.01
+    entrypoint: ["/bin/sh", "/scripts/start-s3.sh"]
+    volumes:
+      - ./seaweedfs/start-s3.sh:/scripts/start-s3.sh:ro
+      - s3-data:/data
+    environment:
+      S3_ACCESS_KEY: lightdash
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+    restart: unless-stopped
+
+  # SeaweedFS only serves buckets created through the S3 API.
+  s3-bucket:
+    image: amazon/aws-cli:2.22.35
+    entrypoint: ["/bin/sh", "/scripts/create-bucket.sh"]
+    volumes:
+      - ./seaweedfs/create-bucket.sh:/scripts/create-bucket.sh:ro
+    environment:
+      AWS_ACCESS_KEY_ID: lightdash
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_ENDPOINT: http://s3:8333
+      S3_BUCKET: lightdash
+    depends_on: [s3]
+    restart: "no"
+
+  lightdash-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lightdash
+      POSTGRES_PASSWORD: ${LIGHTDASH_DB_PASSWORD:?set LIGHTDASH_DB_PASSWORD}
+      POSTGRES_DB: lightdash
+    volumes:
+      - lightdash-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lightdash"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  lightdash:
+    image: lightdash/lightdash:3.350.1
+    environment:
+      PGHOST: lightdash-db
+      PGPORT: "5432"
+      PGUSER: lightdash
+      PGPASSWORD: ${LIGHTDASH_DB_PASSWORD}
+      PGDATABASE: lightdash
+      LIGHTDASH_SECRET: ${LIGHTDASH_SECRET:?set LIGHTDASH_SECRET}
+      SITE_URL: ${LIGHTDASH_SITE_URL:-http://localhost:8081}
+      SECURE_COOKIES: ${LIGHTDASH_SECURE_COOKIES:-false}
+      TRUST_PROXY: ${LIGHTDASH_TRUST_PROXY:-false}
+      S3_ENDPOINT: http://s3:8333
+      S3_BUCKET: lightdash
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: lightdash
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_FORCE_PATH_STYLE: "true"
+      # Never send usage analytics to the vendor. Never set LIGHTDASH_LICENSE_KEY (see lightdash/LICENSING.md).
+      RUDDERSTACK_ANALYTICS_DISABLED: "true"
+    ports:
+      - "${LIGHTDASH_PORT:-8081}:8080"
+    depends_on:
+      lightdash-db: {condition: service_healthy}
+      s3-bucket: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+volumes:
+  clickhouse-data:
+  s3-data:
+  lightdash-db:
+
+secrets:
+  # Only needed when building behind a TLS-intercepting proxy; empty by default.
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-./no-extra-ca.crt}

@@ -1,0 +1,8 @@
+.venv
+target
+logs
+*.duckdb
+*.duckdb.wal
+__pycache__
+.user.yml
+lightdash/.lightdash-metadata.json

@@ -1,7 +1,8 @@
 // Command collector runs the Aries reference collector.
 //
 //	collector          serve POST /v1/batch (applies migrations first unless ARIES_AUTO_MIGRATE=false)
-//	collector migrate  apply ClickHouse migrations and exit
+//	collector migrate      apply ClickHouse migrations and exit
+//	collector healthcheck  exit 0 when the local collector answers /healthz (for container health checks)
 package main
 
 import (
@@ -25,11 +26,32 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(healthcheck())
+	}
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(log, os.Args[1:]); err != nil {
 		log.Error("collector stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+// healthcheck asks the collector running in this container for /healthz.
+func healthcheck() int {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	res, err := client.Get("http://127.0.0.1:" + port + "/healthz")
+	if err != nil {
+		return 1
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }
 
 func run(log *slog.Logger, args []string) error {

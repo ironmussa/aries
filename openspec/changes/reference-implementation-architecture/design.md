@@ -67,7 +67,7 @@ Standardizing the HTTP contract means any SDK works with any collector. See `spe
 - *Alternative considered:* OpenTelemetry OTLP. Rejected because its data model targets server traces and logs, not player behavior, and its client SDKs are too heavy for HTML5 games.
 
 ### D6. Deployment: neutral docker-compose plus a Railway template
-`docker-compose.yml` is the neutral reference that any studio can run anywhere. Duck vs Bread deploys the same images to Railway (Pro plan) as 5 services: collector (public), ClickHouse (private, on a volume), dbt (cron job), Lightdash (public, behind login) and Postgres (Lightdash metadata). A "Deploy on Railway" template is published as a convenience; nothing in the standard depends on Railway.
+`docker-compose.yml` is the neutral reference that any studio can run anywhere. Duck vs Bread deploys the same images to Railway (Pro plan) as 6 services: collector (public), ClickHouse (private, on a volume), dbt (cron job), Lightdash (public, behind login), Postgres (Lightdash metadata) and S3-compatible storage (see D10). A "Deploy on Railway" template is published as a convenience; nothing in the standard depends on Railway.
 - *Alternatives considered:* a single GCP VM (simpler networking but more manual operations); Cloud Run plus a VM; ClickHouse Cloud (managed but proprietary).
 
 ### D7. Metrics layer: dbt as a scheduled job
@@ -81,7 +81,17 @@ Lightdash reads metrics defined in the dbt project, so designers explore canonic
 ### D9. Catalogs for human-readable names
 Events carry codes such as `gun_t4` or `rv_offline_x2`. Each game provides catalog files that map codes to display names, loaded by the dbt job. Names never travel in events, so renaming an item does not split historical data.
 
+### D10. S3-compatible storage for Lightdash and backups
+Found during implementation: current Lightdash versions refuse to start without S3-compatible storage for query results and exports. The reference stack uses SeaweedFS (Apache 2.0), which also stores ClickHouse backups (`BACKUP ... TO S3`). Any S3 service can replace it.
+- *Alternatives considered:* MinIO (AGPL, and no longer publishes community images); a managed bucket (fine in production, but the local stack must run without cloud accounts); pinning an older Lightdash without the requirement (rejected: it would miss security fixes).
+
+### D11. No vendor telemetry
+Lightdash runs with `RUDDERSTACK_ANALYTICS_DISABLED=true`. Its CLI, used by the metrics job, sends usage analytics with no opt-out and no request timeout; the metrics image preloads a script that fails the lookup of the analytics host, so nothing is sent and runs without internet access do not stall.
+
 ## Risks / Trade-offs
+
+- [dbt-core 1.10 no longer receives regular patches] → It is pinned because dbt-clickhouse 1.10.3, the current release, supports only that line. Upgrade both together when a newer dbt-clickhouse ships.
+- [The metrics image is large (about 1.4 GB) because it bundles dbt and the Lightdash CLI] → Acceptable for a scheduled job; split the publishing step into its own image if size matters.
 
 - [A feature designers want is in Lightdash's `ee/` code] → Review the `ee/` feature list before rollout. Because metrics live in dbt, the visualization tool can be replaced without losing definitions.
 - [Lightdash is less optimized for ClickHouse than for other warehouses] → Validate dashboard performance on Duck vs Bread data during the shadow period. dbt materializes aggregated tables, so dashboards query small tables.

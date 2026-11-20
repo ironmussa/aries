@@ -1,0 +1,9 @@
+# Railway service settings for the metrics job: runs once per hour as a cron job.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "/app/docker/run.sh once"
+cronSchedule = "17 * * * *"
+restartPolicyType = "NEVER"
