@@ -1,9 +1,10 @@
 # Railway service settings for the metrics job: runs once per hour as a cron job.
+# Set ARIES_JOB_MODE=setup for the first run (creates the Lightdash project), then once.
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "/app/docker/run.sh once"
+startCommand = "/app/docker/run.sh"
 cronSchedule = "17 * * * *"
 restartPolicyType = "NEVER"

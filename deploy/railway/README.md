@@ -14,6 +14,15 @@ RAILWAY_TOKEN=<project token> railway up --service <collector service id> --envi
 
 Run it from the repository root with the service's root directory set to `collector`. Railway's builder supports only cache mounts in Dockerfiles, which is why the images take proxy CA certificates from an `extra-ca/` folder rather than a build secret.
 
+### Lessons from the first deployment
+
+- **Force the Dockerfile builder.** A first upload detects the Dockerfile, but redeploys can fall back to Railpack. Set the variable `RAILWAY_DOCKERFILE_PATH=Dockerfile` on the collector and metrics services.
+- **Config-as-code needs its path.** With a root directory such as `metrics`, Railway still looks for `railway.toml` at the repository root. Set the service's config file path to `metrics/railway.toml` (or `collector/railway.toml`), or set the start command, cron schedule and health check in the service settings.
+- **The metrics job's first run** must be `setup`: set the start command to `/app/docker/run.sh setup` (or `ARIES_JOB_MODE=setup`), read `LIGHTDASH_PROJECT_UUID=` from its logs, then switch to `once` with the hourly cron. Every Lightdash CLI call is bounded by `LIGHTDASH_TIMEOUT_SECONDS` (default 600).
+- **Private network:** `*.railway.internal` resolves to IPv6. ClickHouse, Postgres and Lightdash listen on it as is; SeaweedFS needs `-ip.bind=::`. Start commands replace the image entrypoint, so SeaweedFS starts with `/entrypoint.sh server ...`.
+- **Project tokens cannot delete services.** Remove one-off helper services from the dashboard.
+- **Create the Lightdash admin right after the first deploy**: until then, anyone who finds the URL can register the first account.
+
 ## Plan and limits
 
 Use the **Pro** plan: Hobby volumes stop at 5 GB, which is too small for events. Volume storage costs 0.15 USD per GB-month and backups are billed by incremental size.
