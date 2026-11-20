@@ -2,7 +2,7 @@
 
 The same images as [docker-compose.yml](../docker-compose.yml), as Railway services in one project. Railway's private network connects them; only the collector and Lightdash get public domains.
 
-> **Status:** ClickHouse and the collector are deployed and verified on Railway (Hobby plan): health checks, CORS, a 155-event gzip batch, deduplication, app-key rejection, the beacon form, and the TypeScript SDK sending from a browser all pass against the public collector domain. The metrics job, Lightdash, Postgres and S3 are not deployed there yet, so task 10.2 of `reference-implementation-architecture` stays open. A one-click "Deploy on Railway" template can be published once the whole stack runs.
+> **Status:** the whole stack runs on Railway (Hobby plan). Verified against the public domains: collector health checks, CORS, a 155-event gzip batch, deduplication, app-key rejection, the beacon form and the TypeScript SDK sending from a browser; the collector writes as the limited `collector` user; the hourly metrics job builds dbt and publishes to Lightdash; all six starter charts of the *Aries overview* dashboard return results. What remains for task 10.2 of `reference-implementation-architecture` is publishing a one-click "Deploy on Railway" template.
 
 ### Deploying without a GitHub connection
 
@@ -20,6 +20,7 @@ Run it from the repository root with the service's root directory set to `collec
 - **Config-as-code needs its path.** With a root directory such as `metrics`, Railway still looks for `railway.toml` at the repository root. Set the service's config file path to `metrics/railway.toml` (or `collector/railway.toml`), or set the start command, cron schedule and health check in the service settings.
 - **The metrics job's first run** must be `setup`: set the start command to `/app/docker/run.sh setup` (or `ARIES_JOB_MODE=setup`), read `LIGHTDASH_PROJECT_UUID=` from its logs, then switch to `once` with the hourly cron. Every Lightdash CLI call is bounded by `LIGHTDASH_TIMEOUT_SECONDS` (default 600).
 - **Private network:** `*.railway.internal` resolves to IPv6. ClickHouse, Postgres and Lightdash listen on it as is; SeaweedFS needs `-ip.bind=::`. Start commands replace the image entrypoint, so SeaweedFS starts with `/entrypoint.sh server ...`.
+- **Size SeaweedFS volumes for the disk.** Each volume file takes its full size on disk when it is created, and every bucket gets seven. With the default sizes a 5 GB Railway volume fills up, and SeaweedFS then crash-loops with `no space left on device`. Start it with `-volume.max=40 -master.volumeSizeLimitMB=64`. If the disk is already full, wipe `/data` once (a start command of `rm -rf /data/*`), restore the real start command and create the buckets again; Lightdash only keeps cached results there.
 - **Project tokens cannot delete services.** Remove one-off helper services from the dashboard.
 - **Create the Lightdash admin right after the first deploy**: until then, anyone who finds the URL can register the first account.
 
@@ -36,7 +37,7 @@ Use the **Pro** plan: Hobby volumes stop at 5 GB, which is too small for events.
 | `metrics` | Repo, root directory `metrics` | no | — | Uses [`metrics/railway.toml`](../../metrics/railway.toml): runs `run.sh once` every hour at :17 as a cron job |
 | `lightdash` | Image `lightdash/lightdash:3.350.1` | yes (HTTPS) | — | |
 | `lightdash-db` | Railway PostgreSQL | no | managed | |
-| `s3` | Image `chrislusf/seaweedfs:4.01`, or any S3 service | no | `/data` | Start command as in `../seaweedfs/start-s3.sh` |
+| `s3` | Image `chrislusf/seaweedfs:4.01`, or any S3 service | no | `/data` | Start command `/entrypoint.sh server -dir=/data -volume.max=40 -master.volumeSizeLimitMB=64 -s3 -s3.port=8333 -ip.bind=::` (see `../seaweedfs/start-s3.sh`) |
 
 Railway injects `PORT`; the collector listens on it automatically.
 
