@@ -1,0 +1,8 @@
+# Railway service settings for the Aries MCP server (repository root as build context).
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "mcp/Dockerfile"
+
+[deploy]
+healthcheckPath = "/healthz"
+restartPolicyType = "ON_FAILURE"

@@ -1,0 +1,28 @@
+{
+  "name": "@aries/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aries MCP server: lets AI assistants (Claude, Codex) answer questions about a game's Aries metrics, read-only",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "aries-mcp": "dist/main.js" },
+  "main": "dist/main.js",
+  "scripts": {
+    "generate": "node scripts/generate-catalog.mjs",
+    "check:generated": "node scripts/generate-catalog.mjs --check",
+    "build": "tsc -p tsconfig.json",
+    "lint": "npm run check:generated && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1",
+    "yaml": "2.8.1"
+  }
+}

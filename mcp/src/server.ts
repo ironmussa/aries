@@ -1,0 +1,194 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { checkReadOnlySql, QueryError, type QueryRunner } from "./clickhouse.js";
+import catalog from "./generated/metrics.json" with { type: "json" };
+
+export const SERVER_NAME = "aries-metrics";
+export const SERVER_VERSION = "0.1.0";
+
+export const INSTRUCTIONS = `Aries metrics for one or more games, read-only. Use it to answer questions from game designers and producers about retention, sessions, onboarding, difficulty, ads, revenue and acquisition.
+
+How to answer well:
+- Start with list_metrics to see the tables (dbt models in the aries_metrics database) and their official definitions. Quote a metric's definition when you report it.
+- For "how is the game doing" questions, use kpi_summary first. Use query_metrics (read-only SQL) for anything more specific.
+- Days are UTC calendar days. Retention for day n is empty until that day has ended: never treat empty as 0.
+- Ratios over a period are ratios of sums (for example sum(retained_installs) / sum(cohort_size)), never averages of daily ratios.
+- Events carry codes; display_names gives readable names for items, currencies, placements and products.
+- Installs whose source is 'unknown' had no attribution reported; they are not organic.
+- Say which dates and game (app_id) a figure covers. Small samples are noisy: mention the count behind a rate.`;
+
+type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
+const text = (t: string): Text => ({ content: [{ type: "text", text: t }] });
+const fail = (t: string): Text => ({ content: [{ type: "text", text: t }], isError: true });
+
+const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date as YYYY-MM-DD");
+const APP = z.string().min(1).max(128).describe("The game's app_id, for example com.sixtysevenbits.duckvsbread. Use list_apps to see them.");
+
+/** A markdown table, with long cells shortened so answers stay readable. */
+export function table(columns: string[], rows: unknown[][], truncated = false): string {
+  if (!rows.length) return "No rows.";
+  const cell = (v: unknown) => {
+    const s = v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+    return (s.length > 120 ? s.slice(0, 117) + "..." : s).replace(/\|/g, "\\|").replace(/\n/g, " ");
+  };
+  const lines = [`| ${columns.join(" | ")} |`, `| ${columns.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)];
+  if (truncated) lines.push("", `(Only the first ${rows.length} rows are shown: add filters or aggregate.)`);
+  return lines.join("\n");
+}
+
+const ratio = (a: unknown, b: unknown): string => {
+  const x = Number(a), y = Number(b);
+  return y > 0 && Number.isFinite(x) ? `${((100 * x) / y).toFixed(1)}%` : "n/a";
+};
+const money = (v: unknown) => (Number.isFinite(Number(v)) ? `$${Number(v).toFixed(2)}` : "n/a");
+
+export function createServer(db: QueryRunner): McpServer {
+  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
+
+  const run = async (sql: string, params?: Record<string, string | number>) => {
+    try {
+      return await db.query(sql, params);
+    } catch (e) {
+      throw new QueryError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  server.registerTool(
+    "list_metrics",
+    {
+      title: "List metrics",
+      description: "Lists the metric tables (aries_metrics database), their columns and the official definition of every metric. Call it before writing SQL.",
+      inputSchema: { table: z.string().optional().describe("Show only this table, with every column.") },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ table: only }) => {
+      const models = catalog.models.filter((m) => !only || m.name === only);
+      if (!models.length) return fail(`No table named ${only}. Tables: ${catalog.models.map((m) => m.name).join(", ")}.`);
+      const out = models.map((m) => {
+        const cols = m.columns.map((c) => {
+          const metrics = (c as { metrics?: { name: string; type: string; label?: string; description?: string; sql?: string }[] }).metrics ?? [];
+          const defs = metrics.map((d) => `    - metric \`${d.name}\` (${d.type}${d.sql ? `: ${d.sql}` : ""})${d.description ? ` ${d.description}` : d.label ? ` ${d.label}` : ""}`);
+          const desc = (c as { description?: string }).description;
+          return [`  - \`${c.name}\`${desc ? `: ${desc}` : ""}`, ...defs].join("\n");
+        });
+        return `### ${m.name}\n${m.description}\n${only || models.length === 1 ? cols.join("\n") : `Columns: ${m.columns.map((c) => c.name).join(", ")}`}`;
+      });
+      return text(out.join("\n\n") + (only ? "" : "\n\nCall list_metrics with `table` for column definitions."));
+    },
+  );
+
+  server.registerTool(
+    "list_apps",
+    {
+      title: "List games",
+      description: "Lists the games (app_id) with data, their installs and the dates covered.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      try {
+        const r = await run("SELECT app_id, count() AS installs, min(install_date) AS first_install, max(install_date) AS last_install FROM installs GROUP BY app_id ORDER BY installs DESC");
+        return text(table(r.columns, r.rows));
+      } catch (e) {
+        return fail(`Query failed: ${(e as Error).message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "kpi_summary",
+    {
+      title: "KPI summary",
+      description:
+        "Headline numbers for a game over a date range (UTC, inclusive): installs, average DAU, D1/D7/D30 retention of the cohorts installed in the range, sessions per user, ad and purchase revenue, ARPDAU and payer conversion.",
+      inputSchema: { app_id: APP, from: DATE.describe("First day, YYYY-MM-DD (UTC)"), to: DATE.describe("Last day, YYYY-MM-DD (UTC), inclusive") },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ app_id, from, to }) => {
+      if (from > to) return fail("`from` is after `to`.");
+      const p = { app: app_id, from, to };
+      const where = "app_id = {app:String} AND %c BETWEEN {from:Date} AND {to:Date}";
+      try {
+        const [inst, dau, ret, sess, rev] = await Promise.all([
+          run(`SELECT count() AS installs, countIf(attribution_source = 'unknown') AS unattributed FROM installs WHERE ${where.replace("%c", "install_date")}`, p),
+          run(`SELECT avg(dau), count() FROM daily_active_users WHERE ${where.replace("%c", "activity_date")}`, p),
+          run(`SELECT day_n, sumIf(cohort_size, retained_installs IS NOT NULL), sum(retained_installs), countIf(retained_installs IS NULL) FROM retention WHERE ${where.replace("%c", "cohort_date")} AND day_n IN (1, 7, 30) GROUP BY day_n ORDER BY day_n`, p),
+          run(`SELECT sum(sessions), sum(users) FROM sessions_daily WHERE ${where.replace("%c", "activity_date")}`, p),
+          run(`SELECT sum(ad_revenue), sum(purchase_revenue), sum(dau), sum(payers) FROM revenue_daily WHERE ${where.replace("%c", "activity_date")}`, p),
+        ]);
+        const [installs, unattributed] = inst.rows[0] ?? [0, 0];
+        const [avgDau, days] = dau.rows[0] ?? [null, 0];
+        const [sessions, users] = sess.rows[0] ?? [0, 0];
+        const [ads, purchases, userDays, payerDays] = rev.rows[0] ?? [0, 0, 0, 0];
+        // Only cohorts whose day n has ended count, in the numerator and the denominator.
+        const retLines = ret.rows.map(([n, size, kept, pending]) =>
+          Number(size) > 0
+            ? `- D${n}: ${ratio(kept, size)} of ${size} installs` + (Number(pending) > 0 ? ` (${pending} more cohort days not finished yet, excluded)` : "")
+            : `- D${n}: not available yet (no cohort in the range has reached day ${n})`);
+        const lines = [
+          `**${app_id}**, ${from} to ${to} (UTC), ${days} days with activity`,
+          `- Installs: ${installs}${Number(unattributed) ? ` (${unattributed} with no attribution reported)` : ""}`,
+          `- Average DAU: ${avgDau === null ? "n/a" : Number(avgDau).toFixed(1)}`,
+          ...(retLines.length ? ["Retention of the cohorts installed in the range:", ...retLines] : ["- Retention: no cohorts in the range"]),
+          `- Sessions per user per day: ${Number(users) > 0 ? (Number(sessions) / Number(users)).toFixed(2) : "n/a"}`,
+          `- Ad revenue: ${money(ads)}; purchase revenue (validated or local): ${money(purchases)}`,
+          `- ARPDAU: ${Number(userDays) > 0 ? money((Number(ads) + Number(purchases)) / Number(userDays)) : "n/a"}; payer conversion: ${ratio(payerDays, userDays)} of user-days`,
+          "",
+          "Ratios are ratios of sums over the range. Retention counts only finished days.",
+        ];
+        return text(lines.join("\n"));
+      } catch (e) {
+        return fail(`Query failed: ${(e as Error).message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "display_names",
+    {
+      title: "Display names",
+      description: "Readable names for a game's codes (items, currencies, ad placements, products, offers), from its catalog.",
+      inputSchema: {
+        app_id: APP,
+        kind: z.enum(["item", "currency", "placement", "product", "offer"]).optional(),
+        search: z.string().max(64).optional().describe("Only codes or names containing this text"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ app_id, kind, search }) => {
+      try {
+        const r = await run(
+          "SELECT kind, code, display_name FROM catalog WHERE app_id = {app:String} AND ({kind:String} = '' OR kind = {kind:String}) " +
+            "AND ({q:String} = '' OR positionCaseInsensitive(code, {q:String}) > 0 OR positionCaseInsensitive(display_name, {q:String}) > 0) ORDER BY kind, code LIMIT 500",
+          { app: app_id, kind: kind ?? "", q: search ?? "" },
+        );
+        return text(table(r.columns, r.rows, r.rows.length >= 500));
+      } catch (e) {
+        return fail(`Query failed: ${(e as Error).message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "query_metrics",
+    {
+      title: "Query metrics (read-only SQL)",
+      description:
+        "Runs one read-only ClickHouse SQL query on the aries_metrics tables (see list_metrics) and returns up to 1000 rows as a table. Always filter by app_id and a date range. Raw events are not accessible.",
+      inputSchema: { sql: z.string().min(1).max(8000).describe("One SELECT (or WITH ... SELECT) statement, ClickHouse dialect") },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ sql }) => {
+      const problem = checkReadOnlySql(sql);
+      if (problem) return fail(problem);
+      try {
+        const r = await run(sql.trim().replace(/;\s*$/, ""));
+        return text(table(r.columns, r.rows, r.truncated));
+      } catch (e) {
+        return fail(`Query failed: ${(e as Error).message}`);
+      }
+    },
+  );
+
+  return server;
+}

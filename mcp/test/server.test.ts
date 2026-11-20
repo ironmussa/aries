@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { checkReadOnlySql, type QueryRunner } from "../src/clickhouse";
+import { createServer, table } from "../src/server";
+import { authorized } from "../src/main";
+
+/** Answers by matching SQL fragments; records every query and its parameters. */
+function fakeDb(answers: [RegExp, unknown[][], string[]?][]) {
+  const calls: { sql: string; params?: Record<string, string | number> }[] = [];
+  const db: QueryRunner = {
+    async query(sql, params) {
+      calls.push({ sql, params });
+      const hit = answers.find(([re]) => re.test(sql));
+      if (!hit) throw new Error(`unexpected query: ${sql}`);
+      return { columns: hit[2] ?? hit[1][0]?.map((_, i) => `c${i}`) ?? [], rows: hit[1], truncated: false };
+    },
+  };
+  return { db, calls };
+}
+
+async function connect(db: QueryRunner) {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await createServer(db).connect(a);
+  const client = new Client({ name: "test", version: "1" });
+  await client.connect(b);
+  return client;
+}
+const textOf = (r: unknown) => ((r as { content: { text: string }[] }).content[0]!.text);
+
+describe("tools", () => {
+  it("lists every tool as read-only, with instructions for the assistant", async () => {
+    const client = await connect(fakeDb([]).db);
+    const tools = (await client.listTools()).tools;
+    expect(tools.map((t) => t.name).sort()).toEqual(["display_names", "kpi_summary", "list_apps", "list_metrics", "query_metrics"]);
+    expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
+    expect(client.getInstructions()).toMatch(/ratios of sums/);
+  });
+
+  it("list_metrics explains a table with its official metric definitions", async () => {
+    const client = await connect(fakeDb([]).db);
+    const out = textOf(await client.callTool({ name: "list_metrics", arguments: { table: "retention" } }));
+    expect(out).toContain("### retention");
+    expect(out).toContain("${retained} / NULLIF(${cohort_installs}, 0)");
+    const missing = await client.callTool({ name: "list_metrics", arguments: { table: "nope" } });
+    expect(missing.isError).toBe(true);
+  });
+
+  it("kpi_summary uses query parameters, ratios of sums, and excludes unfinished retention days from both sides", async () => {
+    const { db, calls } = fakeDb([
+      [/FROM installs/, [[15, 9]]],
+      [/FROM daily_active_users/, [[10.5, 12]]],
+      [/FROM retention/, [[1, 15, 5, 0], [7, 12, 2, 3], [30, 0, null, 12]]],
+      [/FROM sessions_daily/, [[132, 120]]],
+      [/FROM revenue_daily/, [[0.161, 8.97, 120, 2]]],
+    ]);
+    const client = await connect(db);
+    const out = textOf(await client.callTool({ name: "kpi_summary", arguments: { app_id: "com.x'; DROP TABLE t; --", from: "2026-11-01", to: "2026-11-12" } }));
+    expect(out).toContain("Installs: 15 (9 with no attribution reported)");
+    expect(out).toContain("D1: 33.3% of 15 installs");
+    expect(out).toContain("D7: 16.7% of 12 installs (3 more cohort days not finished yet, excluded)");
+    expect(out).toContain("D30: not available yet");
+    expect(out).not.toContain("D30: 0");
+    expect(out).toContain("ARPDAU: $0.08");
+    expect(out).toContain("payer conversion: 1.7% of user-days");
+    for (const c of calls) {
+      expect(c.sql).not.toContain("DROP");
+      expect(c.params).toEqual({ app: "com.x'; DROP TABLE t; --", from: "2026-11-01", to: "2026-11-12" });
+    }
+  });
+
+  it("kpi_summary rejects bad dates before querying", async () => {
+    const { db, calls } = fakeDb([]);
+    const client = await connect(db);
+    expect((await client.callTool({ name: "kpi_summary", arguments: { app_id: "a", from: "2026-11-12", to: "2026-11-01" } })).isError).toBe(true);
+    await expect(client.callTool({ name: "kpi_summary", arguments: { app_id: "a", from: "yesterday", to: "2026-11-01" } })).resolves.toMatchObject({ isError: true });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("query_metrics refuses writes before reaching the database, and reports database errors", async () => {
+    const { db, calls } = fakeDb([[/^SELECT 1$/, [[1]], ["one"]]]);
+    const client = await connect(db);
+    for (const sql of ["DROP TABLE installs", "INSERT INTO installs VALUES (1)", "SELECT 1; DROP TABLE x", "SELECT 1 FORMAT CSV"]) {
+      expect((await client.callTool({ name: "query_metrics", arguments: { sql } })).isError, sql).toBe(true);
+    }
+    expect(calls).toHaveLength(0);
+    expect(textOf(await client.callTool({ name: "query_metrics", arguments: { sql: "SELECT 1;" } }))).toContain("| one |");
+    const err = await client.callTool({ name: "query_metrics", arguments: { sql: "SELECT nope" } });
+    expect(err.isError).toBe(true);
+    expect(textOf(err)).toMatch(/Query failed/);
+  });
+});
+
+describe("helpers", () => {
+  it("formats tables and escapes pipes", () => {
+    expect(table(["a", "b"], [[1, "x|y"]])).toBe("| a | b |\n| --- | --- |\n| 1 | x\\|y |");
+    expect(table(["a"], [])).toBe("No rows.");
+    expect(table(["a"], [[1]], true)).toMatch(/Only the first 1 rows/);
+  });
+
+  it("accepts only single read statements", () => {
+    expect(checkReadOnlySql("with x as (select 1) select * from x")).toBeNull();
+    expect(checkReadOnlySql("  SHOW TABLES")).toBeNull();
+    expect(checkReadOnlySql("ALTER TABLE t DELETE WHERE 1")).toMatch(/Only read/);
+    expect(checkReadOnlySql("select 1 into outfile '/tmp/x'")).toMatch(/OUTFILE/);
+  });
+
+  it("checks the bearer token in constant time", () => {
+    const t = "x".repeat(32);
+    expect(authorized(`Bearer ${t}`, t)).toBe(true);
+    expect(authorized(`Bearer ${t}y`, t)).toBe(false);
+    expect(authorized(t, t)).toBe(false);
+    expect(authorized(undefined, t)).toBe(false);
+  });
+});

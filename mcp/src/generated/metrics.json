@@ -1,0 +1,935 @@
+{
+  "source": "metrics/models/core/schema.yml",
+  "models": [
+    {
+      "name": "installs",
+      "description": "One row per install, dated by its first_open session_start (UTC). Installs whose first-open event was lost are dated by their earliest event and flagged as inferred.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "install_date",
+          "description": "UTC day of the first-open session_start, or of the earliest event when inferred."
+        },
+        {
+          "name": "inferred",
+          "description": "True when the first-open event never arrived.",
+          "metrics": [
+            {
+              "name": "installs",
+              "type": "count",
+              "label": "Installs",
+              "description": "Number of installs."
+            },
+            {
+              "name": "inferred_installs",
+              "type": "count",
+              "label": "Inferred installs",
+              "description": "Installs dated by their earliest event because the first-open event was lost."
+            }
+          ]
+        },
+        {
+          "name": "attribution_source",
+          "description": "Where the install came from, from install_attribution: mmp, play_referrer, other, organic, or unknown when no provider reported it. unknown is never organic. A late attribution moves an install out of unknown on the next refresh, so the split of the last few days is provisional; install_date never changes."
+        },
+        {
+          "name": "network",
+          "description": "Ad network or traffic source of the install's attribution; (none) when not reported."
+        },
+        {
+          "name": "campaign",
+          "description": "Campaign of the install's attribution; (none) when not reported. Names are stored as the provider sends them."
+        }
+      ]
+    },
+    {
+      "name": "daily_active_users",
+      "description": "DAU: distinct installs with at least one event on the UTC day.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "dau",
+          "description": "Distinct active installs that day.",
+          "metrics": [
+            {
+              "name": "avg_dau",
+              "type": "average",
+              "label": "Average DAU",
+              "description": "Average daily active users over the selected days."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at",
+          "description": "When the metrics were last refreshed."
+        }
+      ]
+    },
+    {
+      "name": "retention",
+      "description": "Dn retention = installs of a cohort with a session_start on exactly the n-th UTC day after install / installs in the cohort. No value until that day has ended. n is 1, 3, 7, 14 or 30.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day of the cohort."
+        },
+        {
+          "name": "day_n",
+          "description": "Days after install (1, 3, 7, 14, 30)."
+        },
+        {
+          "name": "cohort_size",
+          "description": "Installs in the cohort.",
+          "metrics": [
+            {
+              "name": "cohort_installs",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "retained_installs",
+          "description": "Installs of the cohort with a session_start on day n.",
+          "metrics": [
+            {
+              "name": "retained",
+              "type": "sum",
+              "label": "Retained installs"
+            }
+          ]
+        },
+        {
+          "name": "retention",
+          "description": "retained_installs / cohort_size, or empty while day n has not ended.",
+          "metrics": [
+            {
+              "name": "retention_rate",
+              "type": "number",
+              "label": "Retention",
+              "description": "Retained installs / cohort installs, over the selected cohorts. Filter or pivot by day_n to read D1, D7 and so on.",
+              "sql": "${retained} / NULLIF(${cohort_installs}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "sessions_daily",
+      "description": "Sessions per user = session_start events / installs with a session that day. Median session length = exact median of session_end.duration_ms, excluding recovered sessions.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "sessions",
+          "metrics": [
+            {
+              "name": "total_sessions",
+              "type": "sum",
+              "label": "Sessions"
+            }
+          ]
+        },
+        {
+          "name": "users",
+          "metrics": [
+            {
+              "name": "session_users",
+              "type": "sum",
+              "label": "User-days with a session"
+            }
+          ]
+        },
+        {
+          "name": "sessions_per_user",
+          "metrics": [
+            {
+              "name": "sessions_per_user_rate",
+              "type": "number",
+              "label": "Sessions per user",
+              "description": "Sessions / user-days with a session.",
+              "sql": "${total_sessions} / NULLIF(${session_users}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_session_ms",
+          "description": "Exact median session length in milliseconds (recovered sessions excluded).",
+          "metrics": [
+            {
+              "name": "avg_median_session_ms",
+              "type": "average",
+              "label": "Median session length (ms)",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "onboarding_funnel",
+      "description": "For each install cohort, funnel and step: installs that completed or skipped the step / installs in the cohort.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "step_index"
+        },
+        {
+          "name": "step_name"
+        },
+        {
+          "name": "installs_reached",
+          "metrics": [
+            {
+              "name": "reached",
+              "type": "sum",
+              "label": "Installs that reached the step"
+            }
+          ]
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "funnel_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "conversion",
+          "description": "installs_reached / cohort_size.",
+          "metrics": [
+            {
+              "name": "step_conversion",
+              "type": "number",
+              "label": "Step conversion",
+              "description": "Share of the cohort that reached the step.",
+              "sql": "${reached} / NULLIF(${funnel_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "attempts_daily",
+      "description": "Attempts per user = attempt_end events / daily active users.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "attempts",
+          "metrics": [
+            {
+              "name": "total_attempts",
+              "type": "sum",
+              "label": "Attempts"
+            }
+          ]
+        },
+        {
+          "name": "players",
+          "description": "Installs with at least one attempt that day."
+        },
+        {
+          "name": "dau",
+          "metrics": [
+            {
+              "name": "attempt_dau",
+              "type": "sum",
+              "label": "Active user-days"
+            }
+          ]
+        },
+        {
+          "name": "attempts_per_user",
+          "metrics": [
+            {
+              "name": "attempts_per_user_rate",
+              "type": "number",
+              "label": "Attempts per user",
+              "sql": "${total_attempts} / NULLIF(${attempt_dau}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "attempt_results_daily",
+      "description": "Attempt result distribution = attempts with a result / all attempts that day.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "result",
+          "description": "win, fail, quit, timeout, interrupted or other."
+        },
+        {
+          "name": "attempts",
+          "metrics": [
+            {
+              "name": "attempts_by_result",
+              "type": "sum",
+              "label": "Attempts"
+            }
+          ]
+        },
+        {
+          "name": "share",
+          "description": "attempts / all attempts that day."
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "attempt_stall",
+      "description": "An install is stalled in a context when its last N attempt_end events there show no increase in completion (or score) over its best before them. N is stall_attempts in game_config (default 5).",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "context_key",
+          "description": "The attempt context (level, stage, mode) as JSON text."
+        },
+        {
+          "name": "attempts"
+        },
+        {
+          "name": "stall_attempts",
+          "description": "N used for this game."
+        },
+        {
+          "name": "previous_best"
+        },
+        {
+          "name": "recent_best"
+        },
+        {
+          "name": "stalled",
+          "metrics": [
+            {
+              "name": "stalled_installs_count",
+              "type": "count",
+              "label": "Stalled installs"
+            },
+            {
+              "name": "installs_in_context",
+              "type": "count",
+              "label": "Installs with attempts"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "stall_summary",
+      "description": "Stalled installs per context / installs with attempts there: the difficulty-wall view.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "context_key"
+        },
+        {
+          "name": "installs",
+          "metrics": [
+            {
+              "name": "context_installs",
+              "type": "sum",
+              "label": "Installs"
+            }
+          ]
+        },
+        {
+          "name": "stalled_installs",
+          "metrics": [
+            {
+              "name": "context_stalled",
+              "type": "sum",
+              "label": "Stalled installs"
+            }
+          ]
+        },
+        {
+          "name": "stalled_share",
+          "metrics": [
+            {
+              "name": "stalled_rate",
+              "type": "number",
+              "label": "Stalled share",
+              "sql": "${context_stalled} / NULLIF(${context_installs}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "ads_daily",
+      "description": "Ad impressions per user = impressions / DAU. Ad revenue = sum of impression revenue reported by the mediation layer.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "impressions",
+          "metrics": [
+            {
+              "name": "total_impressions",
+              "type": "sum",
+              "label": "Ad impressions"
+            }
+          ]
+        },
+        {
+          "name": "dau",
+          "metrics": [
+            {
+              "name": "ads_dau",
+              "type": "sum",
+              "label": "Active user-days"
+            }
+          ]
+        },
+        {
+          "name": "impressions_per_user",
+          "metrics": [
+            {
+              "name": "impressions_per_user_rate",
+              "type": "number",
+              "label": "Impressions per user",
+              "sql": "${total_impressions} / NULLIF(${ads_dau}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "ad_revenue",
+          "metrics": [
+            {
+              "name": "total_ad_revenue",
+              "type": "sum",
+              "label": "Ad revenue (USD)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "ad_placements_daily",
+      "description": "Impressions and revenue per placement, with display names from the catalog.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "placement_name",
+          "description": "Catalog display name, or the placement code when unmapped."
+        },
+        {
+          "name": "format"
+        },
+        {
+          "name": "impressions",
+          "metrics": [
+            {
+              "name": "placement_impressions",
+              "type": "sum",
+              "label": "Impressions"
+            }
+          ]
+        },
+        {
+          "name": "ad_revenue",
+          "metrics": [
+            {
+              "name": "placement_revenue",
+              "type": "sum",
+              "label": "Ad revenue (USD)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "ad_fatigue",
+      "description": "For each k: players with at least k rewarded or interstitial impressions on a day, and the share of them with no session_start on the next UTC day. A jump at some k signals ad saturation.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "k",
+          "description": "Minimum impressions that day."
+        },
+        {
+          "name": "players",
+          "metrics": [
+            {
+              "name": "fatigue_players",
+              "type": "sum",
+              "label": "Players with at least k impressions"
+            }
+          ]
+        },
+        {
+          "name": "churned_players",
+          "metrics": [
+            {
+              "name": "fatigue_churned",
+              "type": "sum",
+              "label": "Did not return next day"
+            }
+          ]
+        },
+        {
+          "name": "next_day_churn",
+          "metrics": [
+            {
+              "name": "next_day_churn_rate",
+              "type": "number",
+              "label": "Next-day churn",
+              "sql": "${fatigue_churned} / NULLIF(${fatigue_players}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "revenue_daily",
+      "description": "Purchase revenue (USD, daily exchange rate) counts validation server and local and excludes none; *_server columns count server-validated purchases only. ARPDAU = (ad revenue + purchase revenue) / DAU. Payer conversion = paying installs / DAU.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "dau",
+          "metrics": [
+            {
+              "name": "revenue_dau",
+              "type": "sum",
+              "label": "Active user-days"
+            }
+          ]
+        },
+        {
+          "name": "ad_revenue",
+          "metrics": [
+            {
+              "name": "revenue_ads",
+              "type": "sum",
+              "label": "Ad revenue (USD)"
+            }
+          ]
+        },
+        {
+          "name": "purchase_revenue",
+          "metrics": [
+            {
+              "name": "revenue_purchases",
+              "type": "sum",
+              "label": "Purchase revenue (USD)"
+            }
+          ]
+        },
+        {
+          "name": "purchase_revenue_server",
+          "metrics": [
+            {
+              "name": "revenue_purchases_server",
+              "type": "sum",
+              "label": "Purchase revenue"
+            }
+          ]
+        },
+        {
+          "name": "arpdau",
+          "metrics": [
+            {
+              "name": "arpdau_rate",
+              "type": "number",
+              "label": "ARPDAU (USD)",
+              "sql": "(${revenue_ads} + ${revenue_purchases}) / NULLIF(${revenue_dau}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "arpdau_server"
+        },
+        {
+          "name": "payers",
+          "metrics": [
+            {
+              "name": "payer_days",
+              "type": "sum",
+              "label": "Paying user-days"
+            }
+          ]
+        },
+        {
+          "name": "payer_conversion",
+          "metrics": [
+            {
+              "name": "payer_conversion_rate",
+              "type": "number",
+              "label": "Payer conversion",
+              "sql": "${payer_days} / NULLIF(${revenue_dau}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "payers_server"
+        },
+        {
+          "name": "payer_conversion_server"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "install_attribution",
+      "description": "One attribution per attributed install, from its install_attribution events. Source precedence: mmp, then play_referrer, then other, then organic; within a source the earliest server_ts wins. Aries does not match ads to installs or apply attribution windows: it groups installs by what the provider reported. Installs without any attribution are absent here and appear as unknown in installs.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "attribution_source",
+          "description": "mmp, play_referrer, other or organic."
+        },
+        {
+          "name": "provider",
+          "description": "The MMP (appsflyer, adjust, ...) when the source is mmp."
+        },
+        {
+          "name": "network"
+        },
+        {
+          "name": "campaign"
+        },
+        {
+          "name": "campaign_id"
+        },
+        {
+          "name": "adgroup"
+        },
+        {
+          "name": "creative"
+        },
+        {
+          "name": "medium"
+        },
+        {
+          "name": "attribution_date",
+          "description": "UTC day the chosen attribution was received (can be after install_date)."
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "retention_by_attribution",
+      "description": "Dn retention (same definition as retention) split by the install's attribution source, network and campaign. Summed over attribution it equals retention. The split of recent cohorts is provisional while late attributions arrive.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "attribution_source",
+          "description": "mmp, play_referrer, other, organic or unknown."
+        },
+        {
+          "name": "network"
+        },
+        {
+          "name": "campaign"
+        },
+        {
+          "name": "day_n"
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "attributed_cohort_installs",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "retained_installs",
+          "metrics": [
+            {
+              "name": "attributed_retained",
+              "type": "sum",
+              "label": "Retained installs"
+            }
+          ]
+        },
+        {
+          "name": "retention",
+          "metrics": [
+            {
+              "name": "attributed_retention_rate",
+              "type": "number",
+              "label": "Retention",
+              "description": "Retained installs / cohort installs for the selected attribution and cohorts. Filter or pivot by day_n.",
+              "sql": "${attributed_retained} / NULLIF(${attributed_cohort_installs}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "revenue_by_attribution",
+      "description": "Daily revenue (same definitions as revenue_daily) split by the active or paying install's attribution source, network and campaign. Summed over attribution, dau, revenues and payers equal revenue_daily.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "attribution_source",
+          "description": "mmp, play_referrer, other, organic or unknown."
+        },
+        {
+          "name": "network"
+        },
+        {
+          "name": "campaign"
+        },
+        {
+          "name": "dau",
+          "metrics": [
+            {
+              "name": "attributed_user_days",
+              "type": "sum",
+              "label": "Active user-days"
+            }
+          ]
+        },
+        {
+          "name": "ad_revenue",
+          "metrics": [
+            {
+              "name": "attributed_revenue_ads",
+              "type": "sum",
+              "label": "Ad revenue (USD)"
+            }
+          ]
+        },
+        {
+          "name": "purchase_revenue",
+          "metrics": [
+            {
+              "name": "attributed_revenue_purchases",
+              "type": "sum",
+              "label": "Purchase revenue (USD)"
+            },
+            {
+              "name": "attributed_arpdau",
+              "type": "number",
+              "label": "ARPDAU (USD)",
+              "sql": "(${attributed_revenue_ads} + ${attributed_revenue_purchases}) / NULLIF(${attributed_user_days}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "purchase_revenue_server"
+        },
+        {
+          "name": "payers"
+        },
+        {
+          "name": "payers_server"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "event_loss_daily",
+      "description": "Event loss = missing seq values / (received + missing). Gaps before each received event are attributed to its day and app version.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "received_events",
+          "metrics": [
+            {
+              "name": "events_received",
+              "type": "sum",
+              "label": "Events received"
+            }
+          ]
+        },
+        {
+          "name": "missing_events",
+          "metrics": [
+            {
+              "name": "events_missing",
+              "type": "sum",
+              "label": "Events missing"
+            }
+          ]
+        },
+        {
+          "name": "loss_rate",
+          "metrics": [
+            {
+              "name": "event_loss_rate",
+              "type": "number",
+              "label": "Event loss rate",
+              "sql": "${events_missing} / NULLIF(${events_received} + ${events_missing}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "item_changes_daily",
+      "description": "Items gained and consumed per day, with display names from the catalog.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "item_id"
+        },
+        {
+          "name": "item_name",
+          "description": "Catalog display name, or the item code when unmapped."
+        },
+        {
+          "name": "item_type"
+        },
+        {
+          "name": "direction"
+        },
+        {
+          "name": "quantity",
+          "metrics": [
+            {
+              "name": "item_quantity",
+              "type": "sum",
+              "label": "Quantity"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    }
+  ]
+}

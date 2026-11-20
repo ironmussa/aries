@@ -6,7 +6,8 @@
   "workspaces": [
     "spec",
     "sdk/typescript",
-    "bridge/capacitor"
+    "bridge/capacitor",
+    "mcp"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
