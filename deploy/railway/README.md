@@ -38,6 +38,7 @@ Use the **Pro** plan: Hobby volumes stop at 5 GB, which is too small for events.
 | `lightdash` | Image `lightdash/lightdash:3.350.1` | yes (HTTPS) | — | |
 | `lightdash-db` | Railway PostgreSQL | no | managed | |
 | `s3` | Image `chrislusf/seaweedfs:4.01`, or any S3 service | no | `/data` | Start command `/entrypoint.sh server -dir=/data -volume.max=40 -master.volumeSizeLimitMB=64 -s3 -s3.port=8333 -ip.bind=::` (see `../seaweedfs/start-s3.sh`) |
+| `mcp` (optional) | Repo, root directory `/`, `RAILWAY_DOCKERFILE_PATH=mcp/Dockerfile` | yes (HTTPS) | — | Read-only MCP server for AI assistants; variables in [`mcp/README.md`](../../mcp/README.md) (`lightdash` ClickHouse user, `ARIES_MCP_TOKEN`) |
 
 Railway injects `PORT`; the collector listens on it automatically.
 
