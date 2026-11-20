@@ -33,5 +33,8 @@ out=$(ARIES_DUCKDB_PATH=ci_broken.duckdb ARIES_DBT_TARGET=duckdb dbt build --pro
 echo "$out" | grep -q "WARN=2" || { echo "$out" | tail -5; echo "expected 2 data-quality warnings"; exit 1; }
 echo "ok   2 warnings, run completed"
 
+echo "== Deployment catalog merge"
+python tools/test_merge_catalog.py
+
 echo "== Config scenarios"
 python tools/scenario_checks.py

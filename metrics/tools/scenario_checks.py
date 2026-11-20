@@ -2,6 +2,8 @@
 
 1. Renaming a catalog entry moves all history to the new name and leaves no row under the old one.
 2. Changing a game's stall threshold recomputes stalls from the same events.
+3. A deployment's game catalog (ARIES_CATALOG_CSV, merged by docker/merge_catalog.py) names
+   codes the seed does not know.
 """
 
 import os
@@ -32,6 +34,9 @@ def main():
 
         (project / "seeds" / "catalog.csv").write_text((project / "seeds" / "catalog.csv").read_text().replace("Shotgun T4", "Heavy Shotgun"))
         (project / "seeds" / "game_config.csv").write_text("app_id,stall_attempts\ncom.example.idle,1\n")
+        game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"
+        subprocess.run([sys.executable, str(project / "docker" / "merge_catalog.py"), str(project / "seeds" / "catalog.csv")],
+                       env={**os.environ, "ARIES_CATALOG_CSV": game_catalog}, check=True, capture_output=True)
         con = build(project, Path(tmp) / "scenario.duckdb")
 
         names = con.execute("select item_name, sum(quantity) from aries_metrics.item_changes_daily where item_id = 'gun_t4' group by item_name").fetchall()
@@ -47,6 +52,12 @@ def main():
             failures += 1
         else:
             print("ok   stall threshold changed to 1: I1 and I2 stalled, recomputed from the same events")
+        placement = con.execute("select placement_name from aries_metrics.ad_placements_daily where placement = 'main_menu'").fetchall()
+        if placement != [("Main menu banner",)]:
+            print(f"FAIL deployment catalog: {placement}")
+            failures += 1
+        else:
+            print("ok   deployment catalog: main_menu appears as 'Main menu banner'")
         con.close()
     sys.exit(1 if failures else 0)
 

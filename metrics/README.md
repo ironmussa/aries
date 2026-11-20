@@ -26,6 +26,8 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | Seed | Purpose |
 |---|---|
 | `catalog.csv` | Display names for codes (`item`, `currency`, `placement`, `product`, `offer`). Renaming an entry never splits history. |
+
+**Game catalogs belong to each game.** A deployment adds its game's display names without changing this repository: set `ARIES_CATALOG_FILE`, or `ARIES_CATALOG_CSV` with the CSV itself (easier on platforms such as Railway). Either one uses the header `app_id,kind,code,display_name`. Before every refresh, the metrics job merges those rows into `catalog.csv`, replacing rows with the same `(app_id, kind, code)`. Invalid rows are skipped with a warning and never stop the refresh. Games should generate this file from their own content so it cannot drift.
 | `game_config.csv` | `stall_attempts` per app (default 5, or the `stall_attempts` variable) |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1) |
 

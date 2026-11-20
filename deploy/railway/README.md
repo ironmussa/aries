@@ -64,6 +64,7 @@ Reference other services through Railway's private domains (`<service>.railway.i
 | `LIGHTDASH_URL` | `http://lightdash.railway.internal:8080` |
 | `LIGHTDASH_API_KEY`, `LIGHTDASH_PROJECT_UUID` | From the first-time setup |
 | `LIGHTDASH_CLICKHOUSE_USER` / `LIGHTDASH_CLICKHOUSE_PASSWORD` | `lightdash` and its password |
+| `ARIES_CATALOG_CSV` | Optional: the game's display-name catalog, as CSV (see `metrics/README.md`) |
 
 **lightdash**: the same variables as in `docker-compose.yml`, with `SITE_URL` set to its public HTTPS domain, `SECURE_COOKIES=true`, `TRUST_PROXY=true` and `RUDDERSTACK_ANALYTICS_DISABLED=true`.
 

@@ -80,6 +80,8 @@ publish_as_admin() {
 }
 
 refresh() {
+  # A deployment's game catalog (ARIES_CATALOG_FILE or ARIES_CATALOG_CSV), merged into the seed.
+  python3 /app/docker/merge_catalog.py /app/seeds/catalog.csv || true
   echo "$(date -u +%FT%TZ) dbt build"
   if ! dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"; then
     echo "dbt build failed"
@@ -114,6 +116,7 @@ case "$MODE" in
     ;;
   setup)
     : "${LIGHTDASH_URL:?set LIGHTDASH_URL}" "${LIGHTDASH_API_KEY:?set LIGHTDASH_API_KEY}"
+    python3 /app/docker/merge_catalog.py /app/seeds/catalog.csv || true
     dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
     create_project
     ;;
