@@ -2,6 +2,7 @@
 //
 //	collector          serve POST /v1/batch (applies migrations first unless ARIES_AUTO_MIGRATE=false)
 //	collector migrate      apply ClickHouse migrations and exit
+//	collector bootstrap    migrations, one ClickHouse user per component and the S3 buckets, then exit
 //	collector healthcheck  exit 0 when the local collector answers /healthz (for container health checks)
 package main
 
@@ -18,6 +19,7 @@ import (
 
 	"github.com/argenisleon/aries/collector/internal/apps"
 	"github.com/argenisleon/aries/collector/internal/attest"
+	"github.com/argenisleon/aries/collector/internal/bootstrap"
 	"github.com/argenisleon/aries/collector/internal/config"
 	"github.com/argenisleon/aries/collector/internal/geo"
 	"github.com/argenisleon/aries/collector/internal/ingest"
@@ -30,6 +32,13 @@ func main() {
 		os.Exit(healthcheck())
 	}
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if len(os.Args) > 1 && os.Args[1] == "bootstrap" {
+		if err := runBootstrap(log); err != nil {
+			log.Error("bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(log, os.Args[1:]); err != nil {
 		log.Error("collector stopped", "error", err)
 		os.Exit(1)
@@ -52,6 +61,21 @@ func healthcheck() int {
 		return 1
 	}
 	return 0
+}
+
+// runBootstrap prepares a fresh deployment: migrations, users and buckets (see package bootstrap).
+func runBootstrap(log *slog.Logger) error {
+	cfg, err := bootstrap.LoadConfig(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	if err := bootstrap.Run(ctx, cfg, log); err != nil {
+		return err
+	}
+	log.Info("bootstrap complete")
+	return nil
 }
 
 func run(log *slog.Logger, args []string) error {

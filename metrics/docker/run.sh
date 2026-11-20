@@ -9,6 +9,13 @@
 # A refresh runs `dbt build` with the transformer credentials (ARIES_CLICKHOUSE_*), then,
 # when LIGHTDASH_URL is set, publishes the metric definitions with the read-only
 # credentials (LIGHTDASH_CLICKHOUSE_USER/PASSWORD), which Lightdash uses to query.
+#
+# Lightdash access, either:
+#   LIGHTDASH_API_KEY + LIGHTDASH_PROJECT_UUID   a token and project made by hand (`setup`)
+#   LIGHTDASH_ADMIN_EMAIL + LIGHTDASH_ADMIN_PASSWORD
+#       no manual step: the job registers that admin on a fresh Lightdash, uses a token that
+#       lives for one run, and creates the project LIGHTDASH_PROJECT_NAME with the starter
+#       dashboards the first time (used by the Railway template)
 set -eu
 cd /app
 MODE="${1:-${ARIES_JOB_MODE:-loop}}"
@@ -31,16 +38,58 @@ lightdash_login() {
   fi
 }
 
+PROJECT_NAME="${LIGHTDASH_PROJECT_NAME:-Aries metrics}"
+
+publish() {
+  lightdash_login "$1"
+  lightdash_env ld deploy --project "$1" --profiles-dir . \
+    --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes
+}
+
+# Creates the Lightdash project with the starter dashboards and prints its uuid last.
+create_project() {
+  echo "$(date -u +%FT%TZ) lightdash login"
+  lightdash_login
+  echo "$(date -u +%FT%TZ) lightdash deploy --create"
+  lightdash_env ld deploy --create "$PROJECT_NAME" --profiles-dir . \
+    --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes 2>&1 | tee /tmp/deploy.log
+  uuid=$(grep -oE 'projectUuid=[0-9a-f-]+' /tmp/deploy.log | tail -1 | cut -d= -f2)
+  [ -n "$uuid" ] || { echo "project was not created"; return 1; }
+  echo "$(date -u +%FT%TZ) lightdash upload"
+  ld upload --project "$uuid" --force
+  echo "LIGHTDASH_PROJECT_UUID=$uuid"
+}
+
+# Publishes with the admin account: a token for this run only, revoked afterwards.
+publish_as_admin() {
+  creds=$(python3 /app/docker/lightdash_admin.py token) || return 1
+  LIGHTDASH_API_KEY="${creds% *}"
+  export LIGHTDASH_API_KEY
+  status=0
+  uuid=$(python3 /app/docker/lightdash_admin.py project "$PROJECT_NAME") || status=1
+  if [ "$status" = 0 ]; then
+    if [ -n "$uuid" ]; then
+      publish "$uuid" || status=1
+    else
+      create_project || status=1
+    fi
+  fi
+  python3 /app/docker/lightdash_admin.py revoke "${creds#* }" || echo "could not revoke the temporary Lightdash token"
+  unset LIGHTDASH_API_KEY
+  return "$status"
+}
+
 refresh() {
   echo "$(date -u +%FT%TZ) dbt build"
   if ! dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"; then
     echo "dbt build failed"
     return 1
   fi
-  if [ -n "${LIGHTDASH_URL:-}" ] && [ -n "${LIGHTDASH_PROJECT_UUID:-}" ]; then
-    lightdash_login "$LIGHTDASH_PROJECT_UUID"
-    lightdash_env ld deploy --project "$LIGHTDASH_PROJECT_UUID" --profiles-dir . \
-      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes
+  [ -n "${LIGHTDASH_URL:-}" ] || return 0
+  if [ -n "${LIGHTDASH_API_KEY:-}" ] && [ -n "${LIGHTDASH_PROJECT_UUID:-}" ]; then
+    publish "$LIGHTDASH_PROJECT_UUID"
+  elif [ -z "${LIGHTDASH_API_KEY:-}" ] && [ -n "${LIGHTDASH_ADMIN_EMAIL:-}" ] && [ -n "${LIGHTDASH_ADMIN_PASSWORD:-}" ]; then
+    publish_as_admin
   fi
 }
 
@@ -49,24 +98,24 @@ case "$MODE" in
     refresh
     ;;
   loop)
+    # Until the first refresh succeeds (on a fresh deployment the database or Lightdash may
+    # still be starting), retry every ARIES_DBT_RETRY_SECONDS instead of waiting a full interval.
+    ok=""
     while true; do
-      refresh || true
-      sleep "${ARIES_DBT_INTERVAL_SECONDS:-3600}"
+      if refresh; then
+        ok=1
+        sleep "${ARIES_DBT_INTERVAL_SECONDS:-3600}"
+      elif [ -z "$ok" ]; then
+        sleep "${ARIES_DBT_RETRY_SECONDS:-60}"
+      else
+        sleep "${ARIES_DBT_INTERVAL_SECONDS:-3600}"
+      fi
     done
     ;;
   setup)
     : "${LIGHTDASH_URL:?set LIGHTDASH_URL}" "${LIGHTDASH_API_KEY:?set LIGHTDASH_API_KEY}"
     dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
-    echo "$(date -u +%FT%TZ) lightdash login"
-    lightdash_login
-    echo "$(date -u +%FT%TZ) lightdash deploy --create"
-    lightdash_env ld deploy --create "${LIGHTDASH_PROJECT_NAME:-Aries metrics}" --profiles-dir . \
-      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes 2>&1 | tee /tmp/deploy.log
-    uuid=$(grep -oE 'projectUuid=[0-9a-f-]+' /tmp/deploy.log | tail -1 | cut -d= -f2)
-    [ -n "$uuid" ] || { echo "project was not created"; exit 1; }
-    echo "$(date -u +%FT%TZ) lightdash upload"
-    ld upload --project "$uuid" --force
-    echo "LIGHTDASH_PROJECT_UUID=$uuid"
+    create_project
     ;;
   *)
     exec "$@"
