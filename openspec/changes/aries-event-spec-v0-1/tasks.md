@@ -32,7 +32,7 @@
 ## 6. Review
 
 - [ ] 6.1 Review the proposed defaults listed in design D13 (session timeout, consent-exempt events, spend tiers, size limits) and verify each is either confirmed or changed in the specs before release
-- [ ] 6.2 Run `openspec validate aries-event-spec-v0-1 --strict` and verify it reports the change as valid
+- [x] 6.2 Run `openspec validate aries-event-spec-v0-1 --strict` and verify it reports the change as valid
 
 ## Workflow follow-up
 
