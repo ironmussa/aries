@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/session_start.json",
+  "title": "Aries v0.1 event: session_start",
+  "description": "A new session begins.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "session_start"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "first_open"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "first_open": {
+          "type": "boolean"
+        },
+        "inactivity_timeout_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

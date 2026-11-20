@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/ad_reward.json",
+  "title": "Aries v0.1 event: ad_reward",
+  "description": "A reward is granted for an ad.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "ad_reward"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "placement",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "placement": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "verification": {
+          "enum": [
+            "server",
+            "client"
+          ]
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

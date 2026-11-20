@@ -15,9 +15,9 @@
 
 ## 3. Machine-readable schemas
 
-- [ ] 3.1 Write JSON Schema (draft 2020-12) for the envelope in `spec/v0.1/schema/envelope.json` and verify it rejects the non-conforming cases listed in the `event-envelope` scenarios
-- [ ] 3.2 Write one JSON Schema per core event and per `tech.*` event under `spec/v0.1/schema/events/` and verify each accepts its positive scenario examples and rejects its negative ones
-- [ ] 3.3 Add a schema test suite of valid and invalid example events under `spec/v0.1/examples/` and verify it runs with a single command documented in the README
+- [x] 3.1 Write JSON Schema (draft 2020-12) for the envelope in `spec/v0.1/schema/envelope.json` and verify it rejects the non-conforming cases listed in the `event-envelope` scenarios
+- [x] 3.2 Write one JSON Schema per core event and per `tech.*` event under `spec/v0.1/schema/events/` and verify each accepts its positive scenario examples and rejects its negative ones
+- [x] 3.3 Add a schema test suite of valid and invalid example events under `spec/v0.1/examples/` and verify it runs with a single command documented in the README
 
 ## 4. Genre conformance
 

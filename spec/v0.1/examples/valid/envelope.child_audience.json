@@ -1,0 +1,39 @@
+{
+  "description": "Child-directed game: no ad identifiers, audience child.",
+  "event": {
+    "spec_version": "0.1",
+    "event_id": "019a9d8f-3720-7020-8020-000000000020",
+    "event_name": "session_start",
+    "seq": 32,
+    "time": {
+      "client_ts": 1763580032000
+    },
+    "identity": {
+      "install_id": "6b0f6a3e-1d4c-4c4f-9a65-2b7d0e9c1a11",
+      "session_id": "0193f29e-11aa-7b2c-9d10-77aa55cc0011"
+    },
+    "app": {
+      "app_id": "com.example.game",
+      "app_version": "1.4.2",
+      "store": "google_play",
+      "sdk": {
+        "name": "aries-js",
+        "version": "0.1.0"
+      }
+    },
+    "device": {
+      "platform": "android",
+      "runtime": "webview"
+    },
+    "privacy": {
+      "audience": "child",
+      "consent": {
+        "analytics": true,
+        "ads": false
+      }
+    },
+    "properties": {
+      "first_open": true
+    }
+  }
+}

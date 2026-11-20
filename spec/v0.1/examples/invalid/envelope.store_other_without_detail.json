@@ -1,0 +1,11 @@
+{
+  "description": "store other without store_detail.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/app/store",
+      "value": "other"
+    }
+  ]
+}

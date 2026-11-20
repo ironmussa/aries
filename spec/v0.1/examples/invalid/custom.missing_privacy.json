@@ -1,0 +1,10 @@
+{
+  "description": "Custom events need the full envelope too.",
+  "base": "../valid/custom.prestige_upgrades_chosen.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/privacy"
+    }
+  ]
+}

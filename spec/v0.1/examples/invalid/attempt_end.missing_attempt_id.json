@@ -1,0 +1,10 @@
+{
+  "description": "Attempt events require identity.attempt_id.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/identity/attempt_id"
+    }
+  ]
+}

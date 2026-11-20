@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/tech.performance.json",
+  "title": "Aries v0.1 event: tech.performance",
+  "description": "Optional tech module: frame-rate and memory summary for a sampling window.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "tech.performance"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "window_ms",
+        "fps_p50",
+        "fps_p5"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "window_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps_p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fps_p5": {
+          "type": "number",
+          "minimum": 0
+        },
+        "memory_mb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

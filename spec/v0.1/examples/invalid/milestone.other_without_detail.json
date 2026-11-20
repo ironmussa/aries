@@ -1,0 +1,11 @@
+{
+  "description": "milestone_type other without milestone_type_detail.",
+  "base": "../valid/milestone.player_level.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/milestone_type",
+      "value": "other"
+    }
+  ]
+}

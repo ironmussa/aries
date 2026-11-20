@@ -1,0 +1,11 @@
+{
+  "description": "Typo: reslt instead of result.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/properties/reslt",
+      "value": "win"
+    }
+  ]
+}

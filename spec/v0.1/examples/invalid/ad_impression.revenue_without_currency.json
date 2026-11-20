@@ -1,0 +1,10 @@
+{
+  "description": "revenue requires revenue_currency and revenue_precision.",
+  "base": "../valid/ad_impression.with_revenue.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/properties/revenue_currency"
+    }
+  ]
+}

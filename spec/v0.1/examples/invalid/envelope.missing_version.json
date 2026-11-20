@@ -1,0 +1,10 @@
+{
+  "description": "Missing spec_version.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/spec_version"
+    }
+  ]
+}

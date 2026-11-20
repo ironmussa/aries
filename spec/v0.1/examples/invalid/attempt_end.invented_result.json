@@ -1,0 +1,11 @@
+{
+  "description": "Invented enumeration value instead of other + result_detail.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/result",
+      "value": "draw"
+    }
+  ]
+}

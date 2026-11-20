@@ -1,0 +1,11 @@
+{
+  "description": "Unsupported major version.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/spec_version",
+      "value": "1.0"
+    }
+  ]
+}

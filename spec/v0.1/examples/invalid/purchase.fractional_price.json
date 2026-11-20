@@ -1,0 +1,11 @@
+{
+  "description": "price_micros must be an integer.",
+  "base": "../valid/purchase.server.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/price_micros",
+      "value": 4.99
+    }
+  ]
+}

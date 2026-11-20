@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/experiment_exposure.json",
+  "title": "Aries v0.1 event: experiment_exposure",
+  "description": "The player is first exposed to an experiment variant in this session.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "experiment_exposure"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "experiment_id",
+        "variant_id",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "experiment_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "variant_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "source": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

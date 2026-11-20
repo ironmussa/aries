@@ -1,0 +1,16 @@
+{
+  "description": "Custom properties nested deeper than one level.",
+  "base": "../valid/custom.prestige_upgrades_chosen.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/cost",
+      "value": {
+        "price": {
+          "currency_id": "gold",
+          "amount": 40
+        }
+      }
+    }
+  ]
+}

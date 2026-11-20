@@ -1,0 +1,44 @@
+{
+  "description": "Rewarded impression with estimated revenue from mediation.",
+  "event": {
+    "spec_version": "0.1",
+    "event_id": "019a9d8f-3712-7012-8012-000000000012",
+    "event_name": "ad_impression",
+    "seq": 18,
+    "time": {
+      "client_ts": 1763580018000
+    },
+    "identity": {
+      "install_id": "6b0f6a3e-1d4c-4c4f-9a65-2b7d0e9c1a11",
+      "session_id": "0193f29e-11aa-7b2c-9d10-77aa55cc0011"
+    },
+    "app": {
+      "app_id": "com.example.game",
+      "app_version": "1.4.2",
+      "store": "google_play",
+      "sdk": {
+        "name": "aries-js",
+        "version": "0.1.0"
+      }
+    },
+    "device": {
+      "platform": "android",
+      "runtime": "webview"
+    },
+    "privacy": {
+      "audience": "general",
+      "consent": {
+        "analytics": true,
+        "ads": true
+      }
+    },
+    "properties": {
+      "format": "rewarded",
+      "placement": "rv_offline_x2",
+      "network": "applovin",
+      "revenue": 0.012,
+      "revenue_currency": "USD",
+      "revenue_precision": "estimated"
+    }
+  }
+}

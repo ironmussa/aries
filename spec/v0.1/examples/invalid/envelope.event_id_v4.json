@@ -1,0 +1,11 @@
+{
+  "description": "event_id is a UUID version 4, not version 7.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/event_id",
+      "value": "9b2f4c1e-3a5d-4f6b-8c7d-0e1f2a3b4c5d"
+    }
+  ]
+}

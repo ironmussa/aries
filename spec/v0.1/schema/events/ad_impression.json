@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/ad_impression.json",
+  "title": "Aries v0.1 event: ad_impression",
+  "description": "An ad is displayed.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "ad_impression"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "format",
+        "placement",
+        "network"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "$ref": "../common.json#/$defs/adFormat"
+        },
+        "format_detail": {
+          "$ref": "../common.json#/$defs/detail"
+        },
+        "placement": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "network": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "revenue": {
+          "type": "number",
+          "minimum": 0
+        },
+        "revenue_currency": {
+          "$ref": "../common.json#/$defs/currencyCode"
+        },
+        "revenue_precision": {
+          "enum": [
+            "exact",
+            "estimated",
+            "publisher_defined",
+            "unknown"
+          ]
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      },
+      "dependentRequired": {
+        "revenue": [
+          "revenue_currency",
+          "revenue_precision"
+        ],
+        "revenue_currency": [
+          "revenue"
+        ],
+        "revenue_precision": [
+          "revenue"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "required": [
+              "format_detail"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "format_detail"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

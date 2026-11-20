@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/envelope.json",
+  "title": "Aries v0.1 event envelope",
+  "description": "Fields every Aries event carries. Event-specific rules for 'properties' are in the event schemas.",
+  "type": "object",
+  "required": ["spec_version", "event_id", "event_name", "seq", "time", "identity", "app", "device", "privacy", "properties"],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {
+      "description": "MAJOR.MINOR. These schemas accept major version 0 only.",
+      "type": "string",
+      "pattern": "^0\\.(0|[1-9][0-9]*)$"
+    },
+    "event_id": { "$ref": "common.json#/$defs/uuidv7" },
+    "event_name": { "type": "string", "minLength": 1, "maxLength": 71 },
+    "seq": { "type": "integer", "minimum": 1 },
+    "time": {
+      "type": "object",
+      "required": ["client_ts"],
+      "additionalProperties": false,
+      "properties": {
+        "client_ts": { "$ref": "common.json#/$defs/epochMillis" },
+        "server_ts": {
+          "description": "Set by the receiver; any producer value is overwritten.",
+          "type": ["integer", "null"]
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["install_id", "session_id"],
+      "additionalProperties": false,
+      "properties": {
+        "install_id": { "$ref": "common.json#/$defs/id" },
+        "session_id": { "$ref": "common.json#/$defs/id" },
+        "user_id": { "$ref": "common.json#/$defs/id" },
+        "run_id": { "$ref": "common.json#/$defs/id" },
+        "attempt_id": { "$ref": "common.json#/$defs/id" }
+      }
+    },
+    "app": {
+      "type": "object",
+      "required": ["app_id", "app_version", "store", "sdk"],
+      "additionalProperties": false,
+      "properties": {
+        "app_id": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "app_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "build": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "store": { "enum": ["google_play", "apple_app_store", "amazon", "huawei", "steam", "web", "other"] },
+        "store_detail": { "$ref": "common.json#/$defs/detail" },
+        "sdk": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "version": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      },
+      "if": { "properties": { "store": { "const": "other" } } },
+      "then": { "required": ["store_detail"] },
+      "else": { "not": { "required": ["store_detail"] } }
+    },
+    "device": {
+      "type": "object",
+      "required": ["platform", "runtime"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "enum": ["android", "ios", "web", "windows", "macos", "linux", "console", "other"] },
+        "platform_detail": { "$ref": "common.json#/$defs/detail" },
+        "runtime": { "enum": ["native", "webview", "browser"] },
+        "os_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "locale": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+        "ad_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "if": { "properties": { "platform": { "const": "other" } } },
+      "then": { "required": ["platform_detail"] },
+      "else": { "not": { "required": ["platform_detail"] } }
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["audience", "consent"],
+      "additionalProperties": false,
+      "properties": {
+        "audience": { "enum": ["general", "mixed", "child"] },
+        "consent": {
+          "type": "object",
+          "required": ["analytics", "ads"],
+          "additionalProperties": false,
+          "properties": {
+            "analytics": { "type": "boolean" },
+            "ads": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "geo": {
+      "description": "Set by the receiver; any producer value is overwritten.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$" }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entitlements": {
+          "type": "array",
+          "items": { "$ref": "common.json#/$defs/code" },
+          "uniqueItems": true
+        },
+        "player_level": { "type": "integer", "minimum": 0 },
+        "run_number": { "type": "integer", "minimum": 1 },
+        "spend_tier": { "enum": ["none", "low", "mid", "high", "top"] }
+      }
+    },
+    "properties": { "type": "object" }
+  }
+}

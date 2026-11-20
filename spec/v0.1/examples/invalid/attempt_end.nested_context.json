@@ -1,0 +1,16 @@
+{
+  "description": "context values must be scalars.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/properties/context",
+      "value": {
+        "level": {
+          "world": 4,
+          "stage": 3
+        }
+      }
+    }
+  ]
+}

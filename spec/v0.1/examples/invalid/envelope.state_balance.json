@@ -1,0 +1,13 @@
+{
+  "description": "Currency balance in the state snapshot.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/state",
+      "value": {
+        "gold_balance": 1200
+      }
+    }
+  ]
+}

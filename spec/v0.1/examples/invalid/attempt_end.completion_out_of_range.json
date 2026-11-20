@@ -1,0 +1,11 @@
+{
+  "description": "completion above 1.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/completion",
+      "value": 1.4
+    }
+  ]
+}

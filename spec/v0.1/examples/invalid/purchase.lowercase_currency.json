@@ -1,0 +1,11 @@
+{
+  "description": "currency must be an ISO 4217 code.",
+  "base": "../valid/purchase.server.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/currency",
+      "value": "usd"
+    }
+  ]
+}

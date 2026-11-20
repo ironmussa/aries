@@ -1,0 +1,10 @@
+{
+  "description": "No privacy object.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/privacy"
+    }
+  ]
+}

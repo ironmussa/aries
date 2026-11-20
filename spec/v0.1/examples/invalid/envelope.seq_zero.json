@@ -1,0 +1,11 @@
+{
+  "description": "seq starts at 1.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/seq",
+      "value": 0
+    }
+  ]
+}

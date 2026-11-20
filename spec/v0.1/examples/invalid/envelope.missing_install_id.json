@@ -1,0 +1,10 @@
+{
+  "description": "No identity.install_id.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/identity/install_id"
+    }
+  ]
+}

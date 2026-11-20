@@ -23,8 +23,22 @@ Aries defines a neutral contract for game telemetry that any engine, SDK, collec
 
 | Path | Contents |
 |---|---|
-| `spec/` | The human-readable specification, JSON Schemas and examples |
+| `spec/v0.1/` | The human-readable specification ([envelope](spec/v0.1/envelope.md), [core events](spec/v0.1/core-events.md), [extensibility](spec/v0.1/extensibility.md), [glossary](spec/v0.1/glossary.md)), JSON Schemas and example events |
 | `openspec/` | Change proposals, designs and requirement specs ([OpenSpec](https://github.com/Fission-AI/OpenSpec)) |
+
+## Validating events
+
+The JSON Schemas in `spec/v0.1/schema/` are the machine-readable form of the specification. Validate any event against `spec/v0.1/schema/event.json`, which dispatches to the schema for its `event_name`.
+
+To run the schema test suite (Node.js 20 or later):
+
+```sh
+cd spec && npm install && npm test
+```
+
+The suite checks that every example in `spec/v0.1/examples/valid/` passes, that every case in `spec/v0.1/examples/invalid/` (a valid event plus an RFC 6902 JSON Patch) is rejected, and that every event schema has at least one valid example.
+
+Schemas cover structure only. Receiver behaviors such as deduplication, setting `server_ts`, removing `device.ad_id` and dropping events without consent are tested in the collector.
 
 ## Reference implementation
 

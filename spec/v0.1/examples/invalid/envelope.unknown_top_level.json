@@ -1,0 +1,11 @@
+{
+  "description": "Field not defined by the envelope.",
+  "base": "../valid/attempt_end.idle_timeout.json",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/user_email",
+      "value": "x"
+    }
+  ]
+}

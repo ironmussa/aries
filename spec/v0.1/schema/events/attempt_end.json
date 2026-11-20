@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/attempt_end.json",
+  "title": "Aries v0.1 event: attempt_end",
+  "description": "An attempt ends.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "attempt_end"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "result",
+        "duration_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "enum": [
+            "win",
+            "fail",
+            "quit",
+            "timeout",
+            "interrupted",
+            "other"
+          ]
+        },
+        "result_detail": {
+          "$ref": "../common.json#/$defs/detail"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "score": {
+          "type": "number"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rank_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      },
+      "dependentRequired": {
+        "rank": [
+          "rank_total"
+        ],
+        "rank_total": [
+          "rank"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "required": [
+              "result_detail"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "result_detail"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "identity": {
+      "required": [
+        "attempt_id"
+      ]
+    }
+  }
+}

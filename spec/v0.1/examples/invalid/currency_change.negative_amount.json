@@ -1,0 +1,11 @@
+{
+  "description": "amount must be positive.",
+  "base": "../valid/currency_change.spend.json",
+  "patch": [
+    {
+      "op": "replace",
+      "path": "/properties/amount",
+      "value": -500
+    }
+  ]
+}

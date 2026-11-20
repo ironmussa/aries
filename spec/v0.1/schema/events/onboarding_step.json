@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/onboarding_step.json",
+  "title": "Aries v0.1 event: onboarding_step",
+  "description": "The player completes or skips a step of a first-time experience.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "onboarding_step"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "funnel_id",
+        "step_index",
+        "step_name",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "funnel_id": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "step_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "step_name": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "skip"
+          ]
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      }
+    }
+  }
+}

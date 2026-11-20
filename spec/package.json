@@ -1,0 +1,14 @@
+{
+  "name": "@aries/spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aries event specification: JSON Schemas and example events",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node tools/validate.mjs v0.1"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}
