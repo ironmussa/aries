@@ -278,8 +278,15 @@ func enrich(event map[string]any, now time.Time, country string) map[string]any 
 	}
 	audience, _ := dig(event, "privacy", "audience").(string)
 	ads, _ := dig(event, "privacy", "consent", "ads").(bool)
-	if device, ok := event["device"].(map[string]any); ok && (!ads || audience != "general") {
+	rawAllowed := ads && audience == "general"
+	if device, ok := event["device"].(map[string]any); ok && !rawAllowed {
 		delete(device, "ad_id")
+	}
+	// The raw attribution payload and click ids follow the same rule as the advertising id;
+	// the normalized attribution fields are kept.
+	if props, ok := event["properties"].(map[string]any); ok && !rawAllowed && event["event_name"] == "install_attribution" {
+		delete(props, "referrer")
+		delete(props, "click_id")
 	}
 	return event
 }

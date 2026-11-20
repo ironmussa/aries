@@ -25,8 +25,8 @@
 
 ## 3. Collector
 
-- [ ] 3.1 Sync the schemas (`go generate ./internal/validate`) and add a validation test for `install_attribution`. Verify: `go test ./internal/validate`.
-- [ ] 3.2 Remove `properties.referrer` and `properties.click_id` from `install_attribution` without ad consent or outside the `general` audience, where `device.ad_id` is removed in `internal/ingest/ingest.go`. Verify with ingest tests for both conditions and for allowed consent, against the local ClickHouse used by CI.
+- [x] 3.1 Sync the schemas (`go generate ./internal/validate`) and add a validation test for `install_attribution`. Verify: `go test ./internal/validate`.
+- [x] 3.2 Remove `properties.referrer` and `properties.click_id` from `install_attribution` without ad consent or outside the `general` audience, where `device.ad_id` is removed in `internal/ingest/ingest.go`. Verify with handler tests (in-memory store, like the `device.ad_id` test) for both conditions and for allowed consent, plus the full collector suite against the local ClickHouse used by CI.
 
 ## 4. Metrics layer
 

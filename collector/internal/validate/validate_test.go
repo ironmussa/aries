@@ -99,6 +99,7 @@ func TestInvalidExamplesAreRejectedWithTheRightReason(t *testing.T) {
 		"envelope.unknown_top_level":      ReasonUnknownProperty,
 		"envelope.state_balance":          ReasonUnknownProperty,
 		"attempt_end.misspelled_property": ReasonUnknownProperty,
+		"install_attribution.unknown_key": ReasonUnknownProperty,
 		"custom.oversized":                ReasonOversized,
 	}
 	files, _ := filepath.Glob(filepath.Join(specDir, "examples/invalid/*.json"))

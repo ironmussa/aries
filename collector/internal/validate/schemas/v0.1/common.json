@@ -52,6 +52,12 @@
     },
     "adFormat": {
       "enum": ["rewarded", "interstitial", "banner", "native", "app_open", "other"]
+    },
+    "label": {
+      "description": "A name or id as an external provider reports it (an ad network, campaign or creative), stored as sent.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
     }
   }
 }

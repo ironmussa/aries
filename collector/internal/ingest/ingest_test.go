@@ -385,6 +385,33 @@ func TestReceiverEnrichmentAndPrivacy(t *testing.T) {
 	}
 }
 
+func TestRawAttributionNeedsAdConsent(t *testing.T) {
+	store := newMemStore()
+	h := newHandler(t, store, defaultApps, nil)
+	allowed := baseEvent(t, "install_attribution.play_referrer") // ad consent, general audience
+	noAds := baseEvent(t, "install_attribution.play_referrer")
+	noAds["privacy"].(map[string]any)["consent"] = map[string]any{"analytics": true, "ads": false}
+	child := baseEvent(t, "install_attribution.play_referrer")
+	child["privacy"].(map[string]any)["audience"] = "child"
+	rec, res := post(t, h, "/v1/batch", body([]map[string]any{allowed, noAds, child}))
+	if rec.Code != 200 || res.Accepted != 3 {
+		t.Fatalf("got %d %+v", rec.Code, res)
+	}
+	for name, ev := range map[string]map[string]any{"allowed": allowed, "noAds": noAds, "child": child} {
+		var stored map[string]any
+		_ = json.Unmarshal([]byte(store.events[ev["event_id"].(string)]["raw"].(string)), &stored)
+		props := stored["properties"].(map[string]any)
+		_, hasReferrer := props["referrer"]
+		_, hasClickID := props["click_id"]
+		if want := name == "allowed"; hasReferrer != want || hasClickID != want {
+			t.Errorf("%s: referrer=%v click_id=%v, want both %v", name, hasReferrer, hasClickID, want)
+		}
+		if props["network"] != "google" || props["campaign"] != "launch_us" {
+			t.Errorf("%s: normalized fields lost: %v", name, props)
+		}
+	}
+}
+
 func TestStorageFailureIsRetryable(t *testing.T) {
 	store := newMemStore()
 	store.fail = errors.New("clickhouse down")
