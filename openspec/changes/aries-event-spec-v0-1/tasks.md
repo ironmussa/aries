@@ -8,10 +8,10 @@
 
 ## 2. Human-readable specification
 
-- [ ] 2.1 Publish `spec/v0.1/envelope.md` from the `event-envelope` capability, with one complete annotated example event, and verify every requirement in the capability is represented
-- [ ] 2.2 Publish `spec/v0.1/core-events.md` from the `core-events` capability, with a property table per event (name, type, required or optional, allowed values), and verify every event name in the core primitive set appears
-- [ ] 2.3 Publish `spec/v0.1/extensibility.md` from the `extensibility` capability and verify the reserved names and limits match the spec exactly
-- [ ] 2.4 Publish `spec/v0.1/glossary.md` from the design glossary and verify every term used in 2.1–2.3 is defined
+- [x] 2.1 Publish `spec/v0.1/envelope.md` from the `event-envelope` capability, with one complete annotated example event, and verify every requirement in the capability is represented
+- [x] 2.2 Publish `spec/v0.1/core-events.md` from the `core-events` capability, with a property table per event (name, type, required or optional, allowed values), and verify every event name in the core primitive set appears
+- [x] 2.3 Publish `spec/v0.1/extensibility.md` from the `extensibility` capability and verify the reserved names and limits match the spec exactly
+- [x] 2.4 Publish `spec/v0.1/glossary.md` from the design glossary and verify every term used in 2.1–2.3 is defined
 
 ## 3. Machine-readable schemas
 

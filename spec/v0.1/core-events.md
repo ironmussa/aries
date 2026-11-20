@@ -1,0 +1,225 @@
+# Aries v0.1: Core events
+
+> Draft. Normative source: [`core-events` requirements](../../openspec/changes/aries-event-spec-v0-1/specs/core-events/spec.md). Machine-readable form: [`schema/events/`](schema/events/).
+
+Version 0.1 defines 8 genre-agnostic primitives and an optional `tech` module. Every event carries the [envelope](envelope.md); this document describes the contents of its `properties` object. Terms are defined in the [glossary](glossary.md).
+
+| Primitive | Events |
+|---|---|
+| [Session](#session) | `session_start`, `session_end` |
+| [Attempt](#attempt) | `attempt_start`, `attempt_end` |
+| [Economy](#economy) | `currency_change`, `item_change` |
+| [Ad](#ad) | `ad_offer`, `ad_impression`, `ad_reward` |
+| [Purchase](#purchase) | `offer_shown`, `purchase` |
+| [Experiment exposure](#experiment-exposure) | `experiment_exposure` |
+| [Milestone](#milestone) | `milestone` |
+| [Onboarding step](#onboarding-step) | `onboarding_step` |
+| [Tech module](#tech-module-optional) (optional) | `tech.load`, `tech.performance` |
+
+General rules:
+- Every core event MAY carry `properties.context`, a small flat object of game-defined attributes (see [extensibility.md](extensibility.md#context)). It is omitted from the tables below.
+- `properties` of core events SHALL NOT contain any key not listed here.
+- Where an enumeration includes `other`, the matching `*_detail` string property is required with it.
+- A game that does not use a primitive (for example a sandbox game with no attempts) simply never emits its events.
+- Events record facts. Derived concepts such as stall, difficulty wall, ad saturation or churn risk are never events; they belong to the metrics layer.
+
+## Session
+
+A session is a period of foreground use. It ends when the app has been in the background longer than the inactivity timeout, which defaults to **30 minutes**.
+
+### `session_start`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `first_open` | boolean | yes | `true` only for the first session of an install. There is no separate install event. |
+| `inactivity_timeout_s` | integer ≥ 1 | no | Declares a non-default inactivity timeout in seconds. |
+
+### `session_end`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `duration_ms` | integer ≥ 0 | yes | Foreground time only. |
+| `recovered` | boolean | no | `true` when emitted on the next launch because the app was killed before it could be sent. `client_ts` is then the last recorded activity. |
+
+## Attempt
+
+An attempt is one bounded unit of play with a start and an end: a level, match, race, battle or timed round. Both attempt events require `identity.attempt_id`. Every `attempt_start` is followed by exactly one `attempt_end` with the same `attempt_id`. If the app is killed mid-attempt, the producer emits the `attempt_end` on the next launch with `result` `interrupted`.
+
+### `attempt_start`
+
+Only `context` (for example the level or mode).
+
+### `attempt_end`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `result` | enum | yes | `win`, `fail`, `quit`, `timeout`, `interrupted`, `other` |
+| `result_detail` | string | when `result` is `other` | The game's own outcome, such as `draw`. |
+| `duration_ms` | integer ≥ 0 | yes | Length of the attempt. |
+| `completion` | number, 0–1 | no | Fraction of the attempt's objective achieved. |
+| `score` | number | no | The game's own score. |
+| `rank` | integer ≥ 1 | with `rank_total` | Placement, where 1 is best. |
+| `rank_total` | integer ≥ 1 | with `rank` | Number of participants. |
+
+| Genre | Typical `attempt_end` |
+|---|---|
+| Match-3 / puzzle | `result` `win` or `fail` |
+| Idle (timed round) | `result` `timeout`, with `completion` and `score` |
+| Roguelike | `result` `win`, `fail` or `quit` for the whole run |
+| Battle royale | `result` `win` or `fail`, with `rank` 7 and `rank_total` 100 |
+| RPG / gacha | `result` `win`, `fail` or `quit` for a battle |
+| Racing | `rank` and `score` (lap time) |
+| Narrative / sandbox | Usually not used |
+
+## Runs and prestige
+
+A run is everything a player does between two prestige resets. When a game has prestige, it emits `milestone` with `milestone_type` `prestige` before any event of the new run; from then on, events carry a new `identity.run_id` and an incremented `state.run_number`.
+
+## Economy
+
+### `currency_change`
+
+Emitted when a fungible balance changes: soft or hard currency, lives, energy or any other fungible resource.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `currency_id` | string | yes | Code of the currency, such as `gold`. |
+| `direction` | enum | yes | `gain`, `spend` |
+| `amount` | number > 0 | yes | Always positive; `direction` gives the sign. |
+| `balance_after` | number | yes | Balance after the change. |
+| `reason` | string | yes | What caused the change, such as `upgrade_power`. |
+| `transaction_id` | string | no | Shared by all changes produced by one player action. |
+
+### `item_change`
+
+Emitted when a discrete item is gained or consumed: weapons, skins, cards, boosters.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `item_id` | string | yes | Code of the item, such as `gun_t4`. |
+| `item_type` | string | yes | Category, such as `weapon` or `skin`. |
+| `direction` | enum | yes | `gain`, `consume` |
+| `quantity` | integer ≥ 1 | yes | |
+| `reason` | string | yes | Such as `merge`, `drop` or `purchase`. |
+| `transaction_id` | string | no | Required in practice when one action produces several changes. |
+
+Example: merging two tier-3 guns into one tier-4 gun produces two `consume` changes and one `gain` change sharing one `transaction_id`.
+
+## Ad
+
+Shared enumeration `format`: `rewarded`, `interstitial`, `banner`, `native`, `app_open`, `other` (then `format_detail`).
+
+### `ad_offer`
+
+Emitted when the player is shown an opt-in prompt for an ad, such as "watch an ad to double your reward".
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `placement` | string | yes | Where in the game the offer appears. |
+| `format` | enum | yes | See above. |
+| `accepted` | boolean | yes | Whether the player accepted. |
+
+### `ad_impression`
+
+Emitted when an ad is displayed.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `format` | enum | yes | See above. |
+| `placement` | string | yes | |
+| `network` | string | yes | The ad network that served the ad. |
+| `revenue` | number ≥ 0 | when reported | Impression revenue reported by the mediation layer. |
+| `revenue_currency` | string | with `revenue` | ISO 4217 code, such as `USD`. |
+| `revenue_precision` | enum | with `revenue` | `exact`, `estimated`, `publisher_defined`, `unknown` |
+
+### `ad_reward`
+
+Emitted when a reward is granted for an ad.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `placement` | string | yes | |
+| `verification` | enum | yes | `server` when confirmed by a server-to-server callback, otherwise `client`. |
+
+## Purchase
+
+### `offer_shown`
+
+Emitted when a paid offer is displayed.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `offer_id` | string | yes | |
+| `product_ids` | array of strings, ≥ 1 | yes | Store products in the offer. |
+| `trigger` | enum | yes | `player` (the player opened the store) or `system` (the game surfaced the offer). |
+
+### `purchase`
+
+Emitted when a real-money purchase completes. Consent-exempt.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `product_id` | string | yes | Store product identifier. |
+| `product_type` | enum | yes | `consumable`, `non_consumable`, `subscription` |
+| `price_micros` | integer ≥ 0 | yes | Price in millionths of the currency unit: 4.99 is `4990000`. |
+| `currency` | string | yes | ISO 4217 code. |
+| `transaction_ref` | string | yes | Opaque store transaction reference. Receivers count revenue once per `transaction_ref` and app. |
+| `validation` | enum | yes | `server`, `local`, `none` |
+
+## Experiment exposure
+
+### `experiment_exposure`
+
+Emitted the first time in a session that a player is exposed to a variant of an experiment or remote-config test, before or with the first affected event.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `experiment_id` | string | yes | |
+| `variant_id` | string | yes | |
+| `source` | string | yes | The system that assigned the variant, such as `firebase_remote_config`. |
+
+## Milestone
+
+### `milestone`
+
+Emitted when a player makes permanent progress.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `milestone_type` | enum | yes | `player_level`, `content_unlock`, `chapter_complete`, `prestige`, `other` |
+| `milestone_type_detail` | string | when `other` | |
+| `value` | integer or string | yes | Such as level `10` or chapter `"forest"`. |
+| `name` | string | no | Human-readable label. |
+
+## Onboarding step
+
+### `onboarding_step`
+
+Emitted when a player completes or skips a step of a first-time experience.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `funnel_id` | string | yes | Identifies the funnel, such as `tutorial`. |
+| `step_index` | integer ≥ 1 | yes | Position in the funnel. |
+| `step_name` | string | yes | |
+| `status` | enum | yes | `complete`, `skip` |
+
+## Tech module (optional)
+
+Games MAY omit the whole module and remain conforming.
+
+### `tech.load`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `phase` | string | yes | What was loaded, such as `boot`, `assets` or `level`. |
+| `duration_ms` | integer ≥ 0 | yes | |
+
+### `tech.performance`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `window_ms` | integer ≥ 1 | yes | Length of the sampling window. |
+| `fps_p50` | number ≥ 0 | yes | Median frame rate in the window. |
+| `fps_p5` | number ≥ 0 | yes | 5th-percentile frame rate (the slowest frames). |
+| `memory_mb` | number ≥ 0 | no | Memory in use at the end of the window. |
