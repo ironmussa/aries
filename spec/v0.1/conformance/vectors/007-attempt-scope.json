@@ -1,0 +1,65 @@
+{
+  "name": "007-attempt-scope",
+  "description": "Events created during an attempt carry its attempt_id; events after it do not.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "attempt_start"
+    },
+    {
+      "op": "advance",
+      "ms": 30000
+    },
+    {
+      "op": "attempt_end",
+      "props": {
+        "result": "timeout",
+        "completion": 0.5
+      }
+    },
+    {
+      "op": "currency_change",
+      "props": {
+        "currency_id": "gold",
+        "direction": "spend",
+        "amount": 1,
+        "balance_after": 0,
+        "reason": "upgrade"
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "absent": [
+          "identity.attempt_id"
+        ]
+      },
+      {
+        "event_name": "attempt_start",
+        "identity": {
+          "attempt_id": "$a1"
+        }
+      },
+      {
+        "event_name": "attempt_end",
+        "identity": {
+          "attempt_id": "$a1"
+        },
+        "properties": {
+          "result": "timeout",
+          "completion": 0.5,
+          "duration_ms": 30000
+        }
+      },
+      {
+        "event_name": "currency_change",
+        "absent": [
+          "identity.attempt_id"
+        ]
+      }
+    ]
+  }
+}

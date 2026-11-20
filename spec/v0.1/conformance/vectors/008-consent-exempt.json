@@ -1,0 +1,49 @@
+{
+  "name": "008-consent-exempt",
+  "description": "Without analytics consent only consent-exempt events are created, and no seq is spent on the others.",
+  "config": {
+    "consent": {
+      "analytics": false,
+      "ads": false
+    }
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "purchase",
+      "props": {
+        "product_id": "remove_ads",
+        "product_type": "non_consumable",
+        "price_micros": 2990000,
+        "currency": "USD",
+        "transaction_ref": "t1",
+        "validation": "local"
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "seq": 1,
+        "privacy": {
+          "consent": {
+            "analytics": false,
+            "ads": false
+          }
+        }
+      },
+      {
+        "event_name": "purchase",
+        "seq": 2
+      }
+    ]
+  }
+}

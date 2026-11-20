@@ -1,0 +1,41 @@
+{
+  "name": "016-unauthorized-pause",
+  "description": "After 401 the producer keeps its events and waits at least one hour.",
+  "config": {},
+  "responses": [
+    {
+      "status": 401
+    }
+  ],
+  "steps": [
+    {
+      "op": "flush"
+    },
+    {
+      "op": "advance",
+      "ms": 3599999
+    },
+    {
+      "op": "flush"
+    },
+    {
+      "op": "advance",
+      "ms": 1
+    },
+    {
+      "op": "flush"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "status": 401
+      },
+      {
+        "status": 200,
+        "event_count": 1
+      }
+    ],
+    "queued_after": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "015-rejected-not-resent",
+  "description": "Events the collector rejects in a 200 response are removed and never sent again.",
+  "config": {},
+  "responses": [
+    {
+      "status": 200,
+      "reject_first": "schema_violation"
+    }
+  ],
+  "steps": [
+    {
+      "op": "flush"
+    },
+    {
+      "op": "flush"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "event_count": 1
+      }
+    ],
+    "queued_after": 0
+  }
+}

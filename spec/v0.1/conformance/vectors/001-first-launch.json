@@ -1,0 +1,22 @@
+{
+  "name": "001-first-launch",
+  "description": "The first launch of an install emits session_start with first_open true and seq 1.",
+  "config": {},
+  "responses": [],
+  "steps": [],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "seq": 1,
+        "properties": {
+          "first_open": true
+        },
+        "identity": {
+          "install_id": "$install",
+          "session_id": "$s1"
+        }
+      }
+    ]
+  }
+}

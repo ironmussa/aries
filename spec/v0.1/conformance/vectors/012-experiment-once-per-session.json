@@ -1,0 +1,73 @@
+{
+  "name": "012-experiment-once-per-session",
+  "description": "An experiment variant is recorded once per session.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "experiment_exposure",
+      "props": {
+        "experiment_id": "bp",
+        "variant_id": "b",
+        "source": "rc"
+      }
+    },
+    {
+      "op": "experiment_exposure",
+      "props": {
+        "experiment_id": "bp",
+        "variant_id": "b",
+        "source": "rc"
+      }
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 1860000
+    },
+    {
+      "op": "foreground"
+    },
+    {
+      "op": "experiment_exposure",
+      "props": {
+        "experiment_id": "bp",
+        "variant_id": "b",
+        "source": "rc"
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "experiment_exposure",
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_end"
+      },
+      {
+        "event_name": "session_start",
+        "identity": {
+          "session_id": "$s2"
+        }
+      },
+      {
+        "event_name": "experiment_exposure",
+        "identity": {
+          "session_id": "$s2"
+        }
+      }
+    ]
+  }
+}

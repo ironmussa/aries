@@ -1,0 +1,51 @@
+{
+  "name": "002-sequence-across-restart",
+  "description": "seq increases by exactly 1 per event and continues after a restart; install_id is stable.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "relaunch",
+      "after_ms": 60000
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 3
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "seq": 1,
+        "identity": {
+          "install_id": "$install"
+        }
+      },
+      {
+        "event_name": "milestone",
+        "seq": 2,
+        "identity": {
+          "install_id": "$install"
+        }
+      },
+      {
+        "event_name": "milestone",
+        "seq": 3,
+        "identity": {
+          "install_id": "$install"
+        }
+      }
+    ]
+  }
+}

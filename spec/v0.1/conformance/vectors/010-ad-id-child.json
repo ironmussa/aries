@@ -1,0 +1,40 @@
+{
+  "name": "010-ad-id-child",
+  "description": "A child audience never sends the advertising ID, whatever the consent.",
+  "config": {
+    "audience": "child"
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "set_ad_id",
+      "value": "ad-123"
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "privacy": {
+          "audience": "child"
+        },
+        "absent": [
+          "device.ad_id"
+        ]
+      },
+      {
+        "event_name": "milestone",
+        "absent": [
+          "device.ad_id"
+        ]
+      }
+    ]
+  }
+}

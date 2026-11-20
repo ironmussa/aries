@@ -1,0 +1,41 @@
+{
+  "name": "003-short-interruption",
+  "description": "Five minutes in the background keeps the session.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 300000
+    },
+    {
+      "op": "foreground"
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "milestone",
+        "identity": {
+          "session_id": "$s1"
+        }
+      }
+    ]
+  }
+}

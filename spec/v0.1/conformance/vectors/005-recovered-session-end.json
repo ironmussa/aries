@@ -1,0 +1,64 @@
+{
+  "name": "005-recovered-session-end",
+  "description": "When the app is killed, the next launch emits session_end with recovered true, timed at the last activity, before the new session_start.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 180000
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "relaunch",
+      "after_ms": 86400000
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "milestone"
+      },
+      {
+        "event_name": "session_end",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 180000
+          }
+        },
+        "properties": {
+          "duration_ms": 180000,
+          "recovered": true
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_start",
+        "properties": {
+          "first_open": false
+        },
+        "identity": {
+          "session_id": "$s2"
+        }
+      }
+    ]
+  }
+}

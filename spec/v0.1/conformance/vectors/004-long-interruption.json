@@ -1,0 +1,59 @@
+{
+  "name": "004-long-interruption",
+  "description": "45 minutes in the background ends the session at the time it was hidden and starts a new one; duration counts foreground time only.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 120000
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 2700000
+    },
+    {
+      "op": "foreground"
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_end",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 120000
+          }
+        },
+        "properties": {
+          "duration_ms": 120000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_start",
+        "properties": {
+          "first_open": false
+        },
+        "identity": {
+          "session_id": "$s2"
+        }
+      }
+    ]
+  }
+}

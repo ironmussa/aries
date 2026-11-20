@@ -1,0 +1,43 @@
+{
+  "name": "017-retry-after",
+  "description": "After 429 with Retry-After: 60 the producer waits at least 60 seconds.",
+  "config": {},
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "Retry-After": "60"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "op": "flush"
+    },
+    {
+      "op": "advance",
+      "ms": 59999
+    },
+    {
+      "op": "flush"
+    },
+    {
+      "op": "advance",
+      "ms": 1
+    },
+    {
+      "op": "flush"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "status": 429
+      },
+      {
+        "status": 200
+      }
+    ],
+    "queued_after": 0
+  }
+}

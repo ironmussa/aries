@@ -1,0 +1,68 @@
+{
+  "name": "006-attempt-interrupted",
+  "description": "An attempt left open when the app is killed is closed on the next launch with result interrupted.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "attempt_start",
+      "props": {
+        "context": {
+          "stage": 3
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "ms": 40000
+    },
+    {
+      "op": "currency_change",
+      "props": {
+        "currency_id": "gold",
+        "direction": "gain",
+        "amount": 5,
+        "balance_after": 5,
+        "reason": "kill"
+      }
+    },
+    {
+      "op": "relaunch",
+      "after_ms": 120000
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start"
+      },
+      {
+        "event_name": "attempt_start",
+        "identity": {
+          "attempt_id": "$a1"
+        },
+        "properties": {
+          "context": {
+            "stage": 3
+          }
+        }
+      },
+      {
+        "event_name": "currency_change",
+        "identity": {
+          "attempt_id": "$a1"
+        }
+      },
+      {
+        "event_name": "attempt_end",
+        "identity": {
+          "attempt_id": "$a1"
+        },
+        "properties": {
+          "result": "interrupted",
+          "duration_ms": 40000
+        }
+      }
+    ]
+  }
+}

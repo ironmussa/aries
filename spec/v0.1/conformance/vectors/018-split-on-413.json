@@ -1,0 +1,53 @@
+{
+  "name": "018-split-on-413",
+  "description": "After 413 the producer resends the events in smaller batches.",
+  "config": {},
+  "responses": [
+    {
+      "status": 413
+    }
+  ],
+  "steps": [
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 3
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 4
+      }
+    },
+    {
+      "op": "flush"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "status": 413,
+        "event_count": 4
+      },
+      {
+        "status": 200,
+        "event_count": 2
+      },
+      {
+        "status": 200,
+        "event_count": 2
+      }
+    ],
+    "queued_after": 0
+  }
+}

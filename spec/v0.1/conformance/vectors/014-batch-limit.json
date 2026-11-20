@@ -1,0 +1,42 @@
+{
+  "name": "014-batch-limit",
+  "description": "A producer never sends more than 500 events in one request and posts to /v1/batch with its app key.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "repeat",
+      "times": 1199,
+      "step": {
+        "op": "milestone",
+        "props": {
+          "milestone_type": "player_level",
+          "value": 2
+        }
+      }
+    },
+    {
+      "op": "flush"
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "path": "/v1/batch",
+        "headers": {
+          "X-Aries-App-Key": "$app_key"
+        },
+        "event_count": 500
+      },
+      {
+        "path": "/v1/batch",
+        "event_count": 500
+      },
+      {
+        "path": "/v1/batch",
+        "event_count": 200
+      }
+    ],
+    "queued_after": 0
+  }
+}

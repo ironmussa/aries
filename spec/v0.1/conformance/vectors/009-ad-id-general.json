@@ -1,0 +1,58 @@
+{
+  "name": "009-ad-id-general",
+  "description": "The advertising ID is sent only while ad consent is granted.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "set_ad_id",
+      "value": "ad-123"
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "set_consent",
+      "value": {
+        "analytics": true,
+        "ads": false
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 3
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start"
+      },
+      {
+        "event_name": "milestone",
+        "device": {
+          "ad_id": "ad-123"
+        }
+      },
+      {
+        "event_name": "milestone",
+        "absent": [
+          "device.ad_id"
+        ],
+        "privacy": {
+          "consent": {
+            "analytics": true,
+            "ads": false
+          }
+        }
+      }
+    ]
+  }
+}

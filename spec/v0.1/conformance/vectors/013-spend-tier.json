@@ -1,0 +1,72 @@
+{
+  "name": "013-spend-tier",
+  "description": "Only validated purchases move the spend tier.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "purchase",
+      "props": {
+        "product_id": "p",
+        "product_type": "consumable",
+        "price_micros": 990000,
+        "currency": "USD",
+        "transaction_ref": "t0",
+        "validation": "none"
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    },
+    {
+      "op": "purchase",
+      "props": {
+        "product_id": "p",
+        "product_type": "consumable",
+        "price_micros": 990000,
+        "currency": "USD",
+        "transaction_ref": "t1",
+        "validation": "server"
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 3
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "state": {
+          "spend_tier": "none"
+        }
+      },
+      {
+        "event_name": "purchase"
+      },
+      {
+        "event_name": "milestone",
+        "state": {
+          "spend_tier": "none"
+        }
+      },
+      {
+        "event_name": "purchase"
+      },
+      {
+        "event_name": "milestone",
+        "state": {
+          "spend_tier": "low"
+        }
+      }
+    ]
+  }
+}

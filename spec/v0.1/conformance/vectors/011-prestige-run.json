@@ -1,0 +1,60 @@
+{
+  "name": "011-prestige-run",
+  "description": "The prestige milestone belongs to the old run; later events carry a new run_id and run_number + 1.",
+  "config": {
+    "prestige": {
+      "initial_run_number": 2
+    }
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "prestige",
+        "value": 2,
+        "name": "doomsday"
+      }
+    },
+    {
+      "op": "custom",
+      "name": "custom.prestige_upgrades_chosen",
+      "props": {
+        "upgrades": [
+          "recoil_up"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "identity": {
+          "run_id": "$r1"
+        },
+        "state": {
+          "run_number": 2
+        }
+      },
+      {
+        "event_name": "milestone",
+        "identity": {
+          "run_id": "$r1"
+        },
+        "state": {
+          "run_number": 2
+        }
+      },
+      {
+        "event_name": "custom.prestige_upgrades_chosen",
+        "identity": {
+          "run_id": "$r2"
+        },
+        "state": {
+          "run_number": 3
+        }
+      }
+    ]
+  }
+}

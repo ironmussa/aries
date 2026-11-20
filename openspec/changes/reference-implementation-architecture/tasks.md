@@ -26,8 +26,8 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 4. Conformance suite
 
-- [ ] 4.1 Write language-neutral conformance vectors (inputs and expected events and requests) under `spec/v0.1/conformance/` and verify the TypeScript SDK passes all of them
-- [ ] 4.2 Document how another SDK runs the suite and verify the instructions work for the TypeScript SDK
+- [x] 4.1 Write language-neutral conformance vectors (inputs and expected events and requests) under `spec/v0.1/conformance/` and verify the TypeScript SDK passes all of them
+- [x] 4.2 Document how another SDK runs the suite and verify the instructions work for the TypeScript SDK
 
 ## 5. ClickHouse storage
 
