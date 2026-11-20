@@ -68,7 +68,7 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 ## 10. Deployment
 
 - [x] 10.1 Write `deploy/docker-compose.yml` with collector, ClickHouse, dbt job, Lightdash and Postgres, and verify an end-to-end smoke test: a batch sent to the collector appears in a Lightdash dashboard after a dbt run
-- [ ] 10.2 Create the Railway template (5 services, private networking, ClickHouse volume with scheduled backups) and verify a fresh deployment passes the same smoke test. Defined in `deploy/railway/template.md` with zero-touch bootstrap; verified from scratch with Docker and on the running Railway project. Saved in Railway as template `ETgrmx` with public images. Open: run the smoke test on a fresh deployment from it
+- [x] 10.2 Create the Railway template (5 services, private networking, ClickHouse volume with scheduled backups) and verify a fresh deployment passes the same smoke test. Template `ETgrmx` (`deploy/railway/template.md`); a fresh deployment from it came up with no manual step (bootstrap, Lightdash admin, project and dashboard created by themselves) and passed the smoke test: 155 events accepted, all six starter charts answer
 - [x] 10.3 Document backup and restore for ClickHouse and verify a restore into a fresh volume
 
 ## 11. Duck vs Bread integration

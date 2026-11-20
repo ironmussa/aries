@@ -179,6 +179,14 @@ After that it refreshes every hour. Each run signs in as the admin, uses a perso
 
 The admin signs in to Lightdash with the email they entered and the password shown in the `metrics` service's variables, then changes it. If they change it, they must update `LIGHTDASH_ADMIN_PASSWORD` too, or create a token by hand and switch to `LIGHTDASH_API_KEY` plus `LIGHTDASH_PROJECT_UUID` (see [`metrics/docker/run.sh`](../../metrics/docker/run.sh)).
 
+## Verified
+
+A fresh deployment from template `ETgrmx` (2026-11-20) came up with no manual step:
+1. All seven services deployed and `bootstrap` completed.
+2. The metrics job registered the admin, created *Aries metrics* with 6 charts and the *Aries overview* dashboard.
+3. The collector accepted the 155-event fixture.
+4. After a refresh, all six charts answered with the expected values.
+
 ## Verifying a template change
 
 The same services, with Docker instead of Railway, are what the template was verified with:
