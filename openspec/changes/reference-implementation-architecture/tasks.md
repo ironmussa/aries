@@ -4,14 +4,14 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 1. Monorepo scaffolding
 
-- [ ] 1.1 Create the top-level layout `sdk/typescript/`, `bridge/capacitor/`, `collector/`, `metrics/` and `deploy/`, each with a short README, and verify the layout matches the root README
-- [ ] 1.2 Set up an npm workspace for the TypeScript packages and a Go module for the collector, and verify `npm install` and `go build ./...` succeed from a clean checkout
-- [ ] 1.3 Add a GitHub Actions workflow that runs lint and tests for every package on pull requests, and verify it passes on the scaffold
+- [x] 1.1 Create the top-level layout `sdk/typescript/`, `bridge/capacitor/`, `collector/`, `metrics/` and `deploy/`, each with a short README, and verify the layout matches the root README
+- [x] 1.2 Set up an npm workspace for the TypeScript packages and a Go module for the collector, and verify `npm install` and `go build ./...` succeed from a clean checkout
+- [x] 1.3 Add a GitHub Actions workflow that runs lint and tests for every package on pull requests, and verify it passes on the scaffold
 
 ## 2. Code generation from schemas
 
-- [ ] 2.1 Generate TypeScript types and runtime validators from `spec/v0.1/schema/` into the SDK, and verify the generated code compiles
-- [ ] 2.2 Add a CI check that fails when generated code is out of date with the schemas, and verify it fails after a deliberate schema edit
+- [x] 2.1 Generate TypeScript types and runtime validators from `spec/v0.1/schema/` into the SDK, and verify the generated code compiles
+- [x] 2.2 Add a CI check that fails when generated code is out of date with the schemas, and verify it fails after a deliberate schema edit
 
 ## 3. TypeScript SDK core
 
