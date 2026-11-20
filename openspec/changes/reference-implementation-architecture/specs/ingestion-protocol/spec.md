@@ -54,11 +54,15 @@ A producer MAY send a platform attestation token, such as a Firebase App Check o
 - **THEN** the receiver processes the batch normally
 
 ### Requirement: Beacon-compatible delivery
-Because browsers cannot set custom headers on beacon requests, a receiver SHALL also accept the app key and attestation token as the query parameters `app_key` and `attestation` on `POST /v1/batch`, with the same rules as the headers. Producers SHALL use this form only for beacon delivery.
+Because browsers cannot set custom headers on beacon requests, a receiver SHALL also accept the app key and attestation token as the query parameters `app_key` and `attestation` on `POST /v1/batch`, with the same rules as the headers, and SHALL accept a JSON body sent as `text/plain`, which avoids a CORS preflight. Producers SHALL use this form only for beacon delivery.
 
 #### Scenario: Final flush when the page is hidden
 - **WHEN** a producer sends its remaining events with a beacon request to `/v1/batch?app_key=<key>` as the page becomes hidden
 - **THEN** the receiver authenticates the request with the query parameter and processes the batch
+
+#### Scenario: Beacon body sent as plain text
+- **WHEN** a beacon request carries the batch JSON with `Content-Type: text/plain;charset=UTF-8`
+- **THEN** the receiver parses the body as JSON and processes the batch
 
 ### Requirement: Cross-origin requests
 A receiver SHALL answer CORS preflight requests for `POST /v1/batch`, allowing the `Content-Type`, `Content-Encoding`, `X-Aries-App-Key` and `X-Aries-Attestation` headers, so that games running in browsers and WebViews can send events.

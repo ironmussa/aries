@@ -19,9 +19,9 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 - [x] 3.2 Implement automatic session management (start, 30-minute background timeout, recovered `session_end` on next launch) and verify tests for the session scenarios in `core-events`
 - [x] 3.3 Implement one typed public function per core primitive and `tech.*` event, plus `custom.*` events, and verify each emits schema-valid events
 - [x] 3.4 Implement the IndexedDB queue and verify with tests that queued events survive a simulated app restart
-- [ ] 3.5 Implement transport (batching within limits, gzip where available, beacon flush with query-parameter app key, retry rules per response status) and verify tests for every producer scenario in `ingestion-protocol`
-- [ ] 3.6 Implement development-mode validation that reports violations and rejection reasons in the console, and verify it is excluded from the production build
-- [ ] 3.7 Add a bundle-size check of 15 KB gzipped to CI and verify the SDK passes it
+- [x] 3.5 Implement transport (batching within limits, gzip where available, beacon flush with query-parameter app key, retry rules per response status) and verify tests for every producer scenario in `ingestion-protocol`
+- [x] 3.6 Implement development-mode validation that reports violations and rejection reasons in the console, and verify it is excluded from the production build
+- [x] 3.7 Add a bundle-size check of 15 KB gzipped to CI and verify the SDK passes it
 - [ ] 3.8 Document installation and usage in `sdk/typescript/README.md` and verify the quick-start example runs in a browser against the local stack
 
 ## 4. Conformance suite

@@ -15,7 +15,8 @@
     "check:generated": "node scripts/generate.mjs --check",
     "build": "tsc -p tsconfig.json",
     "lint": "npm run check:generated && tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run && node scripts/size.mjs",
+    "size": "node scripts/size.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0",
@@ -23,5 +24,15 @@
     "fake-indexeddb": "^6.2.8",
     "typescript": "5.9.3",
     "vitest": "5.1.1"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./dev": {
+      "types": "./dist/dev.d.ts",
+      "import": "./dist/dev.js"
+    }
   }
 }
