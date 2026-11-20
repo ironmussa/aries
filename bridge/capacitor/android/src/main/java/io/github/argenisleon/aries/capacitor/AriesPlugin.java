@@ -7,6 +7,7 @@ import android.os.Looper;
 import com.android.installreferrer.api.InstallReferrerClient;
 import com.android.installreferrer.api.InstallReferrerStateListener;
 import com.android.installreferrer.api.ReferrerDetails;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       onPause, which fire even when the page's visibility events do not.</li>
  *   <li>{@code getInstallReferrer}: the Google Play Install Referrer, read once and kept.</li>
  *   <li>{@code getAttestation}: a Firebase App Check token, when the app uses App Check.</li>
+ *   <li>{@code getTcfConsent} and the {@code tcfChange} event: consent from IAB TCF v2 signals.</li>
  *   <li>Events {@code adRevenue} and {@code purchase}, from {@link AriesMax} and {@link AriesBilling}.</li>
  * </ul>
  */
@@ -36,14 +38,48 @@ public class AriesPlugin extends Plugin {
     private static volatile AriesPlugin current;
     private volatile boolean foreground = true;
 
+    // Kept as a field: SharedPreferences holds change listeners weakly.
+    private final SharedPreferences.OnSharedPreferenceChangeListener tcfListener = (prefs, key) -> {
+        if (key == null || key.startsWith("IABTCF_")) notifyListeners("tcfChange", new JSObject());
+    };
+
     @Override
     public void load() {
         current = this;
+        tcfPrefs().registerOnSharedPreferenceChangeListener(tcfListener);
     }
 
     @Override
     protected void handleOnDestroy() {
+        tcfPrefs().unregisterOnSharedPreferenceChangeListener(tcfListener);
         if (current == this) current = null;
+    }
+
+    // --- Consent (IAB TCF v2) ----------------------------------------------------------------
+
+    /** Where TCF CMPs write their signals: the app's default SharedPreferences. */
+    private SharedPreferences tcfPrefs() {
+        return getContext().getSharedPreferences(getContext().getPackageName() + "_preferences", Context.MODE_PRIVATE);
+    }
+
+    @PluginMethod
+    public void getTcfConsent(PluginCall call) {
+        int[] analytics = purposes(call.getArray("analyticsPurposes"), TcfConsent.DEFAULT_ANALYTICS);
+        int[] ads = purposes(call.getArray("adsPurposes"), TcfConsent.DEFAULT_ADS);
+        java.util.Map<String, ?> all = tcfPrefs().getAll();
+        TcfConsent.Result r = TcfConsent.decide(all.get(TcfConsent.GDPR_APPLIES), all.get(TcfConsent.PUBLISHER_CONSENT), analytics, ads);
+        call.resolve(new JSObject().put("applies", r.applies).put("analytics", r.analytics).put("ads", r.ads));
+    }
+
+    private static int[] purposes(JSArray array, int[] fallback) {
+        if (array == null) return fallback;
+        try {
+            int[] out = new int[array.length()];
+            for (int i = 0; i < out.length; i++) out[i] = array.getInt(i);
+            return out;
+        } catch (Exception e) {
+            return new int[0]; // malformed lists never grant consent
+        }
     }
 
     /**

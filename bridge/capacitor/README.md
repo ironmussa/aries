@@ -11,9 +11,8 @@ An optional Capacitor plugin (Android) that gives the [Aries TypeScript SDK](../
 Its only native dependency is Google's small Install Referrer library. It does not bring in any ad, billing or analytics SDK.
 
 **Status:**
-- Done: durable state (with migration from WebView storage), lifecycle, Install Referrer, and the AppLovin MAX, Play Billing and App Check adapters. These are built and unit-tested (JVM tests, and TypeScript tests against the real SDK and its validator).
+- Done: durable state (with migration from WebView storage), lifecycle, Install Referrer, consent from IAB TCF v2 (Google UMP and any other TCF CMP), and the AppLovin MAX, Play Billing and App Check adapters. These are built and unit-tested (JVM tests, and TypeScript tests against the real SDK and its validator).
 - Not yet verified on a device.
-- Planned: Google UMP consent.
 
 ## Install
 
@@ -50,6 +49,28 @@ Call `attach` on every launch. The SDK sends `install_attribution` once per inst
 ### Moving an existing install to the bridge
 
 An app that already ran Aries without the bridge keeps its state. When a key is missing from native storage, the bridge reads it once from the WebView localStorage the SDK used before, copies it, and from then on uses native storage. The install keeps its `install_id`, `seq` and session. The WebView copy is left in place. Pass `createAriesBridge({ legacyStore: null })` to start fresh instead.
+
+## Consent from IAB TCF v2 (Google UMP and other CMPs)
+
+```ts
+await bridge?.attach(aries, { tcf: true });
+```
+
+With `tcf`, the bridge reads the signals every TCF consent management platform writes on the device: Google UMP, OneTrust, Didomi, Usercentrics and others. It sets the SDK's consent from them, and follows the player's changes live.
+
+- **Publisher purposes.** Aries is your own measurement, not a registered TCF vendor, so the bridge reads `IABTCF_PublisherConsent`. Configure your CMP to ask for publisher purposes; in Google UMP, enable them in AdMob's privacy and messaging settings.
+- **Where TCF applies** (`IABTCF_gdprApplies` is 1), each permission needs every one of its purposes. Missing or malformed signals mean no consent.
+- **Where it does not apply**, or before any CMP has run, the bridge makes no decision: your `aries.setConsent` stands.
+- **Your explicit choice wins.** `bridge.overrideConsent({ analytics, ads })` takes precedence over TCF until `bridge.overrideConsent(null)`.
+
+| Aries permission | What it allows | TCF purposes required (default) |
+|---|---|---|
+| `analytics` | Gameplay events (the consent-exempt events are always sent) | 1 Store or access information on a device, 8 Measure content performance |
+| `ads` | `device.ad_id`, the raw install referrer and `gclid` | 1, 3 Create a personalised ads profile, 4 Use it to select ads, 7 Measure ad performance |
+
+Change them with `attach(aries, { tcf: { analyticsPurposes: [1, 8, 9], adsPurposes: [1, 3, 4, 7] } })`.
+
+> **Not legal advice.** The default mapping is a conservative reading of TCF v2.2, aligned with common practice. Have your privacy or legal counsel confirm it before relying on it for players in the EEA, the UK or Switzerland. A `child` audience never sends advertising data, whatever the consent: the SDK and the collector both enforce it. US state privacy signals (IAB GPP) are not read yet.
 
 ## Native adapters
 

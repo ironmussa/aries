@@ -1,9 +1,9 @@
-import { LocalStorageStore, type Aries, type KeyValueStore, type Lifecycle, type LifecycleState } from "@aries/sdk";
-import type { AriesNativePlugin } from "./definitions.js";
+import { LocalStorageStore, type Aries, type Consent, type KeyValueStore, type Lifecycle, type LifecycleState } from "@aries/sdk";
+import type { AriesNativePlugin, TcfPurposes } from "./definitions.js";
 import { billingPurchase, maxImpression } from "./adapters.js";
 import { playReferrerAttribution } from "./referrer.js";
 
-export type { AriesNativePlugin, InstallReferrer, NativeAdRevenue, NativePurchase } from "./definitions.js";
+export type { AriesNativePlugin, InstallReferrer, NativeAdRevenue, NativePurchase, TcfPurposes } from "./definitions.js";
 export { billingPurchase, maxImpression } from "./adapters.js";
 export { playReferrerAttribution } from "./referrer.js";
 
@@ -21,7 +21,23 @@ export interface AriesBridge {
    * forwarding the native adapters: `AriesMax.adRevenue` as `ad_impression` and
    * `AriesBilling.purchase` as `purchase`. Events from before this call are delivered then.
    */
-  attach(aries: Pick<Aries, "installAttribution" | "adImpression" | "purchase">): Promise<void>;
+  attach(aries: AttachableAries, options?: AttachOptions): Promise<void>;
+  /**
+   * The app's explicit consent, which wins over TCF until cleared with null (TCF then applies
+   * again). Also sets it on the SDK. Without `tcf` in `attach`, call `aries.setConsent` instead.
+   */
+  overrideConsent(consent: Consent | null): Promise<void>;
+}
+
+export type AttachableAries = Pick<Aries, "installAttribution" | "adImpression" | "purchase" | "setConsent">;
+
+export interface AttachOptions {
+  /**
+   * Take consent from IAB TCF v2 publisher purposes (any TCF CMP, such as Google UMP), and
+   * follow the player's changes live. Where TCF does not apply the app's own consent stands.
+   * `true` uses the default purposes; pass a `TcfPurposes` to change them.
+   */
+  tcf?: boolean | TcfPurposes;
 }
 
 /**
@@ -100,7 +116,25 @@ export async function createAriesBridge(
   if (!plugin) return null;
   const lifecycle = await NativeLifecycle.create(plugin);
   const legacy = options.legacyStore === undefined ? webViewStore() : options.legacyStore;
+  let attached: AttachableAries | null = null;
+  let tcfPurposes: TcfPurposes | null = null;
+  let override: Consent | null = null;
+  // Applies TCF consent unless the app overrides it. Failures leave the current consent as is.
+  const applyTcf = async (): Promise<void> => {
+    if (!attached || !tcfPurposes || override) return;
+    try {
+      const r = await plugin.getTcfConsent(tcfPurposes);
+      if (r.applies && !override) attached.setConsent({ analytics: r.analytics === true, ads: r.ads === true });
+    } catch {
+      // Keep the current consent.
+    }
+  };
   return {
+    async overrideConsent(consent) {
+      override = consent ? { ...consent } : null;
+      if (override) attached?.setConsent(override);
+      else await applyTcf();
+    },
     store: new NativeStore(plugin, legacy),
     lifecycle,
     async getAttestation() {
@@ -110,7 +144,14 @@ export async function createAriesBridge(
         return null;
       }
     },
-    async attach(aries) {
+    async attach(aries, options = {}) {
+      attached = aries;
+      if (override) aries.setConsent(override);
+      if (options.tcf) {
+        tcfPurposes = options.tcf === true ? {} : options.tcf;
+        await plugin.addListener("tcfChange", () => void applyTcf());
+        await applyTcf();
+      }
       await plugin.addListener("adRevenue", (ad) => {
         const props = maxImpression(ad);
         if (props) aries.adImpression(props);

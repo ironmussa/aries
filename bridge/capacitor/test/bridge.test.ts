@@ -10,6 +10,8 @@ function fakePlugin(referrer: InstallReferrer = { available: false }) {
   const retained: Record<string, unknown[]> = {};
   let referrerCalls = 0;
   let token: string | null = null;
+  let tcf = { applies: false, analytics: false, ads: false };
+  const tcfCalls: unknown[] = [];
   const plugin = {
     async get({ key }: { key: string }) { return { value: prefs.get(key) ?? null }; },
     async set({ key, value }: { key: string; value: string }) { prefs.set(key, value); },
@@ -17,6 +19,7 @@ function fakePlugin(referrer: InstallReferrer = { available: false }) {
     async getLifecycleState() { return { state }; },
     async getInstallReferrer() { referrerCalls++; return referrer; },
     async getAttestation() { return { token }; },
+    async getTcfConsent(purposes: unknown) { tcfCalls.push(purposes); return tcf; },
     // Like Capacitor's retainUntilConsumed: events sent before a listener exists are delivered to the first one.
     async addListener(event: string, listener: (e: never) => void) {
       (listeners[event] ??= []).push(listener);
@@ -28,6 +31,8 @@ function fakePlugin(referrer: InstallReferrer = { available: false }) {
     plugin, prefs,
     get referrerCalls() { return referrerCalls; },
     setToken(t: string | null) { token = t; },
+    tcfCalls,
+    setTcf(v: { applies: boolean; analytics: boolean; ads: boolean }) { tcf = v; },
     emit(event: string, data: unknown) {
       if (listeners[event]?.length) for (const l of listeners[event]!) l(data as never);
       else (retained[event] ??= []).push(data);
@@ -228,5 +233,65 @@ describe("adapters", () => {
     expect(await bridge.getAttestation()).toBeNull();
     fake.setToken("app-check-token");
     expect(await bridge.getAttestation()).toBe("app-check-token");
+  });
+});
+
+describe("TCF consent", () => {
+  async function setup(initial: { applies: boolean; analytics: boolean; ads: boolean }) {
+    const fake = fakePlugin();
+    fake.setTcf(initial);
+    const queue = new MemoryQueue();
+    const bridge = (await createAriesBridge({ plugin: fake.plugin, legacyStore: null }))!;
+    const aries = await Aries.init(config({ store: bridge.store, lifecycle: bridge.lifecycle, queue, consent: { analytics: false, ads: false }, now: () => T0 }));
+    const consent = () => (aries as unknown as { consent: { analytics: boolean; ads: boolean } }).consent;
+    return { fake, bridge, aries, consent };
+  }
+
+  it("applies TCF consent on attach and follows the player's changes live", async () => {
+    const { fake, bridge, aries, consent } = await setup({ applies: true, analytics: true, ads: false });
+    await bridge.attach(aries, { tcf: true });
+    expect(consent()).toEqual({ analytics: true, ads: false });
+    fake.setTcf({ applies: true, analytics: false, ads: false });
+    fake.emit("tcfChange", {});
+    await new Promise((r) => setTimeout(r, 0));
+    expect(consent()).toEqual({ analytics: false, ads: false });
+    await aries.shutdown();
+  });
+
+  it("leaves the app's consent alone where TCF does not apply", async () => {
+    const { bridge, aries, consent } = await setup({ applies: false, analytics: false, ads: false });
+    aries.setConsent({ analytics: true, ads: true });
+    await bridge.attach(aries, { tcf: true });
+    expect(consent()).toEqual({ analytics: true, ads: true });
+    await aries.shutdown();
+  });
+
+  it("does nothing with TCF unless asked", async () => {
+    const { fake, bridge, aries, consent } = await setup({ applies: true, analytics: true, ads: true });
+    await bridge.attach(aries);
+    expect(consent()).toEqual({ analytics: false, ads: false });
+    expect(fake.tcfCalls).toHaveLength(0);
+    await aries.shutdown();
+  });
+
+  it("passes the app's purposes to the native side", async () => {
+    const { fake, bridge, aries } = await setup({ applies: true, analytics: true, ads: false });
+    await bridge.attach(aries, { tcf: { analyticsPurposes: [1, 8, 9] } });
+    expect(fake.tcfCalls[0]).toEqual({ analyticsPurposes: [1, 8, 9] });
+    await aries.shutdown();
+  });
+
+  it("an explicit override wins over TCF until cleared, including one set before attach", async () => {
+    const { fake, bridge, aries, consent } = await setup({ applies: true, analytics: true, ads: true });
+    await bridge.overrideConsent({ analytics: true, ads: false });
+    await bridge.attach(aries, { tcf: true });
+    expect(consent()).toEqual({ analytics: true, ads: false });
+    fake.setTcf({ applies: true, analytics: false, ads: false });
+    fake.emit("tcfChange", {});
+    await new Promise((r) => setTimeout(r, 0));
+    expect(consent(), "TCF changes are ignored while overridden").toEqual({ analytics: true, ads: false });
+    await bridge.overrideConsent(null);
+    expect(consent(), "clearing the override returns to TCF").toEqual({ analytics: false, ads: false });
+    await aries.shutdown();
   });
 });

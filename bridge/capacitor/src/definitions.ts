@@ -11,9 +11,16 @@ export interface AriesNativePlugin {
    * `available` is false when Play has no referrer or the service could not be reached.
    */
   getInstallReferrer(): Promise<InstallReferrer>;
+  /**
+   * Consent from IAB TCF v2 publisher purposes. `applies` is false outside TCF (no decision);
+   * when true, missing or malformed signals give no consent.
+   */
+  getTcfConsent(options?: TcfPurposes): Promise<{ applies: boolean; analytics: boolean; ads: boolean }>;
   /** A Firebase App Check token, or null when the app does not use App Check. */
   getAttestation(): Promise<{ token: string | null }>;
   addListener(event: "lifecycle", listener: (event: { state: "foreground" | "background" }) => void): Promise<{ remove: () => Promise<void> }>;
+  /** A CMP changed an IABTCF_* value. */
+  addListener(event: "tcfChange", listener: () => void): Promise<{ remove: () => Promise<void> }>;
   /** From `AriesMax.adRevenue(MaxAd)`. */
   addListener(event: "adRevenue", listener: (event: NativeAdRevenue) => void): Promise<{ remove: () => Promise<void> }>;
   /** From `AriesBilling.purchase(...)`. */
@@ -45,4 +52,13 @@ export interface InstallReferrer {
   referrer?: string;
   clickTs?: number;
   installTs?: number;
+}
+
+/**
+ * The TCF purposes each Aries permission requires (all of them). Defaults: analytics 1 and 8,
+ * ads 1, 3, 4 and 7. A conservative default, not legal advice.
+ */
+export interface TcfPurposes {
+  analyticsPurposes?: number[];
+  adsPurposes?: number[];
 }
