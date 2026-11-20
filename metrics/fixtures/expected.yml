@@ -40,9 +40,26 @@
 - {model: revenue_daily, where: {activity_date: "2026-11-01"}, expect: {ad_revenue: 0.161, purchase_revenue: 8.97, purchase_revenue_server: 4.99, arpdau: 0.9131, arpdau_server: 0.5151, payers: 2, payer_conversion: 0.2, payers_server: 1, payer_conversion_server: 0.1}}
 - {model: revenue_daily, where: {activity_date: "2026-11-02"}, expect: {purchase_revenue: 0, arpdau: 0}}
 
-- {model: event_loss_daily, where: {activity_date: "2026-11-01"}, expect: {received_events: 111, missing_events: 2, loss_rate: 0.017699115044247787}}
+- {model: event_loss_daily, where: {activity_date: "2026-11-01"}, expect: {received_events: 115, missing_events: 2, loss_rate: 0.017094017094017096}}
 - {model: event_loss_daily, where: {activity_date: "2026-11-03"}, expect: {received_events: 3, missing_events: 2, loss_rate: 0.4}}
 
 - {model: item_changes_daily, where: {item_id: gun_t4}, expect: {item_name: Shotgun T4, direction: gain, quantity: 1}}
 - {model: item_changes_daily, where: {item_id: gun_t3}, expect: {item_name: gun_t3, direction: consume, quantity: 2}}
 - {model: retention, where: {cohort_date: "2026-11-01", day_n: 14}, expect: {retained_installs: null}}
+
+# Install attribution (precedence mmp > play_referrer > other > organic; earliest within a source).
+- {model: install_attribution, where: {install_id: inst-I1}, expect: {attribution_source: play_referrer, network: google, campaign: launch_us}}
+- {model: install_attribution, where: {install_id: inst-I2}, expect: {attribution_source: mmp, provider: appsflyer, network: meta, campaign: meta_launch}}
+- {model: install_attribution, where: {install_id: inst-I3}, expect: {attribution_source: organic, network: google-play, campaign: null}}
+- {model: install_attribution, where: {install_id: inst-J2}, expect: {attribution_source: other, network: tiktok}}
+- {model: installs, where: {install_id: inst-I4}, expect: {install_date: "2026-11-01", attribution_source: play_referrer, campaign: launch_us}}
+- {model: installs, where: {install_id: inst-I5}, expect: {attribution_source: unknown, network: (none), campaign: (none)}}
+- {model: installs, where: {install_id: inst-K1}, expect: {inferred: true, attribution_source: unknown}}
+- {model: retention_by_attribution, where: {cohort_date: "2026-11-01", attribution_source: play_referrer, day_n: 1}, expect: {campaign: launch_us, cohort_size: 2, retained_installs: 2, retention: 1.0}}
+- {model: retention_by_attribution, where: {cohort_date: "2026-11-01", attribution_source: play_referrer, day_n: 3}, expect: {retention: 0.5}}
+- {model: retention_by_attribution, where: {cohort_date: "2026-11-01", attribution_source: mmp, day_n: 3}, expect: {cohort_size: 1, retention: 1.0}}
+- {model: retention_by_attribution, where: {cohort_date: "2026-11-01", attribution_source: unknown, day_n: 1}, expect: {cohort_size: 6, retained_installs: 0}}
+- {model: retention_by_attribution, where: {cohort_date: "2026-11-02", attribution_source: other, day_n: 1}, expect: {cohort_size: 2, retention: 0.5}}
+- {model: revenue_by_attribution, where: {activity_date: "2026-11-01", attribution_source: play_referrer}, expect: {dau: 2, ad_revenue: 0.05, purchase_revenue: 4.99, purchase_revenue_server: 4.99, payers: 1}}
+- {model: revenue_by_attribution, where: {activity_date: "2026-11-01", attribution_source: mmp}, expect: {dau: 1, ad_revenue: 0.02, purchase_revenue: 3.98, purchase_revenue_server: 0, payers: 1, payers_server: 0}}
+- {model: revenue_by_attribution, where: {activity_date: "2026-11-01", attribution_source: unknown}, expect: {dau: 6, ad_revenue: 0.051, purchase_revenue: 0}}

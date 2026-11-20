@@ -24,6 +24,7 @@ MODELS = [
     "installs", "daily_active_users", "retention", "sessions_daily", "onboarding_funnel", "attempts_daily",
     "attempt_results_daily", "attempt_stall", "stall_summary", "ads_daily", "ad_placements_daily", "ad_fatigue",
     "revenue_daily", "event_loss_daily", "item_changes_daily",
+    "install_attribution", "retention_by_attribution", "revenue_by_attribution",
 ]
 
 

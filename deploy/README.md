@@ -47,7 +47,7 @@ From then on the `metrics` service refreshes every `ARIES_DBT_INTERVAL_SECONDS` 
 
 ## Smoke test
 
-`smoke_test.py` runs the whole path on a fresh stack: it starts the services, creates a Lightdash admin and project, sends the metrics fixture to the collector, runs the metrics job and checks through the Lightdash API that the events show up (DAU of 16) and that the *Aries overview* dashboard exists.
+`smoke_test.py` runs the whole path on a fresh stack: it starts the services, creates a Lightdash admin and project, sends the metrics fixture to the collector, runs the metrics job and checks through the Lightdash API that the events show up (DAU of 16), that installs are split by attribution as expected, and that the *Aries overview* dashboard and its charts exist.
 
 ```sh
 python smoke_test.py            # builds the images; add --keep to leave the stack running

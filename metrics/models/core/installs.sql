@@ -1,5 +1,6 @@
 -- One row per install. Dated by its first_open session_start; installs whose first-open
--- event was lost are dated by their earliest event and flagged as inferred.
+-- event was lost are dated by their earliest event and flagged as inferred. Each install
+-- carries its attribution; a late attribution changes these columns, never install_date.
 with per_install as (
     select
         app_id,
@@ -11,9 +12,14 @@ with per_install as (
     group by app_id, install_id
 )
 select
-    app_id,
-    install_id,
-    coalesce(first_open_date, first_event_date) as install_date,
-    first_open_date is null as inferred,
+    p.app_id as app_id,
+    p.install_id as install_id,
+    coalesce(p.first_open_date, p.first_event_date) as install_date,
+    p.first_open_date is null as inferred,
+    -- Attribution (see install_attribution). 'unknown' is not organic: no provider reported it.
+    coalesce(a.attribution_source, 'unknown') as attribution_source,
+    coalesce(a.network, '(none)') as network,
+    coalesce(a.campaign, '(none)') as campaign,
     {{ refreshed_at() }} as refreshed_at
-from per_install
+from per_install p
+left join {{ ref('install_attribution') }} a on a.app_id = p.app_id and a.install_id = p.install_id

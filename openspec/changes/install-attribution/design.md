@@ -69,13 +69,14 @@ This is the same condition and the same place as `device.ad_id`: one rule, alrea
 The SDK stores which `source` and `provider` pairs it has already emitted, and any pending attribution, in its `KeyValueStore`. Pending attribution is kept until analytics consent allows sending it. The bridge reads the Install Referrer once per install, persists the response natively, and hands it to the SDK on each launch until the SDK acknowledges it. This keeps "at most once per source" true across restarts without the bridge knowing about consent.
 - Alternative: the bridge decides when to send. Rejected: consent and deduplication would then be split between two layers.
 
-**7. Metrics: an `install_attribution` model joined to `installs`.**
+**7. Metrics: an `install_attribution` model, carried by `installs`, and separate split models.**
 - A staging model parses the events.
 - `install_attribution` picks one row per install by the precedence above.
-- `installs` gets `attribution_source`, `network` and `campaign` through a left join, with `unknown` where nothing matched.
-- `retention` and `revenue_daily` gain the same three columns. They are grouped by the install's attribution, not by the event's day.
-- Late attribution changes these columns on the next full refresh. The install date never moves, because it still comes from `installs`.
+- `installs` gets `attribution_source`, `network` and `campaign` through a left join, with `unknown` (and `(none)` for network and campaign) where nothing matched.
+- `retention_by_attribution` and `revenue_by_attribution` hold the split, grouped by the install's attribution and not by the event's day. Summed over attribution, they equal `retention` and `revenue_daily`.
+- Late attribution changes the split on the next full refresh. The install date never moves, because it still comes from `installs`.
 - The fixture gains installs for each source and for `unknown`, with hand-computed expected values, as for the existing models.
+- *Changed during implementation:* the first plan added the three columns to `retention` and `revenue_daily` themselves. That would change their grain, so every existing per-row expectation and every consumer reading one row per cohort or day would break. Separate models keep the canonical ones unchanged. The Lightdash metrics are ratios of sums, so they work the same on the split models.
 
 **8. Duck vs Bread reads the referrer in its own plugin.**
 The Aries bridge is not built yet. Duck vs Bread already has a native plugin and the Install Referrer library, so `GameTelemetryPlugin.java` reads the referrer once, persists it, and notifies JavaScript. `aries-telemetry.js` then calls `installAttribution()`. When the Aries bridge exists, it offers the same thing for other games.

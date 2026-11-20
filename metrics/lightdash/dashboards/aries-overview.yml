@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Retention, onboarding, difficulty walls, ad fatigue and revenue.
+description: Retention, onboarding, difficulty walls, ad fatigue, revenue and acquisition.
 filters:
   dimensions: []
   metrics: []
@@ -82,5 +82,17 @@ tiles:
     w: 18
     x: 18
     "y": 18
+  - h: 9
+    properties:
+      chartName: Installs and retention by campaign
+      chartSlug: retention-by-campaign
+      hideTitle: false
+      title: Installs and retention by campaign
+    tabSlug: null
+    tileSlug: retention-by-campaign
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 27
 verification: null
 version: 1

@@ -1,0 +1,56 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: retention_by_attribution_attributed_retention_rate
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Installs and retention by acquisition source, network and campaign (rows) and days
+  since install (columns). unknown means no provider reported the install; it is not
+  organic. Recent cohorts can still move out of unknown as late attributions arrive.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - retention_by_attribution_attribution_source
+    - retention_by_attribution_network
+    - retention_by_attribution_campaign
+    - retention_by_attribution_day_n
+  exploreName: retention_by_attribution
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - retention_by_attribution_attributed_cohort_installs
+    - retention_by_attribution_attributed_retention_rate
+  sorts:
+    - descending: true
+      fieldId: retention_by_attribution_attributed_cohort_installs
+  tableCalculations: []
+  timezone: project_timezone
+name: Installs and retention by campaign
+pivotConfig:
+  columns:
+    - retention_by_attribution_day_n
+slug: retention-by-campaign
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - retention_by_attribution_attribution_source
+    - retention_by_attribution_network
+    - retention_by_attribution_campaign
+    - retention_by_attribution_day_n
+    - retention_by_attribution_attributed_cohort_installs
+    - retention_by_attribution_attributed_retention_rate
+tableName: retention_by_attribution
+verification: null
+version: 1

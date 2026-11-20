@@ -30,11 +30,11 @@
 
 ## 4. Metrics layer
 
-- [ ] 4.1 Add `stg_install_attributions` and the `install_attribution` model: one row per install, with source precedence `mmp` > `play_referrer` > `other` > `organic` and the earliest `server_ts` within a source. Verify: `dbt build` on DuckDB and ClickHouse, with a uniqueness test on `(app_id, install_id)`.
-- [ ] 4.2 Add `attribution_source`, `network` and `campaign` to `installs`, `retention` and `revenue_daily`, with `unknown` for installs without attribution. Verify: the existing hand-computed fixture values are unchanged when summed over attribution.
-- [ ] 4.3 Extend `metrics/fixtures/events.jsonl` with installs for each source, for `unknown`, for an MMP and Play disagreement, and for a late attribution. Add hand-computed expected values. Verify: the fixture test passes, and both engines give identical results.
-- [ ] 4.4 Document the new columns and the precedence rule in `metrics/models/core/schema.yml`, including that recent days' split is provisional. Verify: `dbt docs generate` succeeds and Lightdash compiles the explores (`lightdash compile`).
-- [ ] 4.5 Add an "Installs and D7 retention by campaign" chart to the *Aries overview* dashboard. Verify: `deploy/smoke_test.py` passes, with the new chart returning rows for the fixture.
+- [x] 4.1 Add `stg_install_attributions` and the `install_attribution` model: one row per install, with source precedence `mmp` > `play_referrer` > `other` > `organic` and the earliest `server_ts` within a source. Verify: `dbt build` on DuckDB and ClickHouse, with a uniqueness test on `(app_id, install_id)`.
+- [x] 4.2 Add `attribution_source`, `network` and `campaign` to `installs`, with `unknown` for installs without attribution, and add `retention_by_attribution` and `revenue_by_attribution` (the split; `retention` and `revenue_daily` keep their grain, see design decision 7). Verify: the existing hand-computed fixture values are unchanged, and the split values sum to them.
+- [x] 4.3 Extend `metrics/fixtures/events.jsonl` with installs for each source, for `unknown`, for an MMP and Play disagreement, and for a late attribution. Add hand-computed expected values. Verify: the fixture test passes, and both engines give identical results.
+- [x] 4.4 Document the new columns and the precedence rule in `metrics/models/core/schema.yml`, including that recent days' split is provisional. Verify: `dbt docs generate` succeeds and Lightdash compiles and deploys the explores (`lightdash deploy` in the smoke test).
+- [x] 4.5 Add an "Installs and D7 retention by campaign" chart to the *Aries overview* dashboard. Verify: `deploy/smoke_test.py` passes, with the new chart returning rows for the fixture.
 
 ## 5. Capacitor bridge (task 7.2 of `reference-implementation-architecture`)
 

@@ -20,6 +20,12 @@ models:
           metrics:
             installs: {type: count, label: Installs, description: "Number of installs."}
             inferred_installs: {type: count, label: Inferred installs, description: "Installs dated by their earliest event because the first-open event was lost.", filters: [{inferred: true}]}
+      - name: attribution_source
+        description: "Where the install came from, from install_attribution: mmp, play_referrer, other, organic, or unknown when no provider reported it. unknown is never organic. A late attribution moves an install out of unknown on the next refresh, so the split of the last few days is provisional; install_date never changes."
+      - name: network
+        description: "Ad network or traffic source of the install's attribution; (none) when not reported."
+      - name: campaign
+        description: "Campaign of the install's attribution; (none) when not reported. Names are stored as the provider sends them."
 
   - name: daily_active_users
     description: "DAU: distinct installs with at least one event on the UTC day."
@@ -294,6 +300,84 @@ models:
             payer_conversion_rate: {type: number, label: Payer conversion, format: percent, sql: "${payer_days} / NULLIF(${revenue_dau}, 0)"}
       - name: payers_server
       - name: payer_conversion_server
+      - name: refreshed_at
+
+  - name: install_attribution
+    description: "One attribution per attributed install, from its install_attribution events. Source precedence: mmp, then play_referrer, then other, then organic; within a source the earliest server_ts wins. Aries does not match ads to installs or apply attribution windows: it groups installs by what the provider reported. Installs without any attribution are absent here and appear as unknown in installs."
+    columns:
+      - name: app_id
+      - name: install_id
+      - name: attribution_source
+        description: mmp, play_referrer, other or organic.
+      - name: provider
+        description: The MMP (appsflyer, adjust, ...) when the source is mmp.
+      - name: network
+      - name: campaign
+      - name: campaign_id
+      - name: adgroup
+      - name: creative
+      - name: medium
+      - name: attribution_date
+        description: UTC day the chosen attribution was received (can be after install_date).
+        meta: {dimension: {type: date}}
+      - name: refreshed_at
+
+  - name: retention_by_attribution
+    description: "Dn retention (same definition as retention) split by the install's attribution source, network and campaign. Summed over attribution it equals retention. The split of recent cohorts is provisional while late attributions arrive."
+    columns:
+      - name: app_id
+      - name: cohort_date
+        meta: {dimension: {type: date}}
+      - name: attribution_source
+        description: mmp, play_referrer, other, organic or unknown.
+      - name: network
+      - name: campaign
+      - name: day_n
+      - name: cohort_size
+        meta:
+          metrics:
+            attributed_cohort_installs: {type: sum, label: Cohort installs}
+      - name: retained_installs
+        meta:
+          metrics:
+            attributed_retained: {type: sum, label: Retained installs}
+      - name: retention
+        meta:
+          metrics:
+            attributed_retention_rate:
+              type: number
+              label: Retention
+              format: percent
+              description: "Retained installs / cohort installs for the selected attribution and cohorts. Filter or pivot by day_n."
+              sql: "${attributed_retained} / NULLIF(${attributed_cohort_installs}, 0)"
+      - name: refreshed_at
+
+  - name: revenue_by_attribution
+    description: "Daily revenue (same definitions as revenue_daily) split by the active or paying install's attribution source, network and campaign. Summed over attribution, dau, revenues and payers equal revenue_daily."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: attribution_source
+        description: mmp, play_referrer, other, organic or unknown.
+      - name: network
+      - name: campaign
+      - name: dau
+        meta:
+          metrics:
+            attributed_user_days: {type: sum, label: Active user-days}
+      - name: ad_revenue
+        meta:
+          metrics:
+            attributed_revenue_ads: {type: sum, label: Ad revenue (USD), format: usd}
+      - name: purchase_revenue
+        meta:
+          metrics:
+            attributed_revenue_purchases: {type: sum, label: Purchase revenue (USD), format: usd}
+            attributed_arpdau: {type: number, label: ARPDAU (USD), format: usd, sql: "(${attributed_revenue_ads} + ${attributed_revenue_purchases}) / NULLIF(${attributed_user_days}, 0)"}
+      - name: purchase_revenue_server
+      - name: payers
+      - name: payers_server
       - name: refreshed_at
 
   - name: event_loss_daily

@@ -108,6 +108,15 @@ def build(broken: bool = False) -> list:
             status = "skip" if (step == 3 and i == 5) else "complete"
             installs[f"I{i}"].emit("onboarding_step", DAY0 + timedelta(minutes=1, seconds=step), {"funnel_id": "tutorial", "step_index": step, "step_name": steps[step - 1], "status": status})
 
+    # Install attribution on day 0 (consent.ads is false, so no raw referrer or click id):
+    # I1 Play referrer; I2 Play referrer and AppsFlyer, which disagree (the MMP wins);
+    # I3 explicitly organic. I4 is attributed late (day 7); I5-I10 never are (unknown).
+    at = DAY0 + timedelta(minutes=2)
+    installs["I1"].emit("install_attribution", at, {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "launch_us"})
+    installs["I2"].emit("install_attribution", at, {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "launch_us"})
+    installs["I2"].emit("install_attribution", at + timedelta(minutes=1), {"source": "mmp", "provider": "appsflyer", "network": "meta", "campaign": "meta_launch"})
+    installs["I3"].emit("install_attribution", at, {"source": "organic", "network": "google-play", "medium": "organic"})
+
     # Attempts on day 0. With N = 5, I1 is stalled at stage 3; I2 improved; I3 has too few attempts.
     stage3 = {"stage": 3}
     installs["I1"].attempt_run(0, [0.5, 0.6, 0.7, 0.65, 0.7, 0.6, 0.68, 0.7], context=stage3)
@@ -147,6 +156,16 @@ def build(broken: bool = False) -> list:
         for j in range(1, count + 1):
             installs[f"J{j}"].emit("onboarding_step", DAY0 + timedelta(days=1, minutes=1, seconds=step), {"funnel_id": "tutorial", "step_index": step, "step_name": steps[step - 1], "status": "complete"})
     installs["J1"].session(2, 45)
+    # Cohort 11-02 attribution: J1 from a web landing page (other); J2 organic and other (other wins).
+    at = DAY0 + timedelta(days=1, minutes=2)
+    installs["J1"].emit("install_attribution", at, {"source": "other", "source_detail": "landing_page_utm", "network": "tiktok", "campaign": "spring_promo"})
+    installs["J2"].emit("install_attribution", at, {"source": "organic", "network": "google-play", "medium": "organic"})
+    installs["J2"].emit("install_attribution", at + timedelta(minutes=1), {"source": "other", "source_detail": "landing_page_utm", "network": "tiktok", "campaign": "spring_promo"})
+    # Late attribution on day 7: I4 (active that day) is attributed; I1 gets a second Play
+    # referrer, which loses to its earlier one.
+    late = DAY0 + timedelta(days=7, minutes=5)
+    installs["I4"].emit("install_attribution", late, {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "launch_us"})
+    installs["I1"].emit("install_attribution", late, {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "launch_us_retarget"})
 
     # K1: its first-open session was lost, so the install is inferred from its first event on 11-03.
     k1 = make("K1")

@@ -111,25 +111,44 @@ def main():
         # The batch must show up through Lightdash: every event got today's server_ts,
         # so all 16 installs are active today.
         auth = {"Authorization": f"ApiKey {token}"}
-        query = {"query": {"exploreName": "daily_active_users", "dimensions": [], "metrics": ["daily_active_users_avg_dau"],
-                           "filters": {}, "sorts": [], "limit": 10, "tableCalculations": []}}
-        status, res = http("POST", f"{LIGHTDASH}/api/v2/projects/{project}/query/metric-query", query, auth)
-        assert status == 200, f"query: {status} {res}"
-        qid = res["results"]["queryUuid"]
-        for _ in range(60):
-            _, res = http("GET", f"{LIGHTDASH}/api/v2/projects/{project}/query/{qid}?page=1&pageSize=10", headers=auth)
-            if res["results"]["status"] in ("ready", "error"):
-                break
-            time.sleep(1)
-        rows = res["results"].get("rows", [])
-        dau = rows[0]["daily_active_users_avg_dau"]["value"]["raw"] if rows else None
-        assert res["results"]["status"] == "ready" and float(dau) == 16, f"DAU through Lightdash: {res['results']}"
+
+        def run_query(explore, dimensions, metrics):
+            query = {"query": {"exploreName": explore, "dimensions": dimensions, "metrics": metrics,
+                               "filters": {}, "sorts": [], "limit": 500, "tableCalculations": []}}
+            status, res = http("POST", f"{LIGHTDASH}/api/v2/projects/{project}/query/metric-query", query, auth)
+            assert status == 200, f"query {explore}: {status} {res}"
+            qid = res["results"]["queryUuid"]
+            for _ in range(60):
+                _, res = http("GET", f"{LIGHTDASH}/api/v2/projects/{project}/query/{qid}?page=1&pageSize=500", headers=auth)
+                if res["results"]["status"] in ("ready", "error"):
+                    break
+                time.sleep(1)
+            assert res["results"]["status"] == "ready", f"query {explore}: {res['results']}"
+            return [{k: v["value"]["raw"] for k, v in row.items()} for row in res["results"].get("rows", [])]
+
+        rows = run_query("daily_active_users", [], ["daily_active_users_avg_dau"])
+        dau = rows[0]["daily_active_users_avg_dau"] if rows else None
+        assert dau is not None and float(dau) == 16, f"DAU through Lightdash: {rows}"
         print("ok   DAU of 16 visible through Lightdash")
+
+        # Installs by attribution (precedence mmp > play_referrer > other > organic; the rest unknown).
+        rows = run_query("retention_by_attribution",
+                         ["retention_by_attribution_attribution_source", "retention_by_attribution_day_n"],
+                         ["retention_by_attribution_attributed_cohort_installs"])
+        by_source = {r["retention_by_attribution_attribution_source"]: float(r["retention_by_attribution_attributed_cohort_installs"])
+                     for r in rows if int(r["retention_by_attribution_day_n"]) == 1}
+        want = {"play_referrer": 2, "mmp": 1, "organic": 1, "other": 2, "unknown": 10}
+        assert by_source == want, f"installs by attribution through Lightdash: {by_source}, want {want}"
+        print("ok   installs by attribution visible through Lightdash")
 
         _, dashboards = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/dashboards", headers=auth)
         names = [d["name"] for d in dashboards["results"]]
         assert "Aries overview" in names, names
         print("ok   'Aries overview' dashboard present")
+        _, charts = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/charts", headers=auth)
+        chart_names = [c["name"] for c in charts["results"]]
+        assert "Installs and retention by campaign" in chart_names, chart_names
+        print("ok   'Installs and retention by campaign' chart present")
         print("\nSmoke test passed.")
     finally:
         if "--keep" not in sys.argv:
