@@ -1,0 +1,7 @@
+// Standalone build of the bridge (for its own tests and CI). Inside an app, Capacitor's
+// generated settings include this module instead.
+rootProject.name = 'aries-capacitor'
+include ':capacitor-android'
+def local = new File(rootDir, '../node_modules/@capacitor/android/capacitor')
+def hoisted = new File(rootDir, '../../../node_modules/@capacitor/android/capacitor')
+project(':capacitor-android').projectDir = local.exists() ? local : hoisted

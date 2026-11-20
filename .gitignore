@@ -3,3 +3,8 @@ dist/
 coverage/
 /collector/collector
 /collector/bin/
+
+# Android builds of the Capacitor bridge
+/bridge/capacitor/android/build/
+/bridge/capacitor/android/.gradle/
+/bridge/capacitor/android/local.properties

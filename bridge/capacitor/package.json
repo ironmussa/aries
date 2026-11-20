@@ -1,0 +1,33 @@
+{
+  "name": "@aries/capacitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aries Capacitor bridge: durable SDK state, native lifecycle and the Play Install Referrer for Aries in Android apps",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "android/src/main", "android/build.gradle"],
+  "capacitor": {
+    "android": { "src": "android" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@aries/sdk": "0.1.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@aries/sdk": "0.1.0",
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1"
+  },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  }
+}

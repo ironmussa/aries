@@ -19,8 +19,31 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The bridge type-checks against the SDK's built declarations.
+      - run: npm run build
       - run: npm run lint
       - run: npm test
+
+  bridge-android:
+    name: Capacitor bridge (Android)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bridge/capacitor/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Provides @capacitor/android, which the standalone build compiles against.
+      - run: npm ci
+        working-directory: .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
 
   go:
     name: Collector

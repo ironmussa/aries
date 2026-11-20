@@ -1,0 +1,176 @@
+package io.github.argenisleon.aries.capacitor;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import com.android.installreferrer.api.InstallReferrerClient;
+import com.android.installreferrer.api.InstallReferrerStateListener;
+import com.android.installreferrer.api.ReferrerDetails;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Aries Capacitor bridge: gives the Aries TypeScript SDK what a WebView cannot provide.
+ *
+ * <ul>
+ *   <li>{@code get}, {@code set}, {@code remove}: the SDK's state (install id, sequence number,
+ *       session) in SharedPreferences, which survive WebView storage being cleared.</li>
+ *   <li>{@code getLifecycleState} and the {@code lifecycle} event: Android's onResume and
+ *       onPause, which fire even when the page's visibility events do not.</li>
+ *   <li>{@code getInstallReferrer}: the Google Play Install Referrer, read once and kept.</li>
+ * </ul>
+ */
+@CapacitorPlugin(name = "Aries")
+public class AriesPlugin extends Plugin {
+    static final String STATE_PREFS = "aries_sdk_state";
+    static final String REFERRER_PREFS = "aries_install_referrer";
+    static final long REFERRER_TIMEOUT_MS = 10_000;
+
+    private volatile boolean foreground = true;
+
+    // --- Durable SDK state -------------------------------------------------------------------
+
+    private SharedPreferences state() {
+        return getContext().getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE);
+    }
+
+    @PluginMethod
+    public void get(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null) { call.reject("key is required"); return; }
+        JSObject result = new JSObject();
+        String value = state().getString(key, null);
+        result.put("value", value == null ? JSObject.NULL : value);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void set(PluginCall call) {
+        String key = call.getString("key");
+        String value = call.getString("value");
+        if (key == null || value == null) { call.reject("key and value are required"); return; }
+        // commit, not apply: the sequence number must be on disk before the next event is
+        // created, even if the process is killed right after. Plugin calls run off the UI thread.
+        state().edit().putString(key, value).commit();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void remove(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null) { call.reject("key is required"); return; }
+        state().edit().remove(key).commit();
+        call.resolve();
+    }
+
+    // --- Lifecycle ---------------------------------------------------------------------------
+
+    @PluginMethod
+    public void getLifecycleState(PluginCall call) {
+        call.resolve(new JSObject().put("state", foreground ? "foreground" : "background"));
+    }
+
+    @Override
+    protected void handleOnResume() {
+        foreground = true;
+        notifyListeners("lifecycle", new JSObject().put("state", "foreground"));
+    }
+
+    @Override
+    protected void handleOnPause() {
+        foreground = false;
+        notifyListeners("lifecycle", new JSObject().put("state", "background"));
+    }
+
+    // --- Install referrer --------------------------------------------------------------------
+
+    @PluginMethod
+    public void getInstallReferrer(PluginCall call) {
+        ReferrerState referrerState = new ReferrerState(new PrefsStore(
+            getContext().getSharedPreferences(REFERRER_PREFS, Context.MODE_PRIVATE)));
+        ReferrerState.Result kept = referrerState.beforeAsking();
+        if (kept != null) { call.resolve(toJs(kept)); return; }
+
+        InstallReferrerClient client = InstallReferrerClient.newBuilder(getContext()).build();
+        AtomicBoolean settled = new AtomicBoolean(false);
+        Handler main = new Handler(Looper.getMainLooper());
+        Runnable timeout = () -> settle(call, client, settled, referrerState.failed());
+        main.postDelayed(timeout, REFERRER_TIMEOUT_MS);
+        try {
+            client.startConnection(new InstallReferrerStateListener() {
+                @Override
+                public void onInstallReferrerSetupFinished(int code) {
+                    main.removeCallbacks(timeout);
+                    if (code == InstallReferrerClient.InstallReferrerResponse.OK) {
+                        try {
+                            ReferrerDetails d = client.getInstallReferrer();
+                            settle(call, client, settled, referrerState.answered(
+                                d.getInstallReferrer(), d.getReferrerClickTimestampSeconds(), d.getInstallBeginTimestampSeconds()));
+                        } catch (Exception e) {
+                            settle(call, client, settled, referrerState.failed());
+                        }
+                    } else if (code == InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED) {
+                        settle(call, client, settled, referrerState.notSupported());
+                    } else {
+                        settle(call, client, settled, referrerState.failed());
+                    }
+                }
+
+                @Override
+                public void onInstallReferrerServiceDisconnected() {
+                    settle(call, client, settled, referrerState.failed());
+                }
+            });
+        } catch (Exception e) {
+            main.removeCallbacks(timeout);
+            settle(call, client, settled, referrerState.failed());
+        }
+    }
+
+    /** Resolves the call exactly once and closes the connection. */
+    private static void settle(PluginCall call, InstallReferrerClient client, AtomicBoolean settled, ReferrerState.Result result) {
+        if (!settled.compareAndSet(false, true)) return;
+        call.resolve(toJs(result));
+        try {
+            client.endConnection();
+        } catch (Exception ignored) {
+            // Already closed.
+        }
+    }
+
+    private static JSObject toJs(ReferrerState.Result r) {
+        JSObject o = new JSObject().put("available", r.available);
+        if (r.available) o.put("referrer", r.referrer).put("clickTs", r.clickTs).put("installTs", r.installTs);
+        return o;
+    }
+
+    /** ReferrerState.Store over SharedPreferences. */
+    static final class PrefsStore implements ReferrerState.Store {
+        private final SharedPreferences prefs;
+
+        PrefsStore(SharedPreferences prefs) {
+            this.prefs = prefs;
+        }
+
+        @Override public boolean getBoolean(String key, boolean def) { return prefs.getBoolean(key, def); }
+        @Override public int getInt(String key, int def) { return prefs.getInt(key, def); }
+        @Override public long getLong(String key, long def) { return prefs.getLong(key, def); }
+        @Override public String getString(String key, String def) { return prefs.getString(key, def); }
+
+        @Override
+        public void putAll(boolean done, int tries, String referrer, long clickTs, long installTs) {
+            prefs.edit().putBoolean("done", done).putInt("tries", tries).putString("referrer", referrer)
+                .putLong("clickTs", clickTs).putLong("installTs", installTs).commit();
+        }
+
+        @Override
+        public void putTries(int tries) {
+            prefs.edit().putInt("tries", tries).commit();
+        }
+    }
+}

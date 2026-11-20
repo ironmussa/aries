@@ -45,8 +45,8 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 7. Capacitor native bridge
 
-- [ ] 7.1 Implement durable `install_id` and `seq` storage in SharedPreferences and expose them to the SDK, and verify with unit tests
-- [ ] 7.2 Implement lifecycle signals, UMP consent state, Install Referrer and the App Check token, and verify with unit tests
+- [x] 7.1 Implement durable `install_id` and `seq` storage in SharedPreferences and expose them to the SDK, and verify with unit tests
+- [ ] 7.2 Implement lifecycle signals, UMP consent state, Install Referrer and the App Check token, and verify with unit tests. Lifecycle and Install Referrer done (`bridge/capacitor`, JVM and TypeScript tests); UMP consent and App Check remain
 - [ ] 7.3 Implement adapters that turn AppLovin MAX revenue callbacks into `ad_impression` and Play Billing purchases into `purchase`, and verify the produced events are schema-valid
 - [ ] 7.4 Document integration steps for an existing Capacitor app in `bridge/capacitor/README.md`
 

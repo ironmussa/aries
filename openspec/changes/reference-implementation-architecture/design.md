@@ -58,6 +58,9 @@ TypeScript types and validators are generated from the specification's JSON Sche
 ### D3. Native bridge for Capacitor
 A Capacitor plugin in Java supplies what JavaScript in a WebView cannot: durable `install_id` and `seq` (SharedPreferences), AppLovin MAX impression-level revenue (`onAdRevenuePaid`), Google Play Billing purchases, Install Referrer, UMP consent state and the App Check token. The bridge is optional: the SDK works in a plain browser without it, with reduced fields.
 
+- *Dependencies (decided during implementation):* the bridge's core depends only on Google's Install Referrer library. The adapters for UMP, App Check, AppLovin MAX and Play Billing take the objects the app already has (for example `AriesBridge.adRevenue(maxAd)` from the app's own MAX callback). They compile against those SDKs without packaging them, so an app is never forced to add an ad network, billing or Firebase.
+- *Package:* `@aries/capacitor` (npm), Android namespace `io.github.argenisleon.aries.capacitor`, plugin name `Aries`. `createAriesBridge()` returns the `store` and `lifecycle` for `Aries.init`, and `attach(aries)` for the Install Referrer.
+
 ### D4. Collector in Go
 A single static binary in a minimal container image, cheap to run and trivial to deploy. Validation uses the same JSON Schemas as the SDK, so both sides apply identical rules despite different languages. Per batch, the collector authenticates, validates each event, deduplicates by `event_id`, stamps `server_ts`, derives the country and discards the IP, enforces privacy rules, writes accepted events to ClickHouse with asynchronous inserts, and writes rejected events with their reasons to a dead-letter table.
 - *Alternatives considered:* TypeScript (rejected by the project owner in favor of deployment simplicity and efficiency); Vector as the collector (rejected: it cannot enforce the spec's validation and privacy rules); a Kafka buffer (deferred until volume requires it).

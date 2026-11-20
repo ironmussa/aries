@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "workspaces": [
     "spec",
-    "sdk/typescript"
+    "sdk/typescript",
+    "bridge/capacitor"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
