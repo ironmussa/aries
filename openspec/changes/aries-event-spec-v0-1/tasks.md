@@ -2,9 +2,9 @@
 
 ## 1. Repository and governance
 
-- [ ] 1.1 Add an Apache 2.0 `LICENSE` and a `README.md` stating the project's purpose and draft status, and verify both files exist at the repository root
-- [ ] 1.2 Write `CONTRIBUTING.md` describing the RFC process for spec changes (proposal through OpenSpec, public review, versioned release) and verify it references this change as the first example
-- [ ] 1.3 Create `CHANGELOG.md` with a v0.1 entry and verify it links to the three capabilities
+- [x] 1.1 Add an Apache 2.0 `LICENSE` and a `README.md` stating the project's purpose and draft status, and verify both files exist at the repository root
+- [x] 1.2 Write `CONTRIBUTING.md` describing the RFC process for spec changes (proposal through OpenSpec, public review, versioned release) and verify it references this change as the first example
+- [x] 1.3 Create `CHANGELOG.md` with a v0.1 entry and verify it links to the three capabilities
 
 ## 2. Human-readable specification
 
