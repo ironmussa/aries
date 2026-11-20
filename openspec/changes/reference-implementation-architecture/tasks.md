@@ -41,7 +41,7 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 - [x] 6.3 Implement per-event validation against the schemas, with the specified rejection reasons, and verify tests for the per-event result scenarios
 - [x] 6.4 Implement enrichment (`server_ts`, country from IP with the IP discarded) and privacy enforcement (`ad_id` removal, consent rules), and verify tests for the envelope's receiver scenarios
 - [x] 6.5 Implement deduplication, asynchronous inserts into ClickHouse and dead-letter writes, and verify an integration test against a ClickHouse container
-- [ ] 6.6 Package the collector as a minimal container image with configuration through environment variables, and document it in `collector/README.md`
+- [x] 6.6 Package the collector as a minimal container image with configuration through environment variables, and document it in `collector/README.md`
 
 ## 7. Capacitor native bridge
 

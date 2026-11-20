@@ -1,8 +1,129 @@
 // Command collector runs the Aries reference collector.
+//
+//	collector          serve POST /v1/batch (applies migrations first unless ARIES_AUTO_MIGRATE=false)
+//	collector migrate  apply ClickHouse migrations and exit
 package main
 
-import "fmt"
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/argenisleon/aries/collector/internal/apps"
+	"github.com/argenisleon/aries/collector/internal/attest"
+	"github.com/argenisleon/aries/collector/internal/config"
+	"github.com/argenisleon/aries/collector/internal/geo"
+	"github.com/argenisleon/aries/collector/internal/ingest"
+	"github.com/argenisleon/aries/collector/internal/store"
+	"github.com/argenisleon/aries/collector/internal/validate"
+)
 
 func main() {
-	fmt.Println("aries collector")
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if err := run(log, os.Args[1:]); err != nil {
+		log.Error("collector stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger, args []string) error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ch := store.New(cfg.ClickHouseURL, cfg.ClickHouseUser, cfg.ClickHousePassword)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	if len(args) > 0 && args[0] == "migrate" {
+		applied, err := ch.Migrate(ctx)
+		log.Info("migrations applied", "versions", applied)
+		return err
+	}
+	if len(args) > 0 {
+		return fmt.Errorf("unknown command %q", args[0])
+	}
+	if cfg.AutoMigrate {
+		applied, err := ch.Migrate(ctx)
+		if err != nil {
+			return fmt.Errorf("migrations (set ARIES_AUTO_MIGRATE=false if this user cannot run DDL): %w", err)
+		}
+		log.Info("migrations applied", "versions", applied)
+	}
+
+	registry, err := apps.Parse(cfg.AppsJSON)
+	if err != nil {
+		return err
+	}
+	verifiers := map[string]attest.Verifier{}
+	for _, a := range registry.All() {
+		if a.Attestation == nil {
+			continue
+		}
+		switch a.Attestation.Type {
+		case "firebase_app_check":
+			verifiers[a.Key] = attest.NewFirebaseAppCheck(a.Attestation.ProjectNumber)
+		default:
+			return fmt.Errorf("app %s: unknown attestation type %q", a.AppID, a.Attestation.Type)
+		}
+	}
+	validator, err := validate.New()
+	if err != nil {
+		return err
+	}
+	var resolvers geo.Chain
+	if cfg.GeoHeader != "" {
+		resolvers = append(resolvers, geo.Header{Name: cfg.GeoHeader})
+	}
+	if cfg.GeoIPDB != "" {
+		db, err := geo.OpenMMDB(cfg.GeoIPDB, cfg.TrustForwardedFor)
+		if err != nil {
+			return fmt.Errorf("ARIES_GEOIP_DB: %w", err)
+		}
+		resolvers = append(resolvers, db)
+	}
+
+	events := store.EventStore{C: ch}
+	mux := http.NewServeMux()
+	mux.Handle("/v1/batch", &ingest.Handler{
+		Apps: registry, Verifiers: verifiers, Validator: validator, Store: events,
+		Geo: resolvers, Now: time.Now, Log: log,
+	})
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		if err := events.Ping(r.Context()); err != nil {
+			http.Error(w, "clickhouse unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+
+	srv := &http.Server{
+		Addr:              cfg.ListenAddr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+	}
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.ListenAndServe() }()
+	log.Info("collector listening", "addr", cfg.ListenAddr, "apps", len(registry.All()))
+	select {
+	case err := <-errCh:
+		return err
+	case <-ctx.Done():
+	}
+	shutdown, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	log.Info("collector stopped cleanly")
+	return nil
 }
