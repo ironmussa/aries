@@ -1,0 +1,39 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Events received in the last 24 hours, per UTC minute, read live: new events appear within
+  seconds, without waiting for the metrics refresh. Use it to check that a build or a test
+  device is sending data. Duplicates are not removed.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - live_events_minute
+    - live_events_app_version
+    - live_events_event_name
+  exploreName: live_events
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - live_events_live_event_count
+  sorts:
+    - descending: true
+      fieldId: live_events_minute
+  tableCalculations: []
+  timezone: project_timezone
+name: Live events
+slug: live-events
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - live_events_minute
+    - live_events_app_version
+    - live_events_event_name
+    - live_events_live_event_count
+tableName: live_events
+verification: null
+version: 1

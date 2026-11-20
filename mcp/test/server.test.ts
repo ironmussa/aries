@@ -32,7 +32,7 @@ describe("tools", () => {
   it("lists every tool as read-only, with instructions for the assistant", async () => {
     const client = await connect(fakeDb([]).db);
     const tools = (await client.listTools()).tools;
-    expect(tools.map((t) => t.name).sort()).toEqual(["display_names", "kpi_summary", "list_apps", "list_metrics", "query_metrics"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["display_names", "kpi_summary", "list_apps", "list_metrics", "live_events", "query_metrics"]);
     expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     expect(client.getInstructions()).toMatch(/ratios of sums/);
   });
@@ -67,6 +67,27 @@ describe("tools", () => {
       expect(c.sql).not.toContain("DROP");
       expect(c.params).toEqual({ app: "com.x'; DROP TABLE t; --", from: "2026-11-01", to: "2026-11-12" });
     }
+  });
+
+  it("live_events reports recent arrivals and rejections, filtered by version, with parameters", async () => {
+    const { db, calls } = fakeDb([
+      [/FROM live_events/, [["2.3.0-debug", "attempt_end", 12, "2026-11-20 21:01:00"], ["2.3.0-debug", "session_start", 1, "2026-11-20 20:58:00"]], ["app_version", "event_name", "events", "last_seen_utc"]],
+      [/FROM live_rejections/, [["schema_violation", 2, "2026-11-20 21:00:00"]], ["reason", "rejected", "last_seen_utc"]],
+    ]);
+    const client = await connect(db);
+    const out = textOf(await client.callTool({ name: "live_events", arguments: { app_id: "com.game", minutes: 30, app_version: "2.3.0-debug" } }));
+    expect(out).toContain("last 30 minutes, version 2.3.0-debug: 13 events received");
+    expect(out).toContain("| 2.3.0-debug | attempt_end | 12 |");
+    expect(out).toContain("schema_violation");
+    expect(calls[0]!.params).toEqual({ app: "com.game", minutes: 30, version: "2.3.0-debug" });
+  });
+
+  it("live_events explains what to check when nothing arrives", async () => {
+    const client = await connect(fakeDb([[/FROM live_events/, [], ["a"]], [/FROM live_rejections/, [], ["a"]]]).db);
+    const out = textOf(await client.callTool({ name: "live_events", arguments: { app_id: "com.game" } }));
+    expect(out).toContain("last 15 minutes: 0 events received");
+    expect(out).toContain("analytics consent");
+    expect(out).toContain("No rejections.");
   });
 
   it("kpi_summary rejects bad dates before querying", async () => {

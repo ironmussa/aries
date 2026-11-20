@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATION = ROOT.parent / "collector" / "internal" / "store" / "migrations" / "0001_events.sql"
+MIGRATIONS = sorted((ROOT.parent / "collector" / "internal" / "store" / "migrations").glob("*.sql"))
 
 COLUMNS = [
     "event_id", "app_id", "install_id", "seq", "event_name", "spec_version", "client_ts", "server_ts",
@@ -120,10 +120,14 @@ def clickhouse(sql, body=None, settings=None):
 def load_clickhouse(rows):
     if any(r["server_ts"] is None for r in rows):
         sys.exit("ClickHouse stores server_ts as non-null; load fixtures with missing server_ts into DuckDB only")
-    statements = [s.strip() for s in "\n".join(l for l in MIGRATION.read_text().splitlines() if not l.strip().startswith("--")).split(";\n") if s.strip()]
-    for s in statements:
-        clickhouse(s.rstrip(";"))
-    clickhouse("TRUNCATE TABLE aries.events")
+    # The collector's versioned migrations, in order (events, rejections, live counters).
+    for migration in MIGRATIONS:
+        text = "\n".join(l for l in migration.read_text().splitlines() if not l.strip().startswith("--"))
+        for s in (s.strip() for s in text.split(";\n")):
+            if s:
+                clickhouse(s.rstrip(";"))
+    for table in ("aries.events", "aries.live_event_counts", "aries.live_rejection_counts"):
+        clickhouse(f"TRUNCATE TABLE {table}")
     body = "\n".join(json.dumps(r) for r in rows).encode()
     clickhouse("INSERT INTO aries.events FORMAT JSONEachRow", body, {"date_time_input_format": "best_effort"})
     print(f"loaded {clickhouse('SELECT count() FROM aries.events FINAL').strip()} events into ClickHouse")

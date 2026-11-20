@@ -10,6 +10,7 @@ export const INSTRUCTIONS = `Aries metrics for one or more games, read-only. Use
 
 How to answer well:
 - Start with list_metrics to see the tables (dbt models in the aries_metrics database) and their official definitions. Quote a metric's definition when you report it.
+- For "is data arriving / is my test device sending?", use live_events (seconds old). Other tables refresh periodically (see refreshed_at).
 - For "how is the game doing" questions, use kpi_summary first. Use query_metrics (read-only SQL) for anything more specific.
 - Days are UTC calendar days. Retention for day n is empty until that day has ended: never treat empty as 0.
 - Ratios over a period are ratios of sums (for example sum(retained_installs) / sum(cohort_size)), never averages of daily ratios.
@@ -137,6 +138,41 @@ export function createServer(db: QueryRunner): McpServer {
           "Ratios are ratios of sums over the range. Retention counts only finished days.",
         ];
         return text(lines.join("\n"));
+      } catch (e) {
+        return fail(`Query failed: ${(e as Error).message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "live_events",
+    {
+      title: "Live events",
+      description:
+        "What a game has sent in the last minutes, read live (seconds old, no wait for the hourly metrics refresh): events by name and app version, when each was last seen, and any rejections by reason. Use it to check that a build or a test device is sending data.",
+      inputSchema: {
+        app_id: APP,
+        minutes: z.number().int().min(1).max(1440).default(15).describe("How far back to look, in minutes (default 15, at most 1440)"),
+        app_version: z.string().max(64).optional().describe("Only this app version, for example a debug build"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ app_id, minutes, app_version }) => {
+      const p = { app: app_id, minutes, version: app_version ?? "" };
+      const scope = "app_id = {app:String} AND minute >= now() - toIntervalMinute({minutes:UInt32})";
+      try {
+        const [events, rejected] = await Promise.all([
+          run(`SELECT app_version, event_name, sum(events) AS events, max(minute) AS last_seen_utc FROM live_events WHERE ${scope} AND ({version:String} = '' OR app_version = {version:String}) GROUP BY app_version, event_name ORDER BY app_version, events DESC`, p),
+          run(`SELECT reason, sum(rejected) AS rejected, max(minute) AS last_seen_utc FROM live_rejections WHERE ${scope} GROUP BY reason ORDER BY rejected DESC`, p),
+        ]);
+        const total = events.rows.reduce((n, r) => n + Number(r[2]), 0);
+        const parts = [
+          `**${app_id}**, last ${minutes} minutes${app_version ? `, version ${app_version}` : ""}: ${total} events received.`,
+          total ? table(events.columns, events.rows) : "Nothing received in this window. Check that the build has Aries enabled, the collector endpoint and app key, and analytics consent (without it only sessions and purchases are sent).",
+          rejected.rows.length ? `Rejected by the collector:\n${table(rejected.columns, rejected.rows)}` : "No rejections.",
+          "Counts are of arrivals (duplicates not removed); minutes are UTC.",
+        ];
+        return text(parts.join("\n\n"));
       } catch (e) {
         return fail(`Query failed: ${(e as Error).message}`);
       }

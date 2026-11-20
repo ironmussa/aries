@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Retention, onboarding, difficulty walls, ad fatigue, revenue and acquisition.
+description: Live arrivals, retention, onboarding, difficulty walls, ad fatigue, revenue and acquisition.
 filters:
   dimensions: []
   metrics: []
@@ -94,5 +94,17 @@ tiles:
     w: 36
     x: 0
     "y": 27
+  - h: 9
+    properties:
+      chartName: Live events
+      chartSlug: live-events
+      hideTitle: false
+      title: Live events (last 24 hours, seconds old)
+    tabSlug: null
+    tileSlug: live-events
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 36
 verification: null
 version: 1

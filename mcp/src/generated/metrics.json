@@ -930,6 +930,61 @@
           "name": "refreshed_at"
         }
       ]
+    },
+    {
+      "name": "live_events",
+      "description": "Events arriving now (ClickHouse only): counts per UTC minute for the last 24 hours, by app version and event name, read live on every query. Use it to check that a build is sending events; duplicates are not removed, so it is not a metric.",
+      "columns": [
+        {
+          "name": "minute",
+          "description": "UTC minute the collector received the events."
+        },
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "event_name"
+        },
+        {
+          "name": "events",
+          "metrics": [
+            {
+              "name": "live_event_count",
+              "type": "sum",
+              "label": "Events received"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "live_rejections",
+      "description": "Events the collector rejected in the last 24 hours (ClickHouse only), per UTC minute and reason, read live. A rising count after a release points at a producer bug.",
+      "columns": [
+        {
+          "name": "minute"
+        },
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "reason",
+          "description": "Rejection reason, such as schema_violation or unknown_property."
+        },
+        {
+          "name": "rejected",
+          "metrics": [
+            {
+              "name": "live_rejected_count",
+              "type": "sum",
+              "label": "Events rejected"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

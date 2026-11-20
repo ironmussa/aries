@@ -82,8 +82,8 @@ func TestMigrateAppliesCleanlyAndIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(applied) != 2 {
-		t.Fatalf("applied %v, want 2 versioned migrations", applied)
+	if len(applied) != 3 {
+		t.Fatalf("applied %v, want 3 versioned migrations", applied)
 	}
 	again, err := c.Migrate(ctx)
 	if err != nil || len(again) != 0 {
@@ -166,5 +166,75 @@ func TestReaderRoleCannotModifyData(t *testing.T) {
 		if !errors.As(err, &chErr) || !strings.Contains(chErr.Body, "ACCESS_DENIED") {
 			t.Fatalf("reader was allowed to run %q (err %v)", s, err)
 		}
+	}
+}
+
+func TestLiveCountersFollowInsertsAndAreReadableWithoutRawEvents(t *testing.T) {
+	admin := testClient(t)
+	resetDatabases(t, admin)
+	ctx := context.Background()
+	// An event stored before the counters existed is backfilled by the migration.
+	if err := admin.Exec(ctx, "CREATE DATABASE IF NOT EXISTS aries"); err != nil {
+		t.Fatal(err)
+	}
+	migrations, err := Migrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range migrations[0].Statements {
+		if err := admin.Exec(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := time.Now().UTC().Add(-2 * time.Hour)
+	if err := admin.InsertJSONEachRow(ctx, "aries.events", [][]byte{eventRow("019a9d8f-371f-701f-801f-0000000000a1", old)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := admin.Exec(ctx, "CREATE TABLE IF NOT EXISTS aries.schema_migrations (version UInt32, name String, applied_at DateTime DEFAULT now()) ENGINE = MergeTree ORDER BY version"); err != nil {
+		t.Fatal(err)
+	}
+	if err := admin.Exec(ctx, "INSERT INTO aries.schema_migrations (version, name) VALUES (1, 'events')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := admin.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		"CREATE USER IF NOT EXISTS aries_test_writer IDENTIFIED BY 'pw'", "GRANT aries_writer TO aries_test_writer", "SET DEFAULT ROLE aries_writer TO aries_test_writer",
+		"CREATE USER IF NOT EXISTS aries_test_reader IDENTIFIED BY 'pw'", "GRANT aries_reader TO aries_test_reader", "SET DEFAULT ROLE aries_reader TO aries_test_reader",
+	} {
+		if err := admin.Exec(ctx, s); err != nil {
+			t.Fatalf("%s: %v", s, err)
+		}
+	}
+	// New inserts by the collector's own role update the counters at once.
+	writer := EventStore{C: New(admin.BaseURL, "aries_test_writer", "pw")}
+	now := time.Now().UTC()
+	if err := writer.InsertEvents(ctx, [][]byte{eventRow("019a9d8f-371f-701f-801f-0000000000a2", now), eventRow("019a9d8f-371f-701f-801f-0000000000a3", now)}); err != nil {
+		t.Fatalf("writer insert: %v", err)
+	}
+	rejected := fmt.Sprintf(`{"received_at":"%s","app_id":"com.example.game","event_id":"x","reason":"schema_violation","detail":"d","raw":"{}"}`, now.Format("2006-01-02 15:04:05.000"))
+	if err := writer.InsertRejected(ctx, [][]byte{[]byte(rejected)}); err != nil {
+		t.Fatalf("writer rejected insert: %v", err)
+	}
+	reader := New(admin.BaseURL, "aries_test_reader", "pw")
+	rows, err := reader.QueryRows(ctx, "SELECT toUInt64(sum(events)) AS n FROM aries.live_event_counts WHERE app_id = 'com.example.game'")
+	if err != nil {
+		t.Fatalf("reader cannot read live counts: %v", err)
+	}
+	if n := rows[0]["n"]; n != float64(3) {
+		t.Fatalf("live count %v, want 3 (1 backfilled + 2 new)", n)
+	}
+	rows, err = reader.QueryRows(ctx, "SELECT toUInt64(sum(rejected)) AS n FROM aries.live_rejection_counts WHERE reason = 'schema_violation'")
+	if err != nil || rows[0]["n"] != float64(1) {
+		t.Fatalf("live rejections: %v %v", rows, err)
+	}
+	err = reader.Exec(ctx, "SELECT count() FROM aries.events")
+	var chErr *Error
+	if !errors.As(err, &chErr) || !strings.Contains(chErr.Body, "ACCESS_DENIED") {
+		t.Fatalf("reader could read raw events (err %v)", err)
+	}
+	for _, u := range []string{"aries_test_writer", "aries_test_reader"} {
+		_ = admin.Exec(ctx, "DROP USER IF EXISTS "+u)
 	}
 }

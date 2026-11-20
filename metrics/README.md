@@ -58,3 +58,12 @@ Data-quality tests (orphan `attempt_end`, retention out of range, missing `serve
 5. A catalog rename and a stall-threshold change are picked up without changing events.
 
 dbt-core is pinned to 1.10 because dbt-clickhouse 1.10.3, the current release, supports that line. Upgrade both together when dbt-clickhouse supports a newer core.
+
+
+## Live arrivals
+
+`live_events` and `live_rejections` (ClickHouse only) are views over counters that ClickHouse updates on every insert:
+- `aries.live_event_counts` and `aries.live_rejection_counts`, created by the collector's migration 0003.
+- They count events and rejections per UTC minute, app and event name (or reason), for the last 24 hours.
+
+They answer "is this build sending?" within seconds, without waiting for a refresh. They count arrivals, with duplicates included, so they are for monitoring, not metrics. They hold no identifiers, so the read-only `aries_reader` role may read them. The *Live events* chart on the overview dashboard and the MCP tool `live_events` use them.

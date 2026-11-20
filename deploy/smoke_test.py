@@ -141,13 +141,20 @@ def main():
         assert by_source == want, f"installs by attribution through Lightdash: {by_source}, want {want}"
         print("ok   installs by attribution visible through Lightdash")
 
+        # Live counters: the collector stamped every fixture event with the current time, so the
+        # live view shows them without any metrics refresh.
+        rows = run_query("live_events", ["live_events_event_name"], ["live_events_live_event_count"])
+        live = sum(float(r["live_events_live_event_count"]) for r in rows)
+        assert live >= len(events), f"live events through Lightdash: {live}, want at least {len(events)}"
+        print(f"ok   {int(live)} live events visible through Lightdash")
+
         _, dashboards = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/dashboards", headers=auth)
         names = [d["name"] for d in dashboards["results"]]
         assert "Aries overview" in names, names
         print("ok   'Aries overview' dashboard present")
         _, charts = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/charts", headers=auth)
         chart_names = [c["name"] for c in charts["results"]]
-        assert "Installs and retention by campaign" in chart_names, chart_names
+        assert "Installs and retention by campaign" in chart_names and "Live events" in chart_names, chart_names
         print("ok   'Installs and retention by campaign' chart present")
         print("\nSmoke test passed.")
     finally:

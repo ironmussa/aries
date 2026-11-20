@@ -5,7 +5,7 @@ Lets an AI assistant (Claude Code, Codex, or any [MCP](https://modelcontextproto
 - "Which campaign retains best?"
 - "Where do players stall?"
 
-It is read-only. It sees the metric tables (`aries_metrics`) and never the raw events.
+It is read-only. It sees the metric tables (`aries_metrics`) and the live arrival counters, never the raw events.
 
 ## Tools
 
@@ -13,6 +13,7 @@ It is read-only. It sees the metric tables (`aries_metrics`) and never the raw e
 |---|---|
 | `list_metrics` | The metric tables, their columns and the official definition of every metric (from the dbt models). The assistant quotes these definitions. |
 | `list_apps` | Which games have data, and for which dates |
+| `live_events` | What arrived in the last minutes (seconds old, no wait for the metrics refresh): events by name and app version, and rejections by reason. For checking that a build or test device is sending. |
 | `kpi_summary` | Headline numbers for a game and a date range: installs, average DAU, D1/D7/D30 retention, sessions per user, ad and purchase revenue, ARPDAU and payer conversion |
 | `display_names` | Readable names for codes (items, currencies, placements, products) from the game's catalog |
 | `query_metrics` | Any other question, as one read-only SQL query on the metric tables (up to 1000 rows) |
