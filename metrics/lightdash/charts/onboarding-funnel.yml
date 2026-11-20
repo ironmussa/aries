@@ -1,0 +1,37 @@
+chartConfig:
+  config:
+    dataInput: column
+    fieldId: onboarding_funnel_reached
+    labels:
+      position: inside
+      showPercentage: true
+      showValue: true
+  type: funnel
+contentType: chart
+description: Share of installs that reached each tutorial step.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - onboarding_funnel_step_name
+  exploreName: onboarding_funnel
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - onboarding_funnel_reached
+  sorts:
+    - descending: true
+      fieldId: onboarding_funnel_reached
+  tableCalculations: []
+  timezone: project_timezone
+name: Onboarding funnel
+slug: onboarding-funnel
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - onboarding_funnel_step_name
+    - onboarding_funnel_reached
+tableName: onboarding_funnel
+verification: null
+version: 1

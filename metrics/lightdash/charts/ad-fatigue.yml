@@ -1,0 +1,49 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: ad_fatigue_k
+            yRef:
+              field: ad_fatigue_next_day_churn_rate
+          type: line
+    layout:
+      flipAxes: false
+      showIncompletePeriod: true
+      xField: ad_fatigue_k
+      yField:
+        - ad_fatigue_next_day_churn_rate
+  type: cartesian
+contentType: chart
+description: >-
+  Next-day churn by number of rewarded and interstitial ads seen that day. A
+  jump marks ad saturation.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - ad_fatigue_k
+  exploreName: ad_fatigue
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - ad_fatigue_next_day_churn_rate
+    - ad_fatigue_fatigue_players
+  sorts:
+    - descending: false
+      fieldId: ad_fatigue_k
+  tableCalculations: []
+  timezone: project_timezone
+name: Ad fatigue
+slug: ad-fatigue
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - ad_fatigue_k
+    - ad_fatigue_next_day_churn_rate
+    - ad_fatigue_fatigue_players
+tableName: ad_fatigue
+verification: null
+version: 1

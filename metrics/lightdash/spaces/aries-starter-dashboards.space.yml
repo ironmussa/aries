@@ -1,0 +1,11 @@
+access:
+  groups: []
+  inheritParentPermissions: false
+  projectMemberAccessRole: null
+  users:
+    - email: admin@example.com
+      role: admin
+contentType: space
+slug: aries-starter-dashboards
+spaceName: Aries starter dashboards
+version: 1

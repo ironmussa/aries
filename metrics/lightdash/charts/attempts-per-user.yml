@@ -1,0 +1,45 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: attempts_daily_activity_date_day
+            yRef:
+              field: attempts_daily_attempts_per_user_rate
+          type: line
+    layout:
+      flipAxes: false
+      showIncompletePeriod: true
+      xField: attempts_daily_activity_date_day
+      yField:
+        - attempts_daily_attempts_per_user_rate
+  type: cartesian
+contentType: chart
+description: Attempts per active user per day.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - attempts_daily_activity_date_day
+  exploreName: attempts_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - attempts_daily_attempts_per_user_rate
+  sorts:
+    - descending: false
+      fieldId: attempts_daily_activity_date_day
+  tableCalculations: []
+  timezone: project_timezone
+name: Attempts per user
+slug: attempts-per-user
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - attempts_daily_activity_date_day
+    - attempts_daily_attempts_per_user_rate
+tableName: attempts_daily
+verification: null
+version: 1

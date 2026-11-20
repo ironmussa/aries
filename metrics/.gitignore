@@ -6,3 +6,4 @@ logs/
 dbt_packages/
 __pycache__/
 .user.yml
+lightdash/.lightdash-metadata.json

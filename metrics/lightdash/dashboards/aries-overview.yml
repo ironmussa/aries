@@ -1,0 +1,86 @@
+contentType: dashboard
+description: Retention, onboarding, difficulty walls, ad fatigue and revenue.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Aries overview
+ownerEmail: admin@example.com
+slug: aries-overview
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+  - h: 9
+    properties:
+      chartName: Cohort retention
+      chartSlug: cohort-retention
+      hideTitle: false
+      title: Cohort retention
+    tabSlug: null
+    tileSlug: cohort-retention
+    type: saved_chart
+    w: 18
+    x: 0
+    "y": 0
+  - h: 9
+    properties:
+      chartName: Onboarding funnel
+      chartSlug: onboarding-funnel
+      hideTitle: false
+      title: Onboarding funnel
+    tabSlug: null
+    tileSlug: onboarding-funnel
+    type: saved_chart
+    w: 18
+    x: 18
+    "y": 0
+  - h: 9
+    properties:
+      chartName: Difficulty walls
+      chartSlug: difficulty-walls
+      hideTitle: false
+      title: Difficulty walls
+    tabSlug: null
+    tileSlug: difficulty-walls
+    type: saved_chart
+    w: 18
+    x: 0
+    "y": 9
+  - h: 9
+    properties:
+      chartName: Attempts per user
+      chartSlug: attempts-per-user
+      hideTitle: false
+      title: Attempts per user
+    tabSlug: null
+    tileSlug: attempts-per-user
+    type: saved_chart
+    w: 18
+    x: 18
+    "y": 9
+  - h: 9
+    properties:
+      chartName: Ad fatigue
+      chartSlug: ad-fatigue
+      hideTitle: false
+      title: Ad fatigue
+    tabSlug: null
+    tileSlug: ad-fatigue
+    type: saved_chart
+    w: 18
+    x: 0
+    "y": 18
+  - h: 9
+    properties:
+      chartName: Revenue
+      chartSlug: revenue
+      hideTitle: false
+      title: Revenue
+    tabSlug: null
+    tileSlug: revenue
+    type: saved_chart
+    w: 18
+    x: 18
+    "y": 18
+verification: null
+version: 1

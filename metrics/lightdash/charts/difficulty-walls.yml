@@ -1,0 +1,49 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: stall_summary_context_key
+            yRef:
+              field: stall_summary_stalled_rate
+          type: bar
+    layout:
+      flipAxes: false
+      showIncompletePeriod: true
+      xField: stall_summary_context_key
+      yField:
+        - stall_summary_stalled_rate
+  type: cartesian
+contentType: chart
+description: >-
+  Share of players stalled in each context (no improvement in their last N
+  attempts).
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - stall_summary_context_key
+  exploreName: stall_summary
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - stall_summary_stalled_rate
+    - stall_summary_context_installs
+  sorts:
+    - descending: true
+      fieldId: stall_summary_stalled_rate
+  tableCalculations: []
+  timezone: project_timezone
+name: Difficulty walls
+slug: difficulty-walls
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - stall_summary_context_key
+    - stall_summary_stalled_rate
+    - stall_summary_context_installs
+tableName: stall_summary
+verification: null
+version: 1
