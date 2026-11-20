@@ -53,7 +53,7 @@ App keys are public: they ship inside the game. Attestation is what proves a bat
 
 ## ClickHouse
 
-Migrations live in [`internal/store/migrations`](internal/store/migrations) and are tracked in `aries.schema_migrations`. They create:
+Versioned migrations live in [`internal/store/migrations`](internal/store/migrations) and are tracked in `aries.schema_migrations`. Roles and grants live in [`migrations/always`](internal/store/migrations/always) and are re-applied on every run, because backups restore databases but not roles. Together they create:
 
 | Object | Purpose |
 |---|---|

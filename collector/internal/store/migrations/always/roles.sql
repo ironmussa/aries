@@ -1,3 +1,5 @@
+-- Applied on every migrate run (all statements are idempotent), so roles exist again
+-- after a restore: backups contain databases, not access entities.
 -- Roles for the three kinds of clients. Users and passwords are created by the
 -- deployment and granted one of these roles.
 CREATE DATABASE IF NOT EXISTS aries_metrics;

@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-//go:embed migrations/*.sql
+//go:embed migrations/*.sql migrations/always/*.sql
 var migrationFiles embed.FS
 
 // Client is a minimal ClickHouse HTTP client.
@@ -145,6 +145,9 @@ func Migrations() ([]Migration, error) {
 	}
 	var out []Migration
 	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
 		name := e.Name()
 		version, err := strconv.Atoi(strings.SplitN(name, "_", 2)[0])
 		if err != nil {
@@ -157,6 +160,25 @@ func Migrations() ([]Migration, error) {
 		out = append(out, Migration{Version: version, Name: name, Statements: splitStatements(string(raw))})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Version < out[j].Version })
+	return out, nil
+}
+
+// AlwaysMigrations returns idempotent statements applied on every Migrate run, such as
+// roles and grants, which backups do not contain.
+func AlwaysMigrations() ([]Migration, error) {
+	entries, err := migrationFiles.ReadDir("migrations/always")
+	if err != nil {
+		return nil, err
+	}
+	var out []Migration
+	for _, e := range entries {
+		raw, err := migrationFiles.ReadFile("migrations/always/" + e.Name())
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, Migration{Name: e.Name(), Statements: splitStatements(string(raw))})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
 }
 
@@ -178,8 +200,8 @@ func splitStatements(sql string) []string {
 	return out
 }
 
-// Migrate applies every migration not yet recorded in aries.schema_migrations and
-// returns the versions it applied.
+// Migrate applies every versioned migration not yet recorded in aries.schema_migrations,
+// then the always-applied ones, and returns the versions it applied.
 func (c *Client) Migrate(ctx context.Context) ([]int, error) {
 	if err := c.Exec(ctx, "CREATE DATABASE IF NOT EXISTS aries"); err != nil {
 		return nil, err
@@ -218,6 +240,17 @@ func (c *Client) Migrate(ctx context.Context) ([]int, error) {
 			return applied, err
 		}
 		applied = append(applied, m.Version)
+	}
+	always, err := AlwaysMigrations()
+	if err != nil {
+		return applied, err
+	}
+	for _, m := range always {
+		for _, s := range m.Statements {
+			if err := c.Exec(ctx, s); err != nil {
+				return applied, fmt.Errorf("migration always/%s: %w", m.Name, err)
+			}
+		}
 	}
 	return applied, nil
 }

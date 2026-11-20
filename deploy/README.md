@@ -61,3 +61,26 @@ python smoke_test.py            # builds the images; add --keep to leave the sta
 - **Backups:** see [Backup and restore](#backup-and-restore).
 - **Builds behind a TLS-intercepting proxy:** set `EXTRA_CA_FILE` to the proxy's CA certificate; both Dockerfiles install it from a build secret.
 - Never set `LIGHTDASH_LICENSE_KEY` (see [lightdash/LICENSING.md](lightdash/LICENSING.md)).
+
+## Backup and restore
+
+ClickHouse is backed up to the `backups` bucket of the S3 storage with ClickHouse's native `BACKUP ... TO S3`. Both databases (`aries` raw events and `aries_metrics`) go into one backup named by its UTC time.
+
+```sh
+docker compose --profile tools run --rm backup backup          # -> backup 20261120T031500Z written to backups
+docker compose --profile tools run --rm backup list
+```
+
+Schedule the first command (for example daily with cron on the host). In production, point `S3_ENDPOINT` of the `backup` service at storage outside the ClickHouse host, so a lost machine does not take its backups with it. On Railway, also enable scheduled volume backups on the ClickHouse volume.
+
+Restore into an **empty** ClickHouse (a new volume), then re-create the users:
+
+```sh
+docker compose up -d clickhouse s3
+docker compose --profile tools run --rm backup restore 20261120T031500Z
+docker compose run --rm migrate              # re-applies roles; tables already exist
+docker compose run --rm clickhouse-users
+docker compose up -d
+```
+
+Restoring refuses to overwrite existing tables, which protects a running database from an accidental restore.

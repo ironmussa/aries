@@ -44,6 +44,26 @@ func TestMigrationsAreOrderedAndNumbered(t *testing.T) {
 	}
 }
 
+func TestRolesComeBackAfterTheyAreDropped(t *testing.T) {
+	c := testClient(t)
+	resetDatabases(t, c)
+	ctx := context.Background()
+	if _, err := c.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// A restore brings back databases, including schema_migrations, but not roles.
+	if err := c.Exec(ctx, "DROP ROLE IF EXISTS aries_writer, aries_transformer, aries_reader"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := c.QueryRows(ctx, "SELECT name FROM system.roles WHERE name LIKE 'aries_%' ORDER BY name")
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("roles after migrate: %v %v", rows, err)
+	}
+}
+
 func resetDatabases(t *testing.T, c *Client) {
 	t.Helper()
 	ctx := context.Background()
@@ -62,8 +82,8 @@ func TestMigrateAppliesCleanlyAndIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(applied) != 3 {
-		t.Fatalf("applied %v, want 3 migrations", applied)
+	if len(applied) != 2 {
+		t.Fatalf("applied %v, want 2 versioned migrations", applied)
 	}
 	again, err := c.Migrate(ctx)
 	if err != nil || len(again) != 0 {

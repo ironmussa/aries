@@ -15,8 +15,13 @@ lightdash_env() {
   ARIES_CLICKHOUSE_USER="$LIGHTDASH_CLICKHOUSE_USER" ARIES_CLICKHOUSE_PASSWORD="$LIGHTDASH_CLICKHOUSE_PASSWORD" "$@"
 }
 
+# Selecting the project at login avoids an interactive prompt once projects exist.
 lightdash_login() {
-  lightdash login "$LIGHTDASH_URL" --token "$LIGHTDASH_API_KEY" >/dev/null
+  if [ -n "${1:-}" ]; then
+    lightdash login "$LIGHTDASH_URL" --token "$LIGHTDASH_API_KEY" --project "$1" >/dev/null
+  else
+    lightdash login "$LIGHTDASH_URL" --token "$LIGHTDASH_API_KEY" >/dev/null
+  fi
 }
 
 refresh() {
@@ -26,9 +31,9 @@ refresh() {
     return 1
   fi
   if [ -n "${LIGHTDASH_URL:-}" ] && [ -n "${LIGHTDASH_PROJECT_UUID:-}" ]; then
-    lightdash_login
+    lightdash_login "$LIGHTDASH_PROJECT_UUID"
     lightdash_env lightdash deploy --project "$LIGHTDASH_PROJECT_UUID" --profiles-dir . \
-      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive
+      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes
   fi
 }
 
@@ -47,7 +52,7 @@ case "$MODE" in
     dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
     lightdash_login
     out=$(lightdash_env lightdash deploy --create "${LIGHTDASH_PROJECT_NAME:-Aries metrics}" --profiles-dir . \
-      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive 2>&1) || { echo "$out"; exit 1; }
+      --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes 2>&1) || { echo "$out"; exit 1; }
     uuid=$(echo "$out" | grep -oE 'projectUuid=[0-9a-f-]+' | tail -1 | cut -d= -f2)
     lightdash upload --project "$uuid" --force
     echo "LIGHTDASH_PROJECT_UUID=$uuid"

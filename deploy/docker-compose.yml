@@ -76,10 +76,6 @@ services:
       secrets: [extra_ca]
     image: aries-metrics
     command: ["loop"]
-    # The Lightdash CLI sends usage analytics with no timeout and no opt-out; resolving the
-    # host locally blocks it instantly instead of waiting for TCP timeouts.
-    extra_hosts:
-      - "analytics.lightdash.com:127.0.0.1"
     environment:
       ARIES_DBT_TARGET: clickhouse
       ARIES_CLICKHOUSE_HOST: clickhouse
@@ -108,7 +104,7 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
     restart: unless-stopped
 
-  # SeaweedFS only serves buckets created through the S3 API.
+  # SeaweedFS only serves buckets created through the S3 API. "backups" holds ClickHouse backups.
   s3-bucket:
     image: amazon/aws-cli:2.22.35
     entrypoint: ["/bin/sh", "/scripts/create-bucket.sh"]
@@ -119,9 +115,26 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
       AWS_DEFAULT_REGION: us-east-1
       S3_ENDPOINT: http://s3:8333
-      S3_BUCKET: lightdash
+      S3_BUCKETS: lightdash backups
     depends_on: [s3]
     restart: "no"
+
+  # On demand: docker compose run --rm backup backup | restore <name> | list
+  backup:
+    image: clickhouse/clickhouse-server:25.8
+    profiles: [tools]
+    entrypoint: ["/bin/sh", "/scripts/backup.sh"]
+    volumes:
+      - ./clickhouse/backup.sh:/scripts/backup.sh:ro
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_ADMIN_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD}
+      S3_ENDPOINT: http://s3:8333
+      S3_ACCESS_KEY: lightdash
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      BACKUP_BUCKET: backups
+    depends_on:
+      clickhouse: {condition: service_healthy}
 
   lightdash-db:
     image: postgres:16-alpine
