@@ -71,8 +71,8 @@ describe("tools", () => {
 
   it("live_events reports recent arrivals and rejections, filtered by version, with parameters", async () => {
     const { db, calls } = fakeDb([
-      [/FROM live_events/, [["2.3.0-debug", "attempt_end", 12, "2026-11-20 21:01:00"], ["2.3.0-debug", "session_start", 1, "2026-11-20 20:58:00"]], ["app_version", "event_name", "events", "last_seen_utc"]],
-      [/FROM live_rejections/, [["schema_violation", 2, "2026-11-20 21:00:00"]], ["reason", "rejected", "last_seen_utc"]],
+      [/FROM aries\.live_event_counts/, [["2.3.0-debug", "attempt_end", 12, "2026-11-20 21:01:00"], ["2.3.0-debug", "session_start", 1, "2026-11-20 20:58:00"]], ["app_version", "event_name", "events", "last_seen_utc"]],
+      [/FROM aries\.live_rejection_counts/, [["schema_violation", 2, "2026-11-20 21:00:00"]], ["reason", "rejected", "last_seen_utc"]],
     ]);
     const client = await connect(db);
     const out = textOf(await client.callTool({ name: "live_events", arguments: { app_id: "com.game", minutes: 30, app_version: "2.3.0-debug" } }));
@@ -83,7 +83,7 @@ describe("tools", () => {
   });
 
   it("live_events explains what to check when nothing arrives", async () => {
-    const client = await connect(fakeDb([[/FROM live_events/, [], ["a"]], [/FROM live_rejections/, [], ["a"]]]).db);
+    const client = await connect(fakeDb([[/FROM aries\.live_event_counts/, [], ["a"]], [/FROM aries\.live_rejection_counts/, [], ["a"]]]).db);
     const out = textOf(await client.callTool({ name: "live_events", arguments: { app_id: "com.game" } }));
     expect(out).toContain("last 15 minutes: 0 events received");
     expect(out).toContain("analytics consent");

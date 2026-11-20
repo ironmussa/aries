@@ -159,11 +159,12 @@ export function createServer(db: QueryRunner): McpServer {
     },
     async ({ app_id, minutes, app_version }) => {
       const p = { app: app_id, minutes, version: app_version ?? "" };
+      // The counter tables themselves (not the dbt views), so this works before any metrics refresh.
       const scope = "app_id = {app:String} AND minute >= now() - toIntervalMinute({minutes:UInt32})";
       try {
         const [events, rejected] = await Promise.all([
-          run(`SELECT app_version, event_name, sum(events) AS events, max(minute) AS last_seen_utc FROM live_events WHERE ${scope} AND ({version:String} = '' OR app_version = {version:String}) GROUP BY app_version, event_name ORDER BY app_version, events DESC`, p),
-          run(`SELECT reason, sum(rejected) AS rejected, max(minute) AS last_seen_utc FROM live_rejections WHERE ${scope} GROUP BY reason ORDER BY rejected DESC`, p),
+          run(`SELECT app_version, event_name, sum(events) AS events, max(minute) AS last_seen_utc FROM aries.live_event_counts WHERE ${scope} AND ({version:String} = '' OR app_version = {version:String}) GROUP BY app_version, event_name ORDER BY app_version, events DESC`, p),
+          run(`SELECT reason, sum(rejected) AS rejected, max(minute) AS last_seen_utc FROM aries.live_rejection_counts WHERE ${scope} GROUP BY reason ORDER BY rejected DESC`, p),
         ]);
         const total = events.rows.reduce((n, r) => n + Number(r[2]), 0);
         const parts = [
