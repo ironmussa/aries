@@ -24,6 +24,12 @@ Aries defines a neutral contract for game telemetry that any engine, SDK, collec
 | Path | Contents |
 |---|---|
 | `spec/v0.1/` | The human-readable specification ([envelope](spec/v0.1/envelope.md), [core events](spec/v0.1/core-events.md), [extensibility](spec/v0.1/extensibility.md), [glossary](spec/v0.1/glossary.md)), JSON Schemas and example events |
+| `sdk/typescript/` | TypeScript SDK for HTML5 games (browsers and WebViews) |
+| `bridge/capacitor/` | Optional Capacitor plugin (Android) that feeds native data to the SDK |
+| `collector/` | Go collector implementing the ingestion protocol |
+| `metrics/` | dbt package with the canonical metrics |
+| `deploy/` | `docker-compose` and Railway deployment |
+| `docs/` | Reference implementation notes |
 | `openspec/` | Change proposals, designs and requirement specs ([OpenSpec](https://github.com/Fission-AI/OpenSpec)) |
 
 ## Validating events
