@@ -1,0 +1,55 @@
+"""Scenario checks that need a modified copy of the project (DuckDB only, no server).
+
+1. Renaming a catalog entry moves all history to the new name and leaves no row under the old one.
+2. Changing a game's stall threshold recomputes stalls from the same events.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[1]
+VARS = '{as_of_date: "2026-11-12"}'
+
+
+def build(project: Path, db: Path):
+    env = {**os.environ, "ARIES_DUCKDB_PATH": str(db), "ARIES_DBT_TARGET": "duckdb"}
+    subprocess.run([sys.executable, str(ROOT / "tools" / "load_fixture.py"), "duckdb", str(ROOT / "fixtures" / "events.jsonl")], env=env, check=True, capture_output=True)
+    subprocess.run(["dbt", "build", "--profiles-dir", str(project), "--project-dir", str(project), "--vars", VARS], env=env, check=True, capture_output=True)
+    return duckdb.connect(str(db), read_only=True)
+
+
+def main():
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp) / "metrics"
+        shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(".venv", "target", "*.duckdb", "logs"))
+
+        (project / "seeds" / "catalog.csv").write_text((project / "seeds" / "catalog.csv").read_text().replace("Shotgun T4", "Heavy Shotgun"))
+        (project / "seeds" / "game_config.csv").write_text("app_id,stall_attempts\ncom.example.idle,1\n")
+        con = build(project, Path(tmp) / "scenario.duckdb")
+
+        names = con.execute("select item_name, sum(quantity) from aries_metrics.item_changes_daily where item_id = 'gun_t4' group by item_name").fetchall()
+        if names != [("Heavy Shotgun", 1.0)]:
+            print(f"FAIL catalog rename: {names}")
+            failures += 1
+        else:
+            print("ok   catalog rename: all gun_t4 history appears as 'Heavy Shotgun'")
+
+        stalled = sorted(r[0] for r in con.execute("select install_id from aries_metrics.attempt_stall where stalled").fetchall())
+        if stalled != ["inst-I1", "inst-I2"]:
+            print(f"FAIL stall threshold 1: stalled {stalled}, expected I1 and I2")
+            failures += 1
+        else:
+            print("ok   stall threshold changed to 1: I1 and I2 stalled, recomputed from the same events")
+        con.close()
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

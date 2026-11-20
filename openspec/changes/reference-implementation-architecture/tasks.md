@@ -52,10 +52,10 @@ Prerequisite: group 3 (machine-readable schemas) of change `aries-event-spec-v0-
 
 ## 8. Metrics layer (dbt)
 
-- [ ] 8.1 Create the dbt project with ClickHouse and DuckDB profiles and staging models over raw events, and verify `dbt build` succeeds on both engines with the shared fixture
+- [x] 8.1 Create the dbt project with ClickHouse and DuckDB profiles and staging models over raw events, and verify `dbt build` succeeds on both engines with the shared fixture
 - [ ] 8.2 Implement the canonical metrics from `metrics-layer`, each with a YAML description and formula, and verify each against hand-computed expected values from the fixture
-- [ ] 8.3 Implement catalogs as dbt seeds and verify display names apply, raw codes appear when unmapped, and a rename does not split history
-- [ ] 8.4 Implement the data quality tests and freshness timestamps, and verify a deliberately broken fixture reports failures without stopping the run
+- [x] 8.3 Implement catalogs as dbt seeds and verify display names apply, raw codes appear when unmapped, and a rename does not split history
+- [x] 8.4 Implement the data quality tests and freshness timestamps, and verify a deliberately broken fixture reports failures without stopping the run
 - [ ] 8.5 Add a CI job that compares every metric between ClickHouse and DuckDB and verify it passes
 
 ## 9. Lightdash

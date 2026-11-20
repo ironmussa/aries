@@ -1,0 +1,12 @@
+version: 2
+seeds:
+  - name: retention_days
+    description: Days after install for which retention is computed.
+  - name: numbers
+    description: Integers 1 to 50, used to expand counts (for example ad fatigue by impression count).
+  - name: game_config
+    description: Per-game metric settings. Games without a row use the project defaults.
+  - name: exchange_rates
+    description: Daily USD rates for purchase currencies. USD is always 1.
+  - name: catalog
+    description: Display names for game codes (kind is item, currency, placement, product or offer). Events carry codes only, so renaming an entry never splits history.

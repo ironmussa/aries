@@ -1,0 +1,5 @@
+app_id,kind,code,display_name
+com.example.idle,placement,rv_offline_x2,Double offline earnings
+com.example.idle,item,gun_t4,Shotgun T4
+com.example.idle,product,bundle_499,Starter bundle
+com.example.idle,currency,gold,Gold

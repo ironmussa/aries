@@ -1,0 +1,36 @@
+name: aries_metrics
+version: "0.1.0"
+config-version: 2
+profile: aries
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Day used to decide whether a cohort day has ended. Defaults to today (UTC).
+  as_of_date: null
+  # Attempts in a row without improvement that count as a stall, unless game_config sets it per app.
+  stall_attempts: 5
+
+models:
+  aries_metrics:
+    +materialized: table
+    staging:
+      +materialized: view
+
+seeds:
+  aries_metrics:
+    retention_days:
+      +column_types: {day_n: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
+    numbers:
+      +column_types: {n: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
+    game_config:
+      +column_types: {app_id: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", stall_attempts: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
+    exchange_rates:
+      +column_types: {rate_date: "{{ 'Date' if target.type == 'clickhouse' else 'DATE' }}", currency: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", usd_rate: "{{ 'Float64' if target.type == 'clickhouse' else 'DOUBLE' }}"}
+    catalog:
+      +column_types: {app_id: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", kind: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", code: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", display_name: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}"}

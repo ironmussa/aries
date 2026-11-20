@@ -1,0 +1,184 @@
+"""Generates the shared metrics fixture: metrics/fixtures/events.jsonl.
+
+The fixture is small and hand-designed so every canonical metric can be computed by
+hand. The expected values are in expected.yml; README.md explains the scenario.
+
+Usage: python fixtures/generate.py [--broken]
+  --broken  also write events_broken.jsonl with deliberate data-quality problems.
+"""
+
+import hashlib
+import json
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).parent
+APP = "com.example.idle"
+DAY0 = datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc)
+
+
+def ms(dt: datetime) -> int:
+    return int(dt.timestamp() * 1000)
+
+
+class Install:
+    """Produces the events of one install, with a continuous seq unless told to skip."""
+
+    def __init__(self, install_id: str, events: list):
+        self.id = install_id
+        self.events = events
+        self.seq = 0
+        self.session_id = None
+        self.attempt = None
+        self.n = 0
+
+    def emit(self, name, at, props, *, consent=True, skip_seq=0):
+        self.seq += 1 + skip_seq
+        self.n += 1
+        identity = {"install_id": self.id, "session_id": self.session_id or f"{self.id}-s0"}
+        if self.attempt:
+            identity["attempt_id"] = self.attempt
+        event = {
+            "spec_version": "0.1",
+            "event_id": str(uuid.UUID(int=(ms(at) << 80) | (0x7 << 76) | (0x8 << 60) | (int(hashlib.sha256(f"{self.id}/{self.n}".encode()).hexdigest()[:15], 16)))),
+            "event_name": name,
+            "seq": self.seq,
+            "time": {"client_ts": ms(at), "server_ts": ms(at) + 1000},
+            "identity": identity,
+            "app": {"app_id": APP, "app_version": "1.4.2", "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
+            "device": {"platform": "android", "runtime": "webview"},
+            "privacy": {"audience": "general", "consent": {"analytics": consent, "ads": False}},
+            "geo": {"country": "CO"},
+            "state": {"spend_tier": "none"},
+            "properties": props,
+        }
+        self.events.append(event)
+        return event
+
+    def session_start(self, at, first_open=False):
+        self.session_id = f"{self.id}-s{at.strftime('%m%d%H%M')}"
+        self.emit("session_start", at, {"first_open": first_open})
+
+    def session_end(self, at, duration_s, recovered=False):
+        props = {"duration_ms": duration_s * 1000}
+        if recovered:
+            props["recovered"] = True
+        self.emit("session_end", at, props)
+
+    def session(self, day, duration_s=30, first_open=False, recovered=False, hour=0):
+        at = DAY0 + timedelta(days=day, hours=hour)
+        self.session_start(at, first_open)
+        self.session_end(at + timedelta(seconds=duration_s), duration_s, recovered)
+
+    def attempt_run(self, day, completions, results=None, context=None, start_minute=5):
+        for i, c in enumerate(completions):
+            at = DAY0 + timedelta(days=day, minutes=start_minute + 2 * i)
+            self.attempt = f"{self.id}-a{day}-{i}"
+            self.emit("attempt_start", at, {"context": context} if context else {})
+            result = results[i] if results else "timeout"
+            self.emit("attempt_end", at + timedelta(seconds=90), {"result": result, "duration_ms": 90000, "completion": c, "context": context} if context else {"result": result, "duration_ms": 90000, "completion": c})
+            self.attempt = None
+
+
+def build(broken: bool = False) -> list:
+    events = []
+    installs = {}
+
+    def make(name):
+        installs[name] = Install(f"inst-{name}", events)
+        return installs[name]
+
+    # Cohort 2026-11-01: ten installs. Return days give D1 = 4/10, D3 = 2/10, D7 = 2/10.
+    returns = {"I1": [1, 3, 7], "I2": [1, 3], "I3": [1], "I4": [1, 7]}
+    durations = {"I1": 60, "I2": 300, "I3": 120, "I4": 180}
+    for i in range(1, 11):
+        name = f"I{i}"
+        inst = make(name)
+        inst.session(0, durations.get(name, 30), first_open=True, recovered=(name == "I2"))
+        if name == "I1":
+            inst.session(0, 90, hour=6)  # a second session the same day
+
+    # Onboarding, cohort 11-01: 10 reach step 1, 8 step 2, 5 step 3 (I5 skips it), 4 step 4.
+    steps = ["intro", "first_shot", "first_merge", "first_upgrade"]
+    reach = {1: range(1, 11), 2: range(1, 9), 3: range(1, 6), 4: range(1, 5)}
+    for step, members in reach.items():
+        for i in members:
+            status = "skip" if (step == 3 and i == 5) else "complete"
+            installs[f"I{i}"].emit("onboarding_step", DAY0 + timedelta(minutes=1, seconds=step), {"funnel_id": "tutorial", "step_index": step, "step_name": steps[step - 1], "status": status})
+
+    # Attempts on day 0. With N = 5, I1 is stalled at stage 3; I2 improved; I3 has too few attempts.
+    stage3 = {"stage": 3}
+    installs["I1"].attempt_run(0, [0.5, 0.6, 0.7, 0.65, 0.7, 0.6, 0.68, 0.7], context=stage3)
+    installs["I2"].attempt_run(0, [0.5, 0.6, 0.55, 0.58, 0.6, 0.62, 0.59], results=["timeout"] * 6 + ["quit"], context=stage3)
+    installs["I3"].attempt_run(0, [0.3, 0.4, 0.5, 0.6], results=["win"] * 4, context=stage3, start_minute=40)
+
+    # Ads on day 0: rewarded and interstitial impressions per install, plus one banner (excluded from fatigue).
+    impressions = {"I1": 1, "I2": 2, "I3": 4, "I4": 4, "I5": 5}
+    for name, count in impressions.items():
+        for k in range(count):
+            fmt = "rewarded" if k % 2 == 0 else "interstitial"
+            placement = "rv_offline_x2" if fmt == "rewarded" else "interstitial_round_end"
+            installs[name].emit("ad_impression", DAY0 + timedelta(hours=1, minutes=k), {"format": fmt, "placement": placement, "network": "applovin", "revenue": 0.01, "revenue_currency": "USD", "revenue_precision": "estimated"})
+    installs["I6"].emit("ad_impression", DAY0 + timedelta(hours=1), {"format": "banner", "placement": "main_menu", "network": "admob", "revenue": 0.001, "revenue_currency": "USD", "revenue_precision": "estimated"})
+
+    # Purchases on day 0: server-validated USD, local BRL (fx 0.2), and unvalidated (excluded).
+    installs["I1"].emit("purchase", DAY0 + timedelta(hours=2), {"product_id": "bundle_499", "product_type": "consumable", "price_micros": 4990000, "currency": "USD", "transaction_ref": "GPA.1", "validation": "server"})
+    installs["I2"].emit("purchase", DAY0 + timedelta(hours=2), {"product_id": "gems_1990_brl", "product_type": "consumable", "price_micros": 19900000, "currency": "BRL", "transaction_ref": "GPA.2", "validation": "local"})
+    installs["I3"].emit("purchase", DAY0 + timedelta(hours=2), {"product_id": "starter_099", "product_type": "consumable", "price_micros": 990000, "currency": "USD", "transaction_ref": "GPA.3", "validation": "none"})
+    # A merge on day 0, to exercise item catalogs.
+    for item, direction in [("gun_t3", "consume"), ("gun_t3", "consume"), ("gun_t4", "gain")]:
+        installs["I1"].emit("item_change", DAY0 + timedelta(hours=3), {"item_id": item, "item_type": "weapon", "direction": direction, "quantity": 1, "reason": "merge", "transaction_id": "tx-1"})
+
+    # Event loss: I3 skips two sequence numbers on day 0.
+    installs["I3"].emit("milestone", DAY0 + timedelta(hours=4), {"milestone_type": "player_level", "value": 2}, skip_seq=2)
+
+    # Return sessions of cohort 11-01.
+    for name, days in returns.items():
+        for d in days:
+            installs[name].session(d, 45)
+
+    # Cohort 2026-11-02: five installs; J1 returns on D1.
+    for j in range(1, 6):
+        inst = make(f"J{j}")
+        inst.session(1, 30, first_open=True)
+    for step, count in {1: 5, 2: 5, 3: 2, 4: 1}.items():
+        for j in range(1, count + 1):
+            installs[f"J{j}"].emit("onboarding_step", DAY0 + timedelta(days=1, minutes=1, seconds=step), {"funnel_id": "tutorial", "step_index": step, "step_name": steps[step - 1], "status": "complete"})
+    installs["J1"].session(2, 45)
+
+    # K1: its first-open session was lost, so the install is inferred from its first event on 11-03.
+    k1 = make("K1")
+    k1.seq = 2  # events 1 and 2 never arrived
+    k1.session_id = "inst-K1-lost"
+    k1.emit("milestone", DAY0 + timedelta(days=2), {"milestone_type": "player_level", "value": 3})
+    k1.session(3, 45)
+
+    if broken:
+        # An attempt_end with no attempt_start, and an event without server_ts.
+        orphan = installs["I4"]
+        orphan.attempt = "inst-I4-orphan"
+        orphan.emit("attempt_end", DAY0 + timedelta(hours=5), {"result": "fail", "duration_ms": 1000})
+        orphan.attempt = None
+        e = orphan.emit("milestone", DAY0 + timedelta(hours=5, minutes=1), {"milestone_type": "player_level", "value": 4})
+        del e["time"]["server_ts"]
+
+    events.sort(key=lambda e: (e["identity"]["install_id"], e["seq"]))
+    return events
+
+
+def main():
+    out = HERE / "events.jsonl"
+    events = build()
+    out.write_text("".join(json.dumps(e, separators=(",", ":"), sort_keys=True) + "\n" for e in events))
+    print(f"wrote {len(events)} events to {out}")
+    if "--broken" in sys.argv:
+        broken = HERE / "events_broken.jsonl"
+        events = build(broken=True)
+        broken.write_text("".join(json.dumps(e, separators=(",", ":"), sort_keys=True) + "\n" for e in events))
+        print(f"wrote {len(events)} events to {broken}")
+
+
+if __name__ == "__main__":
+    main()

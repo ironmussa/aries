@@ -1,6 +1,7 @@
 // Validates the Aries example events against the JSON Schemas.
 //
-// Usage: node tools/validate.mjs [version]   (default version: v0.1)
+// Usage: node tools/validate.mjs [version]                 (default version: v0.1)
+//        node tools/validate.mjs v0.1 --file events.jsonl   validate one event per line
 //
 // - Every file in examples/valid must pass schema validation and the size limit.
 // - Every file in examples/invalid is a valid base event plus an RFC 6902 JSON Patch;
@@ -16,6 +17,7 @@ const MAX_EVENT_BYTES = 16 * 1024;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const version = process.argv[2] ?? "v0.1";
+const fileArg = process.argv.indexOf("--file");
 const schemaDir = join(root, version, "schema");
 const examplesDir = join(root, version, "examples");
 
@@ -47,6 +49,20 @@ function check(event) {
   const bytes = Buffer.byteLength(JSON.stringify(event), "utf8");
   if (bytes > MAX_EVENT_BYTES) errors.push(`event is ${bytes} bytes, above the ${MAX_EVENT_BYTES}-byte limit`);
   return errors;
+}
+
+if (fileArg > 0) {
+  const lines = readFileSync(process.argv[fileArg + 1], "utf8").split("\n").filter((l) => l.trim());
+  let bad = 0;
+  lines.forEach((line, i) => {
+    const errors = check(JSON.parse(line));
+    if (errors.length) {
+      bad++;
+      console.log(`FAIL line ${i + 1}: ${errors.join("; ")}`);
+    }
+  });
+  console.log(`${lines.length - bad}/${lines.length} events conform to Aries ${version}`);
+  process.exit(bad ? 1 : 0);
 }
 
 // --- Minimal RFC 6902 JSON Patch (add, remove, replace) -------------------------

@@ -1,0 +1,22 @@
+# Connection settings come from environment variables, so the same project runs locally
+# (DuckDB, no server) and in production (ClickHouse).
+aries:
+  target: "{{ env_var('ARIES_DBT_TARGET', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('ARIES_DUCKDB_PATH', 'dev.duckdb') }}"
+      schema: aries_metrics
+      threads: 4
+    clickhouse:
+      type: clickhouse
+      driver: http
+      host: "{{ env_var('ARIES_CLICKHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('ARIES_CLICKHOUSE_PORT', '8123') | int }}"
+      secure: "{{ ((env_var('ARIES_CLICKHOUSE_SECURE', 'false') | lower) == 'true') | as_bool }}"
+      user: "{{ env_var('ARIES_CLICKHOUSE_USER', 'default') }}"
+      password: "{{ env_var('ARIES_CLICKHOUSE_PASSWORD', '') }}"
+      schema: aries_metrics
+      threads: 4
+      custom_settings:
+        join_use_nulls: 1

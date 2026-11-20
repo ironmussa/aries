@@ -1,0 +1,47 @@
+# Hand-computed metric values for fixtures/events.jsonl with as_of_date 2026-11-12.
+# fixtures/README.md explains where each number comes from.
+- {model: installs, where: {install_id: inst-I1}, expect: {install_date: "2026-11-01", inferred: false}}
+- {model: installs, where: {install_id: inst-K1}, expect: {install_date: "2026-11-03", inferred: true}}
+- {model: daily_active_users, where: {activity_date: "2026-11-01"}, expect: {dau: 10}}
+- {model: daily_active_users, where: {activity_date: "2026-11-02"}, expect: {dau: 9}}
+- {model: daily_active_users, where: {activity_date: "2026-11-04"}, expect: {dau: 3}}
+
+- {model: retention, where: {cohort_date: "2026-11-01", day_n: 1}, expect: {cohort_size: 10, retained_installs: 4, retention: 0.4}}
+- {model: retention, where: {cohort_date: "2026-11-01", day_n: 3}, expect: {retention: 0.2}}
+- {model: retention, where: {cohort_date: "2026-11-01", day_n: 7}, expect: {retention: 0.2}}
+- {model: retention, where: {cohort_date: "2026-11-01", day_n: 14}, expect: {retention: null}}
+- {model: retention, where: {cohort_date: "2026-11-02", day_n: 1}, expect: {cohort_size: 5, retention: 0.2}}
+- {model: retention, where: {cohort_date: "2026-11-02", day_n: 7}, expect: {retention: 0.0}}
+- {model: retention, where: {cohort_date: "2026-11-03", day_n: 1}, expect: {cohort_size: 1, retention: 1.0}}
+
+- {model: sessions_daily, where: {activity_date: "2026-11-01"}, expect: {sessions: 11, users: 10, sessions_per_user: 1.1, median_session_ms: 30000}}
+- {model: sessions_daily, where: {activity_date: "2026-11-02"}, expect: {sessions: 9, users: 9, sessions_per_user: 1.0, median_session_ms: 30000}}
+
+- {model: onboarding_funnel, where: {cohort_date: "2026-11-01", step_index: 2}, expect: {installs_reached: 8, cohort_size: 10, conversion: 0.8}}
+- {model: onboarding_funnel, where: {cohort_date: "2026-11-01", step_index: 3}, expect: {conversion: 0.5}}
+- {model: onboarding_funnel, where: {cohort_date: "2026-11-02", step_index: 4}, expect: {conversion: 0.2}}
+
+- {model: attempts_daily, where: {activity_date: "2026-11-01"}, expect: {attempts: 19, players: 3, attempts_per_user: 1.9}}
+- {model: attempt_results_daily, where: {activity_date: "2026-11-01", result: timeout}, expect: {attempts: 14, share: 0.7368421052631579}}
+- {model: attempt_results_daily, where: {activity_date: "2026-11-01", result: win}, expect: {attempts: 4}}
+- {model: attempt_stall, where: {install_id: inst-I1}, expect: {stalled: true, attempts: 8, previous_best: 0.7, recent_best: 0.7}}
+- {model: attempt_stall, where: {install_id: inst-I2}, expect: {stalled: false, recent_best: 0.62, previous_best: 0.6}}
+- {model: attempt_stall, where: {install_id: inst-I3}, expect: {stalled: false, attempts: 4}}
+- {model: stall_summary, where: {context_key: '{"stage":3}'}, expect: {installs: 3, stalled_installs: 1}}
+
+- {model: ads_daily, where: {activity_date: "2026-11-01"}, expect: {impressions: 17, impressions_per_user: 1.7, ad_revenue: 0.161}}
+- {model: ad_placements_daily, where: {placement: rv_offline_x2}, expect: {placement_name: Double offline earnings, impressions: 9}}
+- {model: ad_placements_daily, where: {placement: main_menu}, expect: {placement_name: main_menu, impressions: 1}}
+- {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 1}, expect: {players: 5, churned_players: 1, next_day_churn: 0.2}}
+- {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 2}, expect: {players: 4, next_day_churn: 0.25}}
+- {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 4}, expect: {players: 3, next_day_churn: 0.3333333333333333}}
+- {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 5}, expect: {players: 1, next_day_churn: 1.0}}
+
+- {model: revenue_daily, where: {activity_date: "2026-11-01"}, expect: {ad_revenue: 0.161, purchase_revenue: 8.97, purchase_revenue_server: 4.99, arpdau: 0.9131, arpdau_server: 0.5151, payers: 2, payer_conversion: 0.2, payers_server: 1, payer_conversion_server: 0.1}}
+- {model: revenue_daily, where: {activity_date: "2026-11-02"}, expect: {purchase_revenue: 0, arpdau: 0}}
+
+- {model: event_loss_daily, where: {activity_date: "2026-11-01"}, expect: {received_events: 111, missing_events: 2, loss_rate: 0.017699115044247787}}
+- {model: event_loss_daily, where: {activity_date: "2026-11-03"}, expect: {received_events: 3, missing_events: 2, loss_rate: 0.4}}
+
+- {model: item_changes_daily, where: {item_id: gun_t4}, expect: {item_name: Shotgun T4, direction: gain, quantity: 1}}
+- {model: item_changes_daily, where: {item_id: gun_t3}, expect: {item_name: gun_t3, direction: consume, quantity: 2}}

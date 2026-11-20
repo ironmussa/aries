@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: aries
+    description: Raw events written by the collector.
+    schema: aries
+    tables:
+      - name: events
+        description: One row per accepted event (aries.events).
