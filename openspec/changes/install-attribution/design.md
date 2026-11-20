@@ -79,7 +79,7 @@ The SDK stores which `source` and `provider` pairs it has already emitted, and a
 - *Changed during implementation:* the first plan added the three columns to `retention` and `revenue_daily` themselves. That would change their grain, so every existing per-row expectation and every consumer reading one row per cohort or day would break. Separate models keep the canonical ones unchanged. The Lightdash metrics are ratios of sums, so they work the same on the split models.
 
 **8. Duck vs Bread reads the referrer in its own plugin.**
-The Aries bridge is not built yet. Duck vs Bread already has a native plugin and the Install Referrer library, so `GameTelemetryPlugin.java` reads the referrer once, persists it, and notifies JavaScript. `aries-telemetry.js` then calls `installAttribution()`. When the Aries bridge exists, it offers the same thing for other games.
+The Aries bridge is not built yet. Duck vs Bread already has a native plugin and the Install Referrer library, so `GameTelemetryPlugin.java` reads the referrer once, keeps the answer, and returns it from a `getInstallReferrer()` method that JavaScript calls on every launch. `aries-telemetry.js` then calls `installAttribution()`. A method rather than a notification, so an answer is not lost when JavaScript is not listening yet; the SDK drops the repeats. When the Aries bridge exists, it offers the same thing for other games.
 
 ## Risks / Trade-offs
 

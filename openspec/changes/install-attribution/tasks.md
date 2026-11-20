@@ -40,13 +40,13 @@
 
 - [ ] 5.1 Read the Google Play Install Referrer once per install, persist the response (referrer, click and install-begin timestamps), and expose it to the SDK until acknowledged. Retry a bounded number of times on later launches when the service is unavailable. Verify on a developer machine, since the Android build is blocked here:
   - Unit tests of the parsing and persistence.
-  - An install through a test referrer link (`adb shell am broadcast` or the Play test flow) produces one event.
+  - An install from a Play internal testing link with a `referrer` parameter produces one event. The legacy `INSTALL_REFERRER` broadcast does not reach the Install Referrer API.
 
 ## 6. Duck vs Bread (`67Bits/GZ-10-26`, branch `aries-shadow`; ask before writing)
 
-- [ ] 6.1 In `GameTelemetryPlugin.java`, read the Install Referrer with the library already declared in `build.gradle`, persist it, and notify JavaScript (`installReferrer`). Verify: a debug build on a device logs one notification on first launch and none after a restart.
-- [ ] 6.2 Map the notification in `src/platform/aries-telemetry.js` to `installAttribution()` (Play referrer UTM parsing, `organic` only on `utm_medium=organic`). Verify: a new case in `tests/aries-telemetry.test.mjs` passes.
-- [ ] 6.3 Device check: install a debug build through a test referrer and confirm that `install_attribution` reaches the Railway collector with the expected `network` and `campaign`, and without `referrer` or `click_id` (the game sends `consent.ads` `false`). Evidence: a ClickHouse query result in `production/qa/evidence/`.
+- [ ] 6.1 In `GameTelemetryPlugin.java`, add `getInstallReferrer()`, which reads the Install Referrer once with the library already declared in `build.gradle`, keeps the answer, and returns it on every launch. It is a method JavaScript calls, rather than a notification, so an answer is not lost when JavaScript is not listening yet; the SDK deduplicates. Verify: the app compiles, and a debug build logs `install referrer resolved` once, not again after a restart (developer machine).
+- [x] 6.2 Map the notification in `src/platform/aries-telemetry.js` to `installAttribution()` (Play referrer UTM parsing, `organic` only on `utm_medium=organic`). Verify: a new case in `tests/aries-telemetry.test.mjs` passes.
+- [ ] 6.3 Device check: install through a Play internal testing link with a `referrer` (see `docs/aries-integration.md`) and confirm that `install_attribution` reaches the Railway collector with the expected `network` and `campaign`, and without `referrer` or `click_id` (the game sends `consent.ads` `false`). Evidence: a ClickHouse query result in `production/qa/evidence/`.
 
 ## Workflow follow-up
 
