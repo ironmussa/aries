@@ -16,7 +16,6 @@ stdout, which run.sh captures.
 """
 
 import datetime
-import http.cookiejar
 import json
 import os
 import sys
@@ -30,6 +29,29 @@ TIMEOUT = 30
 
 class LightdashError(Exception):
     pass
+
+
+class Session:
+    """A Lightdash sign-in over the private http:// URL when Lightdash runs with
+    SECURE_COOKIES=true behind a proxy (TRUST_PROXY=true), as on Railway.
+
+    Lightdash then issues the session cookie only on requests that arrived over HTTPS, which
+    X-Forwarded-Proto states, and marks it Secure, so the cookie is kept by hand: a standard
+    cookie jar would not send a Secure cookie back over http://."""
+
+    def __init__(self):
+        self.cookies = {}
+        self.opener = urllib.request.build_opener()
+
+    def open(self, req, timeout):
+        req.add_header("X-Forwarded-Proto", "https")
+        if self.cookies:
+            req.add_header("Cookie", "; ".join(f"{k}={v}" for k, v in self.cookies.items()))
+        r = self.opener.open(req, timeout=timeout)
+        for header in r.headers.get_all("Set-Cookie") or []:
+            name, _, value = header.split(";", 1)[0].partition("=")
+            self.cookies[name.strip()] = value.strip()
+        return r
 
 
 def request(opener, method, path, body=None, headers=None):
@@ -57,7 +79,7 @@ def wait_healthy(opener, timeout):
 
 
 def session_opener():
-    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    return Session()
 
 
 def login(opener):

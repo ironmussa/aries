@@ -2,7 +2,7 @@
 
 The same images as [docker-compose.yml](../docker-compose.yml), as Railway services in one project. Railway's private network connects them; only the collector and Lightdash get public domains.
 
-> **Status:** the whole stack runs on Railway (Hobby plan). Verified against the public domains: collector health checks, CORS, a 155-event gzip batch, deduplication, app-key rejection, the beacon form and the TypeScript SDK sending from a browser; the collector writes as the limited `collector` user; the hourly metrics job builds dbt and publishes to Lightdash; all six starter charts of the *Aries overview* dashboard return results. What remains for task 10.2 of `reference-implementation-architecture` is publishing a one-click "Deploy on Railway" template.
+> **Status:** the whole stack runs on Railway (Hobby plan). Verified against the public domains: collector health checks, CORS, a 155-event gzip batch, deduplication, app-key rejection, the beacon form and the TypeScript SDK sending from a browser; the collector writes as the limited `collector` user; the hourly metrics job builds dbt and publishes to Lightdash; all six starter charts of the *Aries overview* dashboard return results. The one-click template is defined in [template.md](template.md): it deploys the same stack from published images with no manual step.
 
 ### Deploying without a GitHub connection
 
@@ -12,7 +12,7 @@ If Railway cannot read the repository (the GitHub app is not installed on it), u
 RAILWAY_TOKEN=<project token> railway up --service <collector service id> --environment production --detach
 ```
 
-Run it from the repository root with the service's root directory set to `collector`. Railway's builder supports only cache mounts in Dockerfiles, which is why the images take proxy CA certificates from an `extra-ca/` folder rather than a build secret.
+Run it from the repository root with the service's root directory set to `collector` (or `metrics`). Do not use `railway up collector --path-as-root`: the upload then left out `cmd/collector` and the build failed. Railway's builder supports only cache mounts in Dockerfiles, which is why the images take proxy CA certificates from an `extra-ca/` folder rather than a build secret.
 
 ### Lessons from the first deployment
 
@@ -69,13 +69,13 @@ Reference other services through Railway's private domains (`<service>.railway.i
 
 ## First deployment
 
-1. Create the `clickhouse` service with its volume and an admin password (`CLICKHOUSE_PASSWORD`).
-2. Run the migrations once with admin credentials: a one-off run of the collector image with the command `/collector migrate`.
-3. Create the three users with the statements in [`../clickhouse/create-users.sh`](../clickhouse/create-users.sh).
-4. Create `s3`, then the `lightdash` bucket through the S3 API (as `../seaweedfs/create-bucket.sh` does).
-5. Deploy `lightdash-db` and `lightdash`, create the admin account and an API token.
-6. Run the metrics service once with the command `/app/docker/run.sh setup`. Copy the printed `LIGHTDASH_PROJECT_UUID` into its variables.
-7. Deploy `collector` and point the game's SDK at its public domain.
+The quickest path is the template ([template.md](template.md)). By hand, in this order:
+
+1. Create `clickhouse` (with its volume and `CLICKHOUSE_PASSWORD`) and `s3`.
+2. Run `bootstrap` once: the collector image with the start command `/collector bootstrap`. It waits for both services, then applies the migrations, creates the three users and creates the buckets. It is safe to run again.
+3. Deploy `lightdash-db` and `lightdash`.
+4. Deploy `metrics` with `LIGHTDASH_ADMIN_EMAIL` and `LIGHTDASH_ADMIN_PASSWORD`: its first run registers that admin, creates the project and uploads the starter dashboards. Alternatively, create the admin and a token yourself, run `/app/docker/run.sh setup` once and set `LIGHTDASH_API_KEY` and `LIGHTDASH_PROJECT_UUID`.
+5. Deploy `collector` and point the game's SDK at its public domain.
 
 ## Blocking the Lightdash CLI's telemetry
 
