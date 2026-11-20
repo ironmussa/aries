@@ -4,12 +4,13 @@
 
 | Term | Definition |
 |---|---|
+| **Attribution** | Where an install came from (store referrer, MMP or organic), recorded by `install_attribution`. The metrics layer picks one per install; installs without any are `unknown`. |
 | **Attempt** | One bounded unit of play with a start and an end: a level, match, race, battle or timed round. Recorded by `attempt_start` and `attempt_end`. |
 | **Audience** | Who a game is directed at: `general`, `mixed` (children among others) or `child`. Declared in every event's `privacy` object. |
 | **Consent** | The player's current choices for analytics and advertising, carried in `privacy.consent`. |
 | **Consent-exempt event** | An event a producer may send when analytics consent is not granted: `session_start`, `session_end` and `purchase`. |
 | **Context** | A small, flat object of game-defined attributes on a core event, in `properties.context`. |
-| **Core event** | One of the events defined by the 8 core primitives in [core-events.md](core-events.md). |
+| **Core event** | One of the events defined by the 9 core primitives in [core-events.md](core-events.md). |
 | **Currency** | Any fungible balance: soft or hard currency, lives, energy. Changes are recorded by `currency_change`. |
 | **Custom event** | A game-defined event named `custom.<name>`. |
 | **Entitlement** | A permanent right a player holds, such as `remove_ads`. Listed in `state.entitlements`. |

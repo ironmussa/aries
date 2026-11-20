@@ -15,6 +15,7 @@
 | experiment_exposure | — | — | — | matchmaking test | — | — | — |
 | milestone | content unlock | prestige | content unlock | — | player level | — | chapter complete |
 | onboarding_step | tutorial | — | — | — | — | — | first day (with a skip) |
+| install_attribution | yes | yes | yes | yes | yes | yes | yes |
 | tech module | — | — | — | — | — | load, performance | load |
 | custom events | — | prestige choices | card choice | — | — | — | structure built |
 

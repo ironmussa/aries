@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aries-spec.invalid/v0.1/schema/events/install_attribution.json",
+  "title": "Aries v0.1 event: install_attribution",
+  "description": "Where an install came from, as reported by one provider: the store's install referrer, an MMP or an explicit organic signal. Sent at most once per source and provider for an install.",
+  "allOf": [
+    {
+      "$ref": "../envelope.json"
+    }
+  ],
+  "properties": {
+    "event_name": {
+      "const": "install_attribution"
+    },
+    "properties": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "play_referrer",
+            "mmp",
+            "organic",
+            "other"
+          ]
+        },
+        "source_detail": {
+          "$ref": "../common.json#/$defs/detail"
+        },
+        "provider": {
+          "$ref": "../common.json#/$defs/code"
+        },
+        "network": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "campaign": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "campaign_id": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "adgroup": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "adgroup_id": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "creative": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "creative_id": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "medium": {
+          "$ref": "../common.json#/$defs/label"
+        },
+        "touch_type": {
+          "enum": [
+            "click",
+            "view",
+            "unknown"
+          ]
+        },
+        "touch_ts": {
+          "$ref": "../common.json#/$defs/epochMillis"
+        },
+        "install_begin_ts": {
+          "$ref": "../common.json#/$defs/epochMillis"
+        },
+        "referrer": {
+          "description": "The provider's raw payload. Only with consent.ads true and audience general; receivers remove it otherwise.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "click_id": {
+          "description": "A click identifier such as gclid. Only with consent.ads true and audience general; receivers remove it otherwise.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "context": {
+          "$ref": "../common.json#/$defs/context"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_detail"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "source_detail"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "mmp"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "provider"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

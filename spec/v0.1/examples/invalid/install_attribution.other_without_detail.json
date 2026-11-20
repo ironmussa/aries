@@ -1,0 +1,10 @@
+{
+  "description": "Source other without source_detail.",
+  "base": "../valid/install_attribution.other_web.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/properties/source_detail"
+    }
+  ]
+}

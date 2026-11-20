@@ -1,0 +1,49 @@
+{
+  "description": "Play Install Referrer of a paid install, with the raw referrer and click id under ad consent.",
+  "event": {
+    "spec_version": "0.1",
+    "event_id": "019a9d8f-4a00-7000-8000-000000000001",
+    "event_name": "install_attribution",
+    "seq": 3,
+    "time": {
+      "client_ts": 1763580010000
+    },
+    "identity": {
+      "install_id": "6b0f6a3e-1d4c-4c4f-9a65-2b7d0e9c1a11",
+      "session_id": "0193f29e-11aa-7b2c-9d10-77aa55cc0011"
+    },
+    "app": {
+      "app_id": "com.example.game",
+      "app_version": "1.4.2",
+      "store": "google_play",
+      "sdk": {
+        "name": "aries-js",
+        "version": "0.1.0"
+      }
+    },
+    "device": {
+      "platform": "android",
+      "runtime": "webview"
+    },
+    "privacy": {
+      "audience": "general",
+      "consent": {
+        "analytics": true,
+        "ads": true
+      }
+    },
+    "properties": {
+      "source": "play_referrer",
+      "network": "google",
+      "medium": "cpc",
+      "campaign": "launch_us",
+      "adgroup": "casual_25_34",
+      "creative": "duck_video_15s",
+      "touch_type": "click",
+      "touch_ts": 1763579400000,
+      "install_begin_ts": 1763579460000,
+      "referrer": "utm_source=google&utm_medium=cpc&utm_campaign=launch_us&utm_term=casual_25_34&utm_content=duck_video_15s&gclid=Cj0KCQiA",
+      "click_id": "Cj0KCQiA"
+    }
+  }
+}

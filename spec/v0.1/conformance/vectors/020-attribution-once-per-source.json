@@ -1,0 +1,77 @@
+{
+  "name": "020-attribution-once-per-source",
+  "description": "At most one install_attribution per source and provider for an install, across restarts; a different source or provider is sent separately.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "play_referrer",
+        "network": "google"
+      }
+    },
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "play_referrer",
+        "network": "google"
+      }
+    },
+    {
+      "op": "relaunch",
+      "after_ms": 60000
+    },
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "play_referrer",
+        "network": "google"
+      }
+    },
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "mmp",
+        "provider": "appsflyer",
+        "network": "unityads_int"
+      }
+    },
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "mmp",
+        "provider": "adjust",
+        "network": "unity"
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "seq": 1
+      },
+      {
+        "event_name": "install_attribution",
+        "properties": {
+          "source": "play_referrer"
+        }
+      },
+      {
+        "event_name": "install_attribution",
+        "properties": {
+          "source": "mmp",
+          "provider": "appsflyer"
+        }
+      },
+      {
+        "event_name": "install_attribution",
+        "properties": {
+          "source": "mmp",
+          "provider": "adjust"
+        }
+      }
+    ]
+  }
+}

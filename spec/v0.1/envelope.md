@@ -108,6 +108,7 @@ No other top-level fields are allowed.
 
 - **No network addresses or precise location.** Events never contain IP addresses or geolocation. Receivers may derive `geo.country` from the IP address and must not store the IP address.
 - **Advertising identifiers.** Receivers remove `device.ad_id` from any event where `consent.ads` is `false` or `audience` is not `general`.
+- **Raw attribution data.** The same condition applies to `properties.referrer` and `properties.click_id` of [`install_attribution`](core-events.md#install_attribution): receivers remove both, and keep the event's normalized fields.
 - **Analytics consent.** When `consent.analytics` is `false`, producers send only the consent-exempt events `session_start`, `session_end` and `purchase`, and receivers drop every other event.
 
 ## Player-state snapshot
@@ -134,5 +135,6 @@ Currency balances and inventory never appear in `state`. They are reported by `c
 | Unknown `event_name` (not core, module or `custom.*`) | Reject the event. |
 | Any event received | Set `time.server_ts`; optionally set `geo.country`; never store the IP. |
 | `device.ad_id` present without ad consent, or audience not `general` | Remove `device.ad_id` before storing. |
+| `install_attribution` with `referrer` or `click_id`, without ad consent or with audience not `general` | Remove both before storing. |
 | `consent.analytics` `false` on a non-exempt event | Drop the event. |
 | Non-standard key in `state` | Reject the event. |

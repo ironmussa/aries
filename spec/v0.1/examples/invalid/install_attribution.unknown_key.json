@@ -1,0 +1,11 @@
+{
+  "description": "Cost is not an attribution fact the event carries.",
+  "base": "../valid/install_attribution.play_referrer.json",
+  "patch": [
+    {
+      "op": "add",
+      "path": "/properties/cost",
+      "value": 1.25
+    }
+  ]
+}

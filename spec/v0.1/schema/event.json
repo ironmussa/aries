@@ -27,6 +27,7 @@
                 "experiment_exposure",
                 "milestone",
                 "onboarding_step",
+                "install_attribution",
                 "tech.load",
                 "tech.performance"
               ]
@@ -204,6 +205,18 @@
       },
       "then": {
         "$ref": "events/onboarding_step.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "install_attribution"
+          }
+        }
+      },
+      "then": {
+        "$ref": "events/install_attribution.json"
       }
     },
     {

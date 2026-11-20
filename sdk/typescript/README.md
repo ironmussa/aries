@@ -49,11 +49,61 @@ aries.track("custom.round_physics_summary", { shots: 120, hits: 98 });
 | `experimentExposure(props)` | `experiment_exposure`, at most once per variant per session |
 | `milestone(props)` | `milestone`; with `milestone_type: "prestige"` it also starts a new run |
 | `onboardingStep(props)` | `onboarding_step` |
+| `installAttribution(props)` | `install_attribution`, at most once per `source` and `provider` for an install; waits for analytics consent (see [Install attribution](#install-attribution)) |
 | `techLoad(props)`, `techPerformance(props)` | `tech.load`, `tech.performance` |
 | `track("custom.<name>", props)` | a custom event |
 | `flush()` | sends queued events now |
 
 Player state: `setConsent`, `setUserId`, `setAdId`, `setEntitlements`, `setPlayerLevel`, and `setRunNumber` (to align the run counter with an existing prestige count). Property names and types follow [core-events.md](../../spec/v0.1/core-events.md); the TypeScript types are generated from the JSON Schemas.
+
+## Install attribution
+
+Report where the install came from whenever your game learns it, on every launch if that is simpler: the SDK sends `install_attribution` once per `source` and `provider`, keeps it until analytics consent is granted, and drops `referrer` and `click_id` unless ad consent is granted and the audience is `general`. Aries does not match ads to installs; it records what the store or your MMP reports. The field mapping is in [core-events.md](../../spec/v0.1/core-events.md#install_attribution).
+
+```ts
+import type { InstallAttributionProperties } from "@aries/sdk";
+
+// Google Play Install Referrer (read natively, for example by the Capacitor bridge).
+function fromPlayReferrer(referrer: string, clickSeconds?: number, installSeconds?: number): InstallAttributionProperties | null {
+  if (!referrer) return null; // empty: unknown, never organic
+  const q = new URLSearchParams(referrer);
+  if (q.get("utm_medium") === "organic") return { source: "organic", network: q.get("utm_source") ?? undefined, medium: "organic" };
+  const props: InstallAttributionProperties = { source: "play_referrer", referrer };
+  const set = (key: "network" | "medium" | "campaign" | "adgroup" | "creative" | "click_id", param: string) => {
+    const v = q.get(param);
+    if (v) props[key] = v;
+  };
+  set("network", "utm_source");
+  set("medium", "utm_medium");
+  set("campaign", "utm_campaign");
+  set("adgroup", "utm_term");
+  set("creative", "utm_content");
+  set("click_id", "gclid");
+  if (clickSeconds) {
+    props.touch_ts = clickSeconds * 1000;
+    props.touch_type = "click";
+  }
+  if (installSeconds) props.install_begin_ts = installSeconds * 1000;
+  return props;
+}
+
+// AppsFlyer conversion data (onConversionDataSuccess).
+function fromAppsFlyer(d: Record<string, string | undefined>): InstallAttributionProperties {
+  if (d.af_status === "Organic") return { source: "organic" };
+  return {
+    source: "mmp", provider: "appsflyer",
+    network: d.media_source, campaign: d.campaign, campaign_id: d.campaign_id,
+    adgroup: d.adset, adgroup_id: d.adset_id, creative: d.ad, creative_id: d.ad_id,
+    referrer: JSON.stringify(d).slice(0, 2048),
+  };
+}
+
+const fromPlay = fromPlayReferrer("utm_source=google&utm_medium=cpc&utm_campaign=launch_us&gclid=abc", 1763579400);
+if (fromPlay) aries.installAttribution(fromPlay);
+aries.installAttribution(fromAppsFlyer({ af_status: "Non-organic", media_source: "unityads_int", campaign: "UA_Android_US" }));
+```
+
+Adjust works the same way with `provider: "adjust"` and its `network`, `campaign`, `adgroup` and `creative` (`source: "organic"` when the network is `Organic`). Fields left `undefined` are dropped by the SDK, so a provider's missing values can be passed as they are.
 
 ## Configuration
 

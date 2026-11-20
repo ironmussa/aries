@@ -33,6 +33,7 @@ const EVENT_OPS: Record<string, (a: Aries, s: Step) => void> = {
   experiment_exposure: (a, s) => a.experimentExposure(s.props),
   milestone: (a, s) => a.milestone(s.props),
   onboarding_step: (a, s) => a.onboardingStep(s.props),
+  install_attribution: (a, s) => a.installAttribution(s.props),
   tech_load: (a, s) => a.techLoad(s.props),
   tech_performance: (a, s) => a.techPerformance(s.props),
   custom: (a, s) => a.track(s.name, s.props),

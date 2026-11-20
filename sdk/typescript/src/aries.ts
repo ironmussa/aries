@@ -16,6 +16,7 @@ import type {
   EnvelopeState,
   EventPropertiesMap,
   ExperimentExposureProperties,
+  InstallAttributionProperties,
   ItemChangeProperties,
   MilestoneProperties,
   OfferShownProperties,
@@ -102,7 +103,20 @@ interface Overrides {
   identity?: Partial<EnvelopeIdentity>;
 }
 
-const KEYS = ["install_id", "seq", "session", "attempt", "run", "spend_usd"] as const;
+const KEYS = ["install_id", "seq", "session", "attempt", "run", "spend_usd", "attribution"] as const;
+
+/** Persisted install attribution bookkeeping: what was sent, and what waits for consent. */
+interface AttributionRecord {
+  sent: string[];
+  pending: InstallAttributionProperties[];
+}
+
+/** Fields of install_attribution that need ad consent and a general audience. */
+const RAW_ATTRIBUTION_FIELDS = ["referrer", "click_id"] as const;
+
+function attributionKey(props: InstallAttributionProperties): string {
+  return `${props.source}\u0000${props.provider ?? ""}`;
+}
 
 type Props<N extends CoreEventName> = Omit<EventPropertiesMap[N], never>;
 
@@ -214,6 +228,8 @@ export class Aries {
       this.beginSession(firstOpen);
     }
 
+    this.sendPendingAttribution();
+
     this.unsubscribe = this.lifecycle.subscribe((state) => this.onLifecycle(state));
     const interval = this.config.flushIntervalMs ?? 15000;
     if (interval > 0) this.timer = setInterval(() => void this.flush(), interval);
@@ -274,6 +290,7 @@ export class Aries {
 
   setConsent(consent: Consent): void {
     this.consent = { ...consent };
+    this.sendPendingAttribution();
   }
   setUserId(userId: string | null): void {
     this.userId = userId;
@@ -387,6 +404,45 @@ export class Aries {
   }
   techPerformance(props: TechPerformanceProperties): void {
     this.emit("tech.performance", props);
+  }
+
+  /**
+   * Reports where this install came from, as one provider says (the Play Install Referrer,
+   * an MMP's conversion data, or an explicit organic signal). Call it whenever the data is
+   * available, on every launch if that is simpler: the event is sent at most once per
+   * `source` and `provider` for an install. Without analytics consent it is kept and sent
+   * once consent is granted. `referrer` and `click_id` are sent only with ad consent and a
+   * `general` audience, judged when the event is sent.
+   */
+  installAttribution(props: InstallAttributionProperties): void {
+    const record = this.attributionRecord();
+    const key = attributionKey(props);
+    if (record.sent.includes(key) || record.pending.some((p) => attributionKey(p) === key)) return;
+    // Drop keys left undefined (convenient when mapping a provider's optional fields).
+    record.pending.push(Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) as InstallAttributionProperties);
+    this.store.setJson("attribution", record);
+    this.sendPendingAttribution();
+  }
+
+  private attributionRecord(): AttributionRecord {
+    const r = this.store.getJson<AttributionRecord>("attribution");
+    return { sent: r?.sent ?? [], pending: r?.pending ?? [] };
+  }
+
+  private sendPendingAttribution(): void {
+    if (!this.consent.analytics || !this.session) return;
+    const record = this.attributionRecord();
+    if (!record.pending.length) return;
+    const rawAllowed = this.consent.ads && this.config.audience === "general";
+    for (const pending of record.pending) {
+      const props: InstallAttributionProperties = { ...pending };
+      if (!rawAllowed) for (const f of RAW_ATTRIBUTION_FIELDS) delete props[f];
+      // An event dropped as invalid or oversized is not retried: retrying would never succeed.
+      this.emit("install_attribution", props);
+      record.sent.push(attributionKey(pending));
+    }
+    record.pending = [];
+    this.store.setJson("attribution", record);
   }
 
   /** Records a game-defined event named `custom.<name>`. */

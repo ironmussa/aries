@@ -1,0 +1,62 @@
+{
+  "name": "019-attribution-after-consent",
+  "description": "Attribution read without analytics consent is kept and sent once consent is granted; no seq is spent while it waits.",
+  "config": {
+    "consent": {
+      "analytics": false,
+      "ads": false
+    }
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "play_referrer",
+        "network": "google",
+        "campaign": "launch_us"
+      }
+    },
+    {
+      "op": "set_consent",
+      "value": {
+        "analytics": true,
+        "ads": false
+      }
+    },
+    {
+      "op": "milestone",
+      "props": {
+        "milestone_type": "player_level",
+        "value": 2
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "seq": 1
+      },
+      {
+        "event_name": "install_attribution",
+        "seq": 2,
+        "properties": {
+          "source": "play_referrer",
+          "network": "google",
+          "campaign": "launch_us"
+        },
+        "privacy": {
+          "consent": {
+            "analytics": true,
+            "ads": false
+          }
+        }
+      },
+      {
+        "event_name": "milestone",
+        "seq": 3
+      }
+    ]
+  }
+}

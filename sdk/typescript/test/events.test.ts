@@ -18,6 +18,7 @@ describe("public API (one function per primitive)", () => {
     a.experimentExposure({ experiment_id: "bp_price", variant_id: "b", source: "firebase_remote_config" });
     a.milestone({ milestone_type: "player_level", value: 5 });
     a.onboardingStep({ funnel_id: "tutorial", step_index: 1, step_name: "first_merge", status: "complete" });
+    a.installAttribution({ source: "play_referrer", network: "google", campaign: "launch_us", touch_type: "click" });
     a.techLoad({ phase: "assets", duration_ms: 2300 });
     a.techPerformance({ window_ms: 60000, fps_p50: 58, fps_p5: 40 });
     a.track("custom.round_physics_summary", { shots: 120, hits: 98 });

@@ -8,7 +8,7 @@ Every game analytics vendor defines its own event schema and its own meaning of 
 
 Aries defines a neutral contract for game telemetry that any engine, SDK, collector or warehouse can implement:
 
-- **Event specification.** A common envelope and 8 core event primitives (session, attempt, economy, ad, purchase, experiment exposure, milestone, onboarding step), validated against 7 reference genres.
+- **Event specification.** A common envelope and 9 core event primitives (session, attempt, economy, ad, purchase, experiment exposure, milestone, onboarding step, acquisition), validated against 7 reference genres.
 - **Ingestion protocol.** How SDKs deliver events to collectors.
 - **Metrics layer.** Canonical definitions of retention, funnels, attempt performance, ad fatigue and revenue.
 

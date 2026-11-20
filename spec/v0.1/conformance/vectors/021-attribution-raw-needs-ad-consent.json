@@ -1,0 +1,69 @@
+{
+  "name": "021-attribution-raw-needs-ad-consent",
+  "description": "The raw referrer and click id are sent only with ad consent and a general audience; the normalized fields are always sent.",
+  "config": {
+    "consent": {
+      "analytics": true,
+      "ads": false
+    }
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "play_referrer",
+        "network": "google",
+        "medium": "cpc",
+        "campaign": "launch_us",
+        "referrer": "utm_source=google&utm_medium=cpc&utm_campaign=launch_us&gclid=Cj0KCQiA",
+        "click_id": "Cj0KCQiA"
+      }
+    },
+    {
+      "op": "set_consent",
+      "value": {
+        "analytics": true,
+        "ads": true
+      }
+    },
+    {
+      "op": "install_attribution",
+      "props": {
+        "source": "other",
+        "network": "google",
+        "medium": "cpc",
+        "campaign": "launch_us",
+        "referrer": "utm_source=google&utm_medium=cpc&utm_campaign=launch_us&gclid=Cj0KCQiA",
+        "click_id": "Cj0KCQiA",
+        "source_detail": "landing_page_utm"
+      }
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start"
+      },
+      {
+        "event_name": "install_attribution",
+        "properties": {
+          "source": "play_referrer",
+          "network": "google",
+          "campaign": "launch_us"
+        },
+        "absent": [
+          "properties.referrer",
+          "properties.click_id"
+        ]
+      },
+      {
+        "event_name": "install_attribution",
+        "properties": {
+          "source": "other",
+          "click_id": "Cj0KCQiA"
+        }
+      }
+    ]
+  }
+}

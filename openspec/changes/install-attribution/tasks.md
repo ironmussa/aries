@@ -2,26 +2,26 @@
 
 ## 1. Spec and schema
 
-- [ ] 1.1 Add `spec/v0.1/schema/events/install_attribution.json`:
+- [x] 1.1 Add `spec/v0.1/schema/events/install_attribution.json`:
   - `source` enum with `source_detail` required for `other`, and `provider` required for `mmp`.
   - The normalized fields, `touch_type` enum, `touch_ts` and `install_begin_ts`, `referrer` (≤ 2048 characters), `click_id` and `context`. No other keys are allowed.
   - Verify: `npm test` passes the existing suite.
-- [ ] 1.2 Add examples and conformance vectors:
+- [x] 1.2 Add examples and conformance vectors:
   - Valid: play referrer, MMP, organic and other.
   - Invalid: `mmp` without `provider`, `other` without `source_detail`, an unknown key, and a `referrer` over 2048 characters.
   - Verify: `npm test` accepts every valid example and rejects every invalid one.
-- [ ] 1.3 Update `spec/v0.1/core-events.md` (new Acquisition section, mapping table, organic detection), `glossary.md` and `genre-matrix.md`, and change the primitive count from 8 to 9 wherever it is stated. Verify: `npm run lint` passes, and `grep -rn "8 core\|8 genre-agnostic primitives" spec/` returns nothing.
-- [ ] 1.4 Add the `referrer` and `click_id` removal rule to the privacy rules and receiver obligations in `spec/v0.1/envelope.md`, next to `device.ad_id`. Verify: the doc lists the rule, and `npm run lint` passes.
+- [x] 1.3 Update `spec/v0.1/core-events.md` (new Acquisition section, mapping table, organic detection), `glossary.md` and `genre-matrix.md`, and change the primitive count from 8 to 9 wherever it is stated. Verify: `npm run lint` passes, and `grep -rn "8 core\|8 genre-agnostic primitives" spec/` returns nothing.
+- [x] 1.4 Add the `referrer` and `click_id` removal rule to the privacy rules and receiver obligations in `spec/v0.1/envelope.md`, next to `device.ad_id`. Verify: the doc lists the rule, and `npm run lint` passes.
 
 ## 2. TypeScript SDK
 
-- [ ] 2.1 Regenerate `sdk/typescript/src/generated/` from the schema. Verify: `npm test` in `sdk/typescript`, including `generated.test.ts`, passes, and `InstallAttributionProperties` is exported.
-- [ ] 2.2 Add `installAttribution(props)`:
+- [x] 2.1 Regenerate `sdk/typescript/src/generated/` from the schema. Verify: `npm test` in `sdk/typescript`, including `generated.test.ts`, passes, and `InstallAttributionProperties` is exported.
+- [x] 2.2 Add `installAttribution(props)`:
   - Persist emitted `source` and `provider` pairs in the `KeyValueStore`.
   - Queue the event while `consent.analytics` is `false` and send it once consent is granted.
   - Drop `referrer` and `click_id` client-side when ad consent or the audience does not allow them.
   - Verify with unit tests: at most once per pair across a simulated restart; sent after consent changes from `false` to `true`; raw fields absent without ad consent.
-- [ ] 2.3 Document the method in `sdk/typescript/README.md`, with the Play referrer, AppsFlyer and Adjust mapping examples. Verify: the README examples type-check (`npm run lint`).
+- [x] 2.3 Document the method in `sdk/typescript/README.md`, with the Play referrer, AppsFlyer and Adjust mapping examples. Verify: the README examples type-check (`npm run lint`).
 
 ## 3. Collector
 

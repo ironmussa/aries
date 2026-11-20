@@ -2,7 +2,7 @@
 
 > Draft. Normative source: [`core-events` requirements](../../openspec/changes/aries-event-spec-v0-1/specs/core-events/spec.md). Machine-readable form: [`schema/events/`](schema/events/).
 
-Version 0.1 defines 8 genre-agnostic primitives and an optional `tech` module. Every event carries the [envelope](envelope.md); this document describes the contents of its `properties` object. Terms are defined in the [glossary](glossary.md).
+Version 0.1 defines 9 genre-agnostic primitives and an optional `tech` module. Every event carries the [envelope](envelope.md); this document describes the contents of its `properties` object. Terms are defined in the [glossary](glossary.md).
 
 | Primitive | Events |
 |---|---|
@@ -14,6 +14,7 @@ Version 0.1 defines 8 genre-agnostic primitives and an optional `tech` module. E
 | [Experiment exposure](#experiment-exposure) | `experiment_exposure` |
 | [Milestone](#milestone) | `milestone` |
 | [Onboarding step](#onboarding-step) | `onboarding_step` |
+| [Acquisition](#acquisition) | `install_attribution` |
 | [Tech module](#tech-module-optional) (optional) | `tech.load`, `tech.performance` |
 
 General rules:
@@ -203,6 +204,58 @@ Emitted when a player completes or skips a step of a first-time experience.
 | `step_index` | integer ≥ 1 | yes | Position in the funnel. |
 | `step_name` | string | yes | |
 | `status` | enum | yes | `complete`, `skip` |
+
+## Acquisition
+
+Where an install came from. Aries records what an attribution provider reports and leaves matching ad touches to installs, attribution windows and postbacks to ad networks to the store or to an MMP. The metrics layer picks one attribution per install (see the metrics layer's install attribution definition).
+
+### `install_attribution`
+
+Sent **at most once per `source` and `provider`** for an install, as soon as the data is available and consent allows it, which may be later than the first session. A producer keeps attribution obtained without analytics consent and sends it once consent is granted. An install can have several: for example one from the Play referrer and one from an MMP.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `source` | enum | yes | `play_referrer`, `mmp`, `organic`, `other` |
+| `source_detail` | string | when `source` is `other` | Such as `landing_page_utm`. |
+| `provider` | string | when `source` is `mmp` | The MMP, such as `appsflyer`, `adjust`, `singular`, `branch`. |
+| `network` | string | no | The ad network or traffic source. |
+| `campaign`, `campaign_id` | string | no | |
+| `adgroup`, `adgroup_id` | string | no | Ad set or ad group. |
+| `creative`, `creative_id` | string | no | The ad. |
+| `medium` | string | no | Such as `cpc` or `cpi`. |
+| `touch_type` | enum | no | `click`, `view`, `unknown` |
+| `touch_ts` | integer (Unix ms) | no | Time of the attributed click or view. |
+| `install_begin_ts` | integer (Unix ms) | no | Time the store install began. |
+| `referrer` | string, ≤ 2048 chars | no | The provider's raw payload. **Only with ad consent and a `general` audience**; receivers remove it otherwise. |
+| `click_id` | string | no | A click identifier such as `gclid`. **Only with ad consent and a `general` audience**; receivers remove it otherwise. |
+
+`install_attribution` is not consent-exempt. Values are stored as the provider sends them, with no case or spelling normalization.
+
+**Organic.** Use `source` `organic` only when the provider says the install was organic:
+- the Play referrer reads `utm_medium=organic` (usually `utm_source=google-play&utm_medium=organic`);
+- AppsFlyer reports `af_status` `Organic`;
+- Adjust reports the network `Organic`.
+
+When attribution could not be obtained (the referrer service is unavailable, or the referrer is empty), send nothing: the install is then counted as `unknown`, never as organic.
+
+**Mapping.** The same fields for every provider, so a metric never depends on which MMP a studio uses:
+
+| Aries | Play Install Referrer | AppsFlyer conversion data | Adjust attribution |
+|---|---|---|---|
+| `network` | `utm_source` | `media_source` | `network` |
+| `campaign` | `utm_campaign` | `campaign` | `campaign` |
+| `campaign_id` | — | `campaign_id` | — |
+| `adgroup` | `utm_term` | `adset` | `adgroup` |
+| `adgroup_id` | — | `adset_id` | — |
+| `creative` | `utm_content` | `ad` | `creative` |
+| `creative_id` | — | `ad_id` | — |
+| `medium` | `utm_medium` | — | — |
+| `touch_ts` | `referrer_click_timestamp_seconds` × 1000 | `click_time` | `click_time` |
+| `install_begin_ts` | `install_begin_timestamp_seconds` × 1000 | `install_time` | `install_begin_time` |
+| `click_id` | `gclid` | — | — |
+| `referrer` | the whole referrer string | the conversion data as JSON | the attribution as JSON |
+
+`touch_type` is `click` for a Play referrer with a click timestamp, and comes from AppsFlyer's `af_click_lookback` or `af_viewthrough_lookback` (or Adjust's click and impression times) otherwise.
 
 ## Tech module (optional)
 

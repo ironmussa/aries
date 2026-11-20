@@ -140,6 +140,29 @@ export type ExperimentExposureProperties = {
   context?: Context;
 };
 
+/** Where an install came from, as reported by one provider: the store's install referrer, an MMP or an explicit organic signal. Sent at most once per source and provider for an install. */
+export type InstallAttributionProperties = {
+  source: "play_referrer" | "mmp" | "organic" | "other";
+  source_detail?: string;
+  provider?: string;
+  network?: string;
+  campaign?: string;
+  campaign_id?: string;
+  adgroup?: string;
+  adgroup_id?: string;
+  creative?: string;
+  creative_id?: string;
+  medium?: string;
+  touch_type?: "click" | "view" | "unknown";
+  touch_ts?: number;
+  install_begin_ts?: number;
+  /** The provider's raw payload. Only with consent.ads true and audience general; receivers remove it otherwise. */
+  referrer?: string;
+  /** A click identifier such as gclid. Only with consent.ads true and audience general; receivers remove it otherwise. */
+  click_id?: string;
+  context?: Context;
+};
+
 /** A discrete item is gained or consumed. */
 export type ItemChangeProperties = {
   item_id: string;
@@ -230,6 +253,7 @@ export interface EventPropertiesMap {
   "attempt_start": AttemptStartProperties;
   "currency_change": CurrencyChangeProperties;
   "experiment_exposure": ExperimentExposureProperties;
+  "install_attribution": InstallAttributionProperties;
   "item_change": ItemChangeProperties;
   "milestone": MilestoneProperties;
   "offer_shown": OfferShownProperties;
@@ -243,7 +267,7 @@ export interface EventPropertiesMap {
 
 export type CoreEventName = keyof EventPropertiesMap;
 export type CustomEventName = `custom.${string}`;
-export const CORE_EVENT_NAMES: readonly CoreEventName[] = ["ad_impression","ad_offer","ad_reward","attempt_end","attempt_start","currency_change","experiment_exposure","item_change","milestone","offer_shown","onboarding_step","purchase","session_end","session_start","tech.load","tech.performance"];
+export const CORE_EVENT_NAMES: readonly CoreEventName[] = ["ad_impression","ad_offer","ad_reward","attempt_end","attempt_start","currency_change","experiment_exposure","install_attribution","item_change","milestone","offer_shown","onboarding_step","purchase","session_end","session_start","tech.load","tech.performance"];
 
 /** Any Aries event. */
 export type AriesEvent =

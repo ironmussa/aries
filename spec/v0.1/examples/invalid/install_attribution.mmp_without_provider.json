@@ -1,0 +1,10 @@
+{
+  "description": "MMP source without the name of the MMP.",
+  "base": "../valid/install_attribution.mmp_appsflyer.json",
+  "patch": [
+    {
+      "op": "remove",
+      "path": "/properties/provider"
+    }
+  ]
+}

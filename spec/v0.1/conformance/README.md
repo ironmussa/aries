@@ -52,6 +52,7 @@ By default the fake collector answers every request with `200` and accepts all e
 | `{ "op": "flush" }` | Ask the producer to deliver queued events now. |
 | `{ "op": "repeat", "times": n, "step": { … } }` | Run a step `n` times. |
 | `{ "op": "<event>", "props": { … } }` | Record a core event: `attempt_start`, `attempt_end`, `currency_change`, `item_change`, `ad_offer`, `ad_impression`, `ad_reward`, `offer_shown`, `purchase` (optional `usd_value`), `experiment_exposure`, `milestone`, `onboarding_step`, `tech_load`, `tech_performance`. |
+| `{ "op": "install_attribution", "props": { … } }` | Report an install's attribution (the producer decides when to send it, and drops repeats). |
 | `{ "op": "custom", "name": "custom.x", "props": { … } }` | Record a custom event. |
 | `{ "op": "set_consent" \| "set_user_id" \| "set_ad_id" \| "set_entitlements" \| "set_player_level" \| "set_run_number", "value": … }` | Change player state. |
 
@@ -95,3 +96,6 @@ Matching rules inside an entry:
 | `016-unauthorized-pause` | A 401 pauses delivery for at least one hour |
 | `017-retry-after` | `Retry-After` is respected |
 | `018-split-on-413` | A 413 splits the batch |
+| `019-attribution-after-consent` | Attribution waits for analytics consent, then is sent |
+| `020-attribution-once-per-source` | One `install_attribution` per source and provider, across restarts |
+| `021-attribution-raw-needs-ad-consent` | Raw referrer and click id need ad consent |
