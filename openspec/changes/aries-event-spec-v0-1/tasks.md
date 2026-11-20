@@ -26,12 +26,12 @@
 
 ## 5. Reference implementation mapping
 
-- [ ] 5.1 Write `docs/reference/duck-vs-bread-mapping.md` mapping each Duck vs Bread game moment (timed round, upgrade, merge, Doomsday, offline reward, rewarded ad, purchase, remote-config test) to Aries events, and verify every required field has an identified data source in the game or its native plugins
+- [x] 5.1 Write `docs/reference/duck-vs-bread-mapping.md` mapping each Duck vs Bread game moment (timed round, upgrade, merge, Doomsday, offline reward, rewarded ad, purchase, remote-config test) to Aries events, and verify every required field has an identified data source in the game or its native plugins
 - [x] 5.2 List Duck vs Bread data that falls outside the core in the mapping document as `context` keys or `custom.*` events and verify each name follows the extensibility rules
 
 ## 6. Review
 
-- [ ] 6.1 Review the proposed defaults listed in design D13 (session timeout, consent-exempt events, spend tiers, size limits) and verify each is either confirmed or changed in the specs before release
+- [ ] 6.1 Review the proposed defaults listed in design D13 (session timeout, consent-exempt events, spend tiers, size limits) and verify each is either confirmed or changed in the specs before release. Reviewed in `docs/reference/defaults-review.md`: timeout, spend tiers and limits confirmed; consent-exempt events await a legal decision
 - [x] 6.2 Run `openspec validate aries-event-spec-v0-1 --strict` and verify it reports the change as valid
 
 ## Workflow follow-up
