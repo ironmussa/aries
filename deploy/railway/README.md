@@ -2,7 +2,17 @@
 
 The same images as [docker-compose.yml](../docker-compose.yml), as Railway services in one project. Railway's private network connects them; only the collector and Lightdash get public domains.
 
-> **Status:** the configuration files are in place, but no Railway deployment has been verified yet (task 10.2 of `reference-implementation-architecture` stays open until one is). A one-click "Deploy on Railway" template can be published from a working project.
+> **Status:** ClickHouse and the collector are deployed and verified on Railway (Hobby plan): health checks, CORS, a 155-event gzip batch, deduplication, app-key rejection, the beacon form, and the TypeScript SDK sending from a browser all pass against the public collector domain. The metrics job, Lightdash, Postgres and S3 are not deployed there yet, so task 10.2 of `reference-implementation-architecture` stays open. A one-click "Deploy on Railway" template can be published once the whole stack runs.
+
+### Deploying without a GitHub connection
+
+If Railway cannot read the repository (the GitHub app is not installed on it), upload the code with the Railway CLI instead. With a project token:
+
+```sh
+RAILWAY_TOKEN=<project token> railway up --service <collector service id> --environment production --detach
+```
+
+Run it from the repository root with the service's root directory set to `collector`. Railway's builder supports only cache mounts in Dockerfiles, which is why the images take proxy CA certificates from an `extra-ca/` folder rather than a build secret.
 
 ## Plan and limits
 

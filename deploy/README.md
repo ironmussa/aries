@@ -59,7 +59,7 @@ python smoke_test.py            # builds the images; add --keep to leave the sta
 - **Country lookup:** mount a country database (for example the free DB-IP *IP to Country Lite*, CC BY 4.0) and set `ARIES_GEOIP_DB`.
 - **ClickHouse file limits:** ClickHouse recommends `ulimits: nofile: 262144` on its container. Add it when the host allows it.
 - **Backups:** see [Backup and restore](#backup-and-restore).
-- **Builds behind a TLS-intercepting proxy:** set `EXTRA_CA_FILE` to the proxy's CA certificate; both Dockerfiles install it from a build secret.
+- **Builds behind a TLS-intercepting proxy:** copy the proxy's CA certificate into `collector/extra-ca/` and `metrics/extra-ca/` as `*.crt`; both Dockerfiles install it in an early layer (works with any builder, including Railway's).
 - Never set `LIGHTDASH_LICENSE_KEY` (see [lightdash/LICENSING.md](lightdash/LICENSING.md)).
 
 ## Backup and restore

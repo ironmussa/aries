@@ -23,7 +23,6 @@ services:
   migrate:
     build:
       context: ../collector
-      secrets: [extra_ca]
     image: aries-collector
     command: ["migrate"]
     environment:
@@ -73,7 +72,6 @@ services:
   metrics:
     build:
       context: ../metrics
-      secrets: [extra_ca]
     image: aries-metrics
     command: ["loop"]
     environment:
@@ -181,8 +179,3 @@ volumes:
   clickhouse-data:
   s3-data:
   lightdash-db:
-
-secrets:
-  # Only needed when building behind a TLS-intercepting proxy; empty by default.
-  extra_ca:
-    file: ${EXTRA_CA_FILE:-./no-extra-ca.crt}
