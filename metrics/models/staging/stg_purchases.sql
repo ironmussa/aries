@@ -4,7 +4,7 @@
 -- currency with no rate at all has no USD value (data-quality test dq_purchase_fx_available).
 with purchases as (
     select
-        app_id, install_id, event_date, server_ts,
+        app_id, install_id, event_date, server_ts, client_ts,
         {{ json_str('properties', 'product_id') }} as product_id,
         {{ json_str('properties', 'transaction_ref') }} as transaction_ref,
         {{ json_str('properties', 'validation') }} as validation,
@@ -18,7 +18,7 @@ ranked as (
     from purchases
 ),
 deduplicated as (
-    select app_id, install_id, event_date, product_id, transaction_ref, validation, price, currency
+    select app_id, install_id, event_date, client_ts, product_id, transaction_ref, validation, price, currency
     from ranked
     where n = 1
 ),
@@ -36,7 +36,7 @@ rated as (
     where d.currency <> 'USD'
 )
 select
-    d.app_id as app_id, d.install_id as install_id, d.event_date as event_date, d.product_id as product_id,
+    d.app_id as app_id, d.install_id as install_id, d.event_date as event_date, d.client_ts as client_ts, d.product_id as product_id,
     d.transaction_ref as transaction_ref, d.validation as validation, d.price as price, d.currency as currency,
     d.price * (case when d.currency = 'USD' then 1 else r.usd_rate end) as price_usd
 from deduplicated d

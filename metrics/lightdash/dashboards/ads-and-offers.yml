@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Dashboard 3. Do ads work? Offers, impressions, verified rewards and post-ad exits per placement, impressions per active player, and ad fatigue.
+description: Dashboard 3. Do ads and offers work? Per placement, offers, impressions, verified and granted rewards and post-ad exits; ad fatigue; and real-money offer conversion.
 filters:
   dimensions: []
   metrics: []
@@ -34,5 +34,17 @@ tiles:
     w: 36
     x: 0
     "y": 9
+  - h: 9
+    properties:
+      chartName: Offer conversion
+      chartSlug: offer-conversion
+      hideTitle: false
+      title: Offer conversion (viewers to buyers)
+    tabSlug: null
+    tileSlug: offer-conversion
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 18
 verification: null
 version: 1

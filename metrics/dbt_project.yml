@@ -18,6 +18,8 @@ vars:
   # Most main steps a journey funnel may have (journey_steps). The ordered chain is unrolled
   # up to this length, because recursive SQL is not portable between the two engines.
   journey_max_steps: 15
+  # Hours after first seeing a real-money offer during which a purchase of one of its products counts as a conversion.
+  offer_window_hours: 24
 
 models:
   aries_metrics:

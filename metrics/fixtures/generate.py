@@ -252,6 +252,8 @@ def journey(events: list):
     currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
     equip(p[1], 300, 2)
     merge(p[1], 400)
+    # P1 sees the shop offer with that product, then buys it (an offer conversion).
+    p[1].emit("offer_shown", at(401), {"offer_id": "panel-shop", "product_ids": ["gems_990_brl", "vip_pass"], "trigger": "player"})
     # A purchase in BRL on 11-05: the only BRL rate is 11-01's (0.2), the latest before it.
     p[1].emit("purchase", at(405), {"product_id": "gems_990_brl", "product_type": "consumable", "price_micros": 9900000, "currency": "BRL", "transaction_ref": "GPA.P1", "validation": "local"})
     # A live event (a weekly event) the same day: P1 sees it, opens it, finishes a run and its goal.
@@ -282,6 +284,7 @@ def journey(events: list):
     pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="weekly_event_t1", campaign_week=1)
     ad(p[2], 330)  # no verified reward; the session ends 70 s later: stayed
     p[2].emit("custom.reward_claim", at(332), {"placement": "double_reward", "success": 0})  # a failed grant: not counted
+    p[2].emit("offer_shown", at(335), {"offer_id": "panel-shop", "product_ids": ["gems_990_brl", "vip_pass"], "trigger": "player"})  # sees it, buys nothing
     p[2].session_end(at(400), 400)
 
     # P3 equips a second weapon and merges before entering Pick (out of order), then the app is
@@ -293,6 +296,7 @@ def journey(events: list):
     pick(p[3], 60)
     campaign(p[3], 70, "campaign_shown", remaining_seconds=86300)  # sees the event only
     ad(p[3], 75, offered=False)  # nothing observed after it: unknown follow-up
+    p[3].emit("offer_shown", at(76), {"offer_id": "popup-vip_pass", "product_ids": ["vip_pass"], "trigger": "player"})
 
     # P4 reaches game ready, then plays Pick only in its second session, on D1.
     p[4].session_start(at(0), first_open=True)

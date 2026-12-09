@@ -26,7 +26,7 @@ MODELS = [
     "attempt_results_daily", "attempt_stall", "stall_summary", "ads_daily", "ad_placements_daily", "ad_fatigue",
     "revenue_daily", "event_loss_daily", "item_changes_daily",
     "install_attribution", "retention_by_attribution", "revenue_by_attribution",
-    "journey_step_events", "journey_progress", "journey_funnel", "journey_retention", "encounter_pacing_daily", "economy_flows_daily", "journey_by_attribution", "cohort_revenue", "campaign_funnel", "ad_placement_funnel_daily", "acquisition_cohorts",
+    "journey_step_events", "journey_progress", "journey_funnel", "journey_retention", "encounter_pacing_daily", "economy_flows_daily", "journey_by_attribution", "cohort_revenue", "campaign_funnel", "ad_placement_funnel_daily", "acquisition_cohorts", "offer_conversion_daily",
 ]
 
 

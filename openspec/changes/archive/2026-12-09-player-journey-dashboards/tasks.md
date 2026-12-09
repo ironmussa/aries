@@ -60,7 +60,8 @@
   Closed, not needed: the game passes its own placement to MAX, so offers, impressions and rewards already share placement names. Only banners report their ad unit id.
 - [x] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
   Done: `game_config.ad_grant_event` and `ad_grant_success` name the game's grant event and success condition. `ad_placement_funnel_daily.rewards_granted` and the reward delivery rate (granted / verified) are in *Ads and offers*.
-- [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` for real-money offers. The reference adopter shows them in the store panels and the VIP pass popup (`showOffer`), which emit no telemetry today. A new game event also reaches Firebase and ByteBrew (native allowlist), so it needs the owner's approval. `item_draw_offer` is a virtual-currency offer, not an `offer_shown`.
+- [x] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` for real-money offers. The reference adopter shows them in the store panels and the VIP pass popup (`showOffer`), which emit no telemetry today. A new game event also reaches Firebase and ByteBrew (native allowlist), so it needs the owner's approval. `item_draw_offer` is a virtual-currency offer, not an `offer_shown`.
+  Done: the reference adopter sends `offer_view` (store panels and the VIP pass popup), translated to the core `offer_shown`. `offer_conversion_daily` gives viewers, buyers within `offer_window_hours` (24), conversion and revenue per offer; chart *Offer conversion* in *Ads and offers*.
 
 ## 6. Dashboard 4: LiveOps and remote config
 
