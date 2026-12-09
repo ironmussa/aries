@@ -128,3 +128,10 @@
 # (stayed); nothing follows P3's (unknown).
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, impressions: 3, rewards_verified: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2}, expect: {impressions: 9, offers_accepted: 0}}
+
+# Acquisition cohorts (same definitions as retention and cohort_revenue, by creative too).
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: play_referrer}, expect: {campaign: launch_us, installs: 2, retained_d1: 2, retained_d7: 2, retained_d30: null, revenue_d7: 5.04, revenue_d30: null}}
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: mmp}, expect: {installs: 1, retained_d1: 1, retained_d7: 0, revenue_d7: 4.0}}
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: unknown}, expect: {installs: 6, retained_d1: 0, revenue_d7: 0.051}}
+- {model: acquisition_cohorts, where: {app_id: com.example.journey, creative: video_a}, expect: {installs: 1, retained_d1: 1, retained_d7: null, revenue_d7: null}}
+- {model: acquisition_cohorts, where: {app_id: com.example.journey, attribution_source: unknown}, expect: {installs: 4, retained_d1: 1}}

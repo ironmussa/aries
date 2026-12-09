@@ -1,0 +1,80 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: acquisition_cohorts_acq_retention_d1
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: acquisition_cohorts_acq_retention_d7
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: acquisition_cohorts_acq_retention_d30
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per acquisition source, network, campaign and creative: installs, D1/D7/D30 retention and
+  realized D7/D30 revenue per install, over cohorts whose day has ended. Read it next to the
+  first-session goal rate of the same campaigns. unknown means no provider reported the
+  install; it is not organic.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - acquisition_cohorts_attribution_source
+    - acquisition_cohorts_network
+    - acquisition_cohorts_campaign
+    - acquisition_cohorts_creative
+  exploreName: acquisition_cohorts
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - acquisition_cohorts_acq_installs
+    - acquisition_cohorts_acq_retention_d1
+    - acquisition_cohorts_acq_retention_d7
+    - acquisition_cohorts_acq_retention_d30
+    - acquisition_cohorts_acq_revenue_per_install_d7
+    - acquisition_cohorts_acq_revenue_per_install_d30
+  sorts:
+    - descending: true
+      fieldId: acquisition_cohorts_acq_installs
+  tableCalculations: []
+  timezone: project_timezone
+name: Acquisition quality by campaign and creative
+slug: acquisition-quality
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - acquisition_cohorts_attribution_source
+    - acquisition_cohorts_network
+    - acquisition_cohorts_campaign
+    - acquisition_cohorts_creative
+    - acquisition_cohorts_acq_installs
+    - acquisition_cohorts_acq_retention_d1
+    - acquisition_cohorts_acq_retention_d7
+    - acquisition_cohorts_acq_retention_d30
+    - acquisition_cohorts_acq_revenue_per_install_d7
+    - acquisition_cohorts_acq_revenue_per_install_d30
+tableName: acquisition_cohorts
+verification: null
+version: 1

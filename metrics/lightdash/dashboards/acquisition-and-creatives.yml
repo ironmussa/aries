@@ -1,0 +1,38 @@
+contentType: dashboard
+description: Dashboard 5. Which campaigns and creatives bring players who get into the game and stay? Quality per campaign and creative; spend (CPI, ROAS) will join it once ad spend is ingested.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Acquisition and creatives
+ownerEmail: admin@example.com
+slug: acquisition-and-creatives
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+  - h: 9
+    properties:
+      chartName: Acquisition quality by campaign and creative
+      chartSlug: acquisition-quality
+      hideTitle: false
+      title: Retention and revenue per install by campaign and creative
+    tabSlug: null
+    tileSlug: acquisition-quality
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 0
+  - h: 9
+    properties:
+      chartName: First-session goal rate by campaign and creative
+      chartSlug: goal-rate-by-acquisition
+      hideTitle: false
+      title: Second-gunner rate by campaign and creative
+    tabSlug: null
+    tileSlug: goal-rate-by-acquisition
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 9
+verification: null
+version: 1

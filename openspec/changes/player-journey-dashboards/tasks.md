@@ -57,7 +57,7 @@
 - [x] 5.0 `ad_placement_funnel_daily`: accepted offers, impressions and verified rewards per placement, and the 60-second post-ad exit rate (exited / (exited + stayed); unknown follow-ups reported apart). Dashboard *Ads and offers*, with ad fatigue. Verify: fixture expectations for each follow-up outcome on both engines.
 - [ ] 5.1 Map MAX placements to the game's placements (catalog `kind` `placement`), so requests (`ad_offer`), impressions and verified rewards (`ad_reward`) can join per placement.
 - [ ] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
-- [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` from the game (`item_draw_offer`, store screens).
+- [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` for real-money offers. Duck vs Bread shows them in the store panels and the VIP pass popup (`showOffer`), which emit no telemetry today. A new game event also reaches Firebase and ByteBrew (native allowlist), so it needs the owner's approval. `item_draw_offer` is a virtual-currency offer, not an `offer_shown`.
 
 ## 6. Dashboard 4: LiveOps and remote config
 
@@ -66,5 +66,6 @@
 
 ## 7. Dashboard 5: acquisition and creatives
 
+- [x] 7.0 `acquisition_cohorts`: installs, D1/D7/D30 retention and D7/D30 revenue by source, network, campaign and creative; dashboard *Acquisition and creatives*, with the first-session goal rate by campaign. Verify: fixture expectations equal to `retention_by_attribution` and `cohort_revenue` on both engines.
 - [x] 7.1 `journey_by_attribution`: first-session goal rate by source, network, campaign and creative, and the chart *First-session goal rate by campaign and creative*. Verify: the fixture expects the rate per creative; summed over attribution, the rows equal the funnel cohort.
 - [ ] 7.2 Ad spend ingestion (separate change): spend, ad impressions, CPI, IPM and D7/D30 ROAS by network, campaign, country and creative.

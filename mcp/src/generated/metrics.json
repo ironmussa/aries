@@ -1846,6 +1846,159 @@
           "name": "refreshed_at"
         }
       ]
+    },
+    {
+      "name": "acquisition_cohorts",
+      "description": "Install cohorts by acquisition source, network, campaign and creative, with D1/D7/D30 retained installs and realized D7/D30 revenue (same definitions as retention and cohort_revenue). Day-n values are empty until day n has ended, and the ratio metrics only count cohorts whose day n has ended. The quality side of paid acquisition: with ad spend, CPI and ROAS sit next to it.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "attribution_source",
+          "description": "mmp, play_referrer, other, organic, or unknown when no provider reported the install (never organic)."
+        },
+        {
+          "name": "network"
+        },
+        {
+          "name": "campaign"
+        },
+        {
+          "name": "creative"
+        },
+        {
+          "name": "installs",
+          "metrics": [
+            {
+              "name": "acq_installs",
+              "type": "sum",
+              "label": "Installs"
+            }
+          ]
+        },
+        {
+          "name": "retained_d1",
+          "description": "Installs with a session_start on exactly day 1; empty until day 1 has ended.",
+          "metrics": [
+            {
+              "name": "acq_retained_d1",
+              "type": "sum",
+              "label": "Retained D1"
+            },
+            {
+              "name": "acq_cohort_d1",
+              "type": "sum",
+              "label": "Installs with D1 finished",
+              "sql": "case when ${TABLE}.retained_d1 is not null then ${TABLE}.installs end"
+            },
+            {
+              "name": "acq_retention_d1",
+              "type": "number",
+              "label": "D1 retention",
+              "sql": "${acq_retained_d1} / NULLIF(${acq_cohort_d1}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "retained_d7",
+          "description": "Installs with a session_start on exactly day 7; empty until day 7 has ended.",
+          "metrics": [
+            {
+              "name": "acq_retained_d7",
+              "type": "sum",
+              "label": "Retained D7"
+            },
+            {
+              "name": "acq_cohort_d7",
+              "type": "sum",
+              "label": "Installs with D7 finished",
+              "sql": "case when ${TABLE}.retained_d7 is not null then ${TABLE}.installs end"
+            },
+            {
+              "name": "acq_retention_d7",
+              "type": "number",
+              "label": "D7 retention",
+              "sql": "${acq_retained_d7} / NULLIF(${acq_cohort_d7}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "retained_d30",
+          "description": "Installs with a session_start on exactly day 30; empty until day 30 has ended.",
+          "metrics": [
+            {
+              "name": "acq_retained_d30",
+              "type": "sum",
+              "label": "Retained D30"
+            },
+            {
+              "name": "acq_cohort_d30",
+              "type": "sum",
+              "label": "Installs with D30 finished",
+              "sql": "case when ${TABLE}.retained_d30 is not null then ${TABLE}.installs end"
+            },
+            {
+              "name": "acq_retention_d30",
+              "type": "number",
+              "label": "D30 retention",
+              "sql": "${acq_retained_d30} / NULLIF(${acq_cohort_d30}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "revenue_d7",
+          "description": "Ad and purchase revenue (USD) from install day through day 7; empty until day 7 has ended.",
+          "metrics": [
+            {
+              "name": "acq_revenue_d7",
+              "type": "sum",
+              "label": "Revenue through D7 (USD)"
+            },
+            {
+              "name": "acq_cohort_r7",
+              "type": "sum",
+              "label": "Installs with D7 finished (revenue)",
+              "sql": "case when ${TABLE}.revenue_d7 is not null then ${TABLE}.installs end"
+            },
+            {
+              "name": "acq_revenue_per_install_d7",
+              "type": "number",
+              "label": "D7 revenue per install (USD)",
+              "sql": "${acq_revenue_d7} / NULLIF(${acq_cohort_r7}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "revenue_d30",
+          "description": "Ad and purchase revenue (USD) from install day through day 30; empty until day 30 has ended.",
+          "metrics": [
+            {
+              "name": "acq_revenue_d30",
+              "type": "sum",
+              "label": "Revenue through D30 (USD)"
+            },
+            {
+              "name": "acq_cohort_r30",
+              "type": "sum",
+              "label": "Installs with D30 finished (revenue)",
+              "sql": "case when ${TABLE}.revenue_d30 is not null then ${TABLE}.installs end"
+            },
+            {
+              "name": "acq_revenue_per_install_d30",
+              "type": "number",
+              "label": "D30 revenue per install (USD)",
+              "sql": "${acq_revenue_d30} / NULLIF(${acq_cohort_r30}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
     }
   ]
 }
