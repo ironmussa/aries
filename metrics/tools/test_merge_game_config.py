@@ -1,0 +1,48 @@
+"""Unit tests for docker/merge_game_config.py (run: python tools/test_merge_game_config.py)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docker"))
+import merge_game_config as m  # noqa: E402
+
+HEADER = ",".join(m.FIELDS) + "\n"
+SEED = HEADER + "com.example.idle,5,stage,,\n"
+DVB = HEADER + 'com.sixtysevenbits.duckvsbread,5,level,equipped_count,"entry_type=sweep;resumed=true"\n'
+
+
+def test_adds_a_game_and_keeps_the_seed():
+    out, added, skipped = m.merge(SEED, DVB)
+    assert (added, skipped) == (1, 0)
+    assert "com.example.idle,5,stage,," in out
+    assert 'com.sixtysevenbits.duckvsbread,5,level,equipped_count,entry_type=sweep;resumed=true' in out
+
+
+def test_replaces_by_app_id():
+    out, _, _ = m.merge(SEED, HEADER + "com.example.idle,3,level,,\n")
+    assert "com.example.idle,3,level,," in out and "com.example.idle,5" not in out
+
+
+def test_skips_invalid_rows():
+    bad = HEADER + "com.a,0,level,,\ncom.b,5,Level,,\ncom.c,5,level,,sweep\ncom.d,5,level,,a=b;c\n"
+    out, added, skipped = m.merge(SEED, bad)
+    assert (added, skipped) == (0, 4)
+    assert out.count("\n") == 2
+
+
+def test_merged_seed_loads_as_csv():
+    import csv, io
+    out, _, _ = m.merge(SEED, DVB)
+    rows = list(csv.DictReader(io.StringIO(out)))
+    assert rows[1]["pacing_exclude"] == "entry_type=sweep;resumed=true"
+
+
+def test_wrong_header_changes_nothing():
+    out, added, _ = m.merge(SEED, "app_id,stall_attempts\ncom.x,5\n")
+    assert out == SEED and added == 0
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok  ", name)

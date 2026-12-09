@@ -1,0 +1,122 @@
+contentType: dashboard
+description: Dashboard 1. Are players getting stuck? The opening loop, retention by how far players got, encounter pacing (also by equipped gunners), the currency economy, and the second-gunner rate by campaign and creative.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Opening loop and retention
+ownerEmail: admin@example.com
+slug: opening-loop-and-retention
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+  - h: 9
+    properties:
+      chartName: "Opening loop: steps and drop-off"
+      chartSlug: opening-loop-steps
+      hideTitle: false
+      title: "Opening loop: where new players drop off"
+    tabSlug: null
+    tileSlug: opening-loop-steps
+    type: saved_chart
+    w: 24
+    x: 0
+    "y": 0
+  - h: 9
+    properties:
+      chartName: First-session goal rate by cohort
+      chartSlug: opening-loop-goal-rate
+      hideTitle: false
+      title: First-session goal rate (second gunner)
+    tabSlug: null
+    tileSlug: opening-loop-goal-rate
+    type: saved_chart
+    w: 12
+    x: 24
+    "y": 0
+  - h: 9
+    properties:
+      chartName: Retention by how far players got
+      chartSlug: retention-by-journey-outcome
+      hideTitle: false
+      title: Retention by how far players got
+    tabSlug: null
+    tileSlug: retention-by-journey-outcome
+    type: saved_chart
+    w: 18
+    x: 0
+    "y": 9
+  - h: 9
+    properties:
+      chartName: Cohort retention
+      chartSlug: cohort-retention
+      hideTitle: false
+      title: Cohort retention (D1/D7/D30)
+    tabSlug: null
+    tileSlug: cohort-retention
+    type: saved_chart
+    w: 18
+    x: 18
+    "y": 9
+  - h: 9
+    properties:
+      chartName: Encounter pacing
+      chartSlug: encounter-pacing
+      hideTitle: false
+      title: Encounter pacing
+    tabSlug: null
+    tileSlug: encounter-pacing
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 18
+  - h: 9
+    properties:
+      chartName: Currency spent / earned
+      chartSlug: economy-balance
+      hideTitle: false
+      title: Currency spent / earned
+    tabSlug: null
+    tileSlug: economy-balance
+    type: saved_chart
+    w: 14
+    x: 0
+    "y": 27
+  - h: 9
+    properties:
+      chartName: Biggest currency sources and sinks
+      chartSlug: economy-sources-sinks
+      hideTitle: false
+      title: Biggest sources and sinks
+    tabSlug: null
+    tileSlug: economy-sources-sinks
+    type: saved_chart
+    w: 22
+    x: 14
+    "y": 27
+  - h: 9
+    properties:
+      chartName: Clear rate by equipped gunners
+      chartSlug: encounter-clear-by-segment
+      hideTitle: false
+      title: Clear rate by equipped gunners
+    tabSlug: null
+    tileSlug: encounter-clear-by-segment
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 36
+  - h: 9
+    properties:
+      chartName: First-session goal rate by campaign and creative
+      chartSlug: goal-rate-by-acquisition
+      hideTitle: false
+      title: Second-gunner rate by campaign and creative
+    tabSlug: null
+    tileSlug: goal-rate-by-acquisition
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 45
+verification: null
+version: 1

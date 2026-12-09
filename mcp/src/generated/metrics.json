@@ -341,7 +341,7 @@
         },
         {
           "name": "context_key",
-          "description": "The attempt context (level, stage, mode) as JSON text."
+          "description": "The encounter (the value of game_config.encounter_key) when the game sets one; otherwise the whole attempt context as JSON text."
         },
         {
           "name": "attempts"
@@ -983,6 +983,561 @@
               "label": "Events rejected"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "journey_step_events",
+      "description": "Events of each install's first-open session that match a journey step (seeds/journey_steps.csv), plus the first-open session_start as step 0. Input of journey_progress.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "step_index"
+        },
+        {
+          "name": "follow_on"
+        },
+        {
+          "name": "seq"
+        },
+        {
+          "name": "client_ts"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "journey_progress",
+      "description": "One row per install, funnel and step reached in the install's first-open session. Main steps are a closed, ordered funnel: step k is the earliest event matching it after step k-1 (by seq). Follow-on steps are reached by any matching event in that session. Use it for exact medians and per-install drill-downs.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day (installs.install_date)."
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "step_index",
+          "description": "0 is the first-open session_start."
+        },
+        {
+          "name": "step_name"
+        },
+        {
+          "name": "follow_on"
+        },
+        {
+          "name": "reached_ts",
+          "description": "Client time of the event that reached the step."
+        },
+        {
+          "name": "seconds_from_previous",
+          "description": "Seconds from the previous main step (empty for step 0 and follow-on steps)."
+        },
+        {
+          "name": "seconds_from_first_open"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "journey_funnel",
+      "description": "For each install cohort, funnel and step: installs that reached the step in their first-open session / installs with an observed first-open session (the cohort). step_conversion = reached / reached at the previous main step (the cohort for follow-on steps). dropped_installs = previous main step - this step. Medians are exact per cohort day. Funnels are configured per game in seeds/journey_steps.csv; the goal is the last main step (for Duck vs Bread, second gunner equipped).",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day of the cohort."
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "step_index",
+          "description": "Position in the funnel; 0 is first open. Sort by it."
+        },
+        {
+          "name": "step_name"
+        },
+        {
+          "name": "follow_on",
+          "description": "True for milestones measured in the first session in any order (for example the first merge)."
+        },
+        {
+          "name": "is_goal",
+          "description": "True for the last main step."
+        },
+        {
+          "name": "installs_reached",
+          "metrics": [
+            {
+              "name": "journey_reached",
+              "type": "sum",
+              "label": "Installs that reached the step"
+            },
+            {
+              "name": "journey_goal_reached",
+              "type": "sum",
+              "label": "Installs that reached the goal"
+            }
+          ]
+        },
+        {
+          "name": "cohort_size",
+          "description": "New installs with an observed first-open session.",
+          "metrics": [
+            {
+              "name": "journey_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            },
+            {
+              "name": "journey_goal_cohort",
+              "type": "sum",
+              "label": "Cohort installs (goal rows)"
+            }
+          ]
+        },
+        {
+          "name": "previous_reached",
+          "metrics": [
+            {
+              "name": "journey_previous",
+              "type": "sum",
+              "label": "Installs at the previous step"
+            }
+          ]
+        },
+        {
+          "name": "dropped_installs",
+          "metrics": [
+            {
+              "name": "journey_dropped",
+              "type": "sum",
+              "label": "Installs that dropped off before the step"
+            }
+          ]
+        },
+        {
+          "name": "conversion",
+          "description": "installs_reached / cohort_size.",
+          "metrics": [
+            {
+              "name": "journey_conversion",
+              "type": "number",
+              "label": "Share of cohort",
+              "sql": "${journey_reached} / NULLIF(${journey_cohort}, 0)"
+            },
+            {
+              "name": "journey_goal_rate",
+              "type": "number",
+              "label": "First-session goal rate",
+              "description": "New installs that reached the funnel's last main step in their first session / new installs with an observed first session. For Duck vs Bread: the first-session second-gunner rate.",
+              "sql": "${journey_goal_reached} / NULLIF(${journey_goal_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "step_conversion",
+          "description": "installs_reached / previous_reached.",
+          "metrics": [
+            {
+              "name": "journey_step_conversion",
+              "type": "number",
+              "label": "Share of previous step",
+              "sql": "${journey_reached} / NULLIF(${journey_previous}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_seconds_from_previous",
+          "metrics": [
+            {
+              "name": "journey_median_from_previous",
+              "type": "average",
+              "label": "Median seconds from previous step",
+              "description": "Average of the cohort-day medians."
+            }
+          ]
+        },
+        {
+          "name": "median_seconds_from_first_open",
+          "metrics": [
+            {
+              "name": "journey_median_from_first_open",
+              "type": "average",
+              "label": "Median seconds from first open",
+              "description": "Average of the cohort-day medians."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "journey_retention",
+      "description": "Dn retention (as in `retention`) of each funnel cohort, split by the furthest main step the install reached in its first session. Shows what a drop-off costs in returning players. Empty until day n has ended.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "furthest_step_index"
+        },
+        {
+          "name": "furthest_step_name"
+        },
+        {
+          "name": "day_n"
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "journey_retention_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "retained_installs",
+          "metrics": [
+            {
+              "name": "journey_retained",
+              "type": "sum",
+              "label": "Retained installs"
+            }
+          ]
+        },
+        {
+          "name": "retention",
+          "metrics": [
+            {
+              "name": "journey_retention_rate",
+              "type": "number",
+              "label": "Retention",
+              "description": "Pivot by day_n for D1, D7, D30.",
+              "sql": "${journey_retained} / NULLIF(${journey_retention_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "encounter_pacing_daily",
+      "description": "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (level for Duck vs Bread), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "segment",
+          "description": "Value of game_config.segment_key in the attempt context (for example the number of equipped gunners), or (all)."
+        },
+        {
+          "name": "attempts",
+          "description": "Attempts that count for pacing (excluded attempts are left out).",
+          "metrics": [
+            {
+              "name": "encounter_attempts",
+              "type": "sum",
+              "label": "Attempts"
+            }
+          ]
+        },
+        {
+          "name": "players",
+          "description": "Distinct installs with an attempt that day."
+        },
+        {
+          "name": "wins",
+          "metrics": [
+            {
+              "name": "encounter_wins",
+              "type": "sum",
+              "label": "Clears"
+            },
+            {
+              "name": "encounter_clear_rate",
+              "type": "number",
+              "label": "Clear rate",
+              "sql": "${encounter_wins} / NULLIF(${encounter_attempts}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "fails",
+          "metrics": [
+            {
+              "name": "encounter_fails",
+              "type": "sum",
+              "label": "Failures"
+            }
+          ]
+        },
+        {
+          "name": "timeouts",
+          "metrics": [
+            {
+              "name": "encounter_timeouts",
+              "type": "sum",
+              "label": "Timeouts"
+            },
+            {
+              "name": "encounter_timeout_rate",
+              "type": "number",
+              "label": "Timeout rate",
+              "sql": "${encounter_timeouts} / NULLIF(${encounter_attempts}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "quits",
+          "description": "Exits, returns and switches.",
+          "metrics": [
+            {
+              "name": "encounter_quits",
+              "type": "sum",
+              "label": "Exits and returns"
+            }
+          ]
+        },
+        {
+          "name": "other_results"
+        },
+        {
+          "name": "unknown_outcomes",
+          "description": "Attempts started and never ended (app killed, events lost). Right-censored.",
+          "metrics": [
+            {
+              "name": "encounter_unknown",
+              "type": "sum",
+              "label": "Unknown outcome"
+            }
+          ]
+        },
+        {
+          "name": "first_attempts",
+          "metrics": [
+            {
+              "name": "encounter_first_attempts",
+              "type": "sum",
+              "label": "First attempts"
+            }
+          ]
+        },
+        {
+          "name": "first_attempt_wins",
+          "metrics": [
+            {
+              "name": "encounter_first_wins",
+              "type": "sum",
+              "label": "First-attempt clears"
+            },
+            {
+              "name": "encounter_first_clear_rate",
+              "type": "number",
+              "label": "First-attempt clear rate",
+              "sql": "${encounter_first_wins} / NULLIF(${encounter_first_attempts}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_clear_seconds",
+          "metrics": [
+            {
+              "name": "encounter_median_clear",
+              "type": "average",
+              "label": "Median clear time (s)",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "median_completion_at_timeout",
+          "metrics": [
+            {
+              "name": "encounter_progress_at_timeout",
+              "type": "average",
+              "label": "Median progress at timeout",
+              "description": "Average of the daily medians of completion (0-1)."
+            }
+          ]
+        },
+        {
+          "name": "excluded_attempts",
+          "description": "Attempts matching game_config.pacing_exclude (for example instant sweeps and resumed rounds), left out of every other column.",
+          "metrics": [
+            {
+              "name": "encounter_excluded",
+              "type": "sum",
+              "label": "Excluded attempts"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "economy_flows_daily",
+      "description": "Virtual currency earned (gain) and spent (spend) per currency, reason and UTC day, from currency_change. Sources and sinks are the reasons. Spent / earned is per currency: never add currencies together. Gross gameplay telemetry, not a ledger.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "currency_id"
+        },
+        {
+          "name": "currency_name",
+          "description": "Display name from the catalog."
+        },
+        {
+          "name": "direction",
+          "description": "gain or spend."
+        },
+        {
+          "name": "reason",
+          "description": "Source (gain) or sink (spend), as the game reports it."
+        },
+        {
+          "name": "amount",
+          "metrics": [
+            {
+              "name": "economy_amount",
+              "type": "sum",
+              "label": "Amount"
+            },
+            {
+              "name": "economy_earned",
+              "type": "sum",
+              "label": "Earned"
+            },
+            {
+              "name": "economy_spent",
+              "type": "sum",
+              "label": "Spent"
+            },
+            {
+              "name": "economy_spend_ratio",
+              "type": "number",
+              "label": "Spent / earned",
+              "description": "Filter or group by one currency.",
+              "sql": "${economy_spent} / NULLIF(${economy_earned}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "changes"
+        },
+        {
+          "name": "players"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "journey_by_attribution",
+      "description": "Journey funnel cohorts by acquisition source, network, campaign and creative: new installs with an observed first session, and those that reached the funnel's last main step in it. Summed over attribution they equal journey_funnel's goal rows. Puts the first-session goal rate (for Duck vs Bread, the second-gunner rate) next to each campaign and creative.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "attribution_source",
+          "description": "mmp, play_referrer, other, organic, or unknown when no provider reported the install (never organic)."
+        },
+        {
+          "name": "network"
+        },
+        {
+          "name": "campaign"
+        },
+        {
+          "name": "creative",
+          "description": "Creative of the install's attribution; (none) when not reported."
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "acquired_cohort",
+              "type": "sum",
+              "label": "New installs (observed first session)"
+            }
+          ]
+        },
+        {
+          "name": "goal_reached",
+          "metrics": [
+            {
+              "name": "acquired_goal",
+              "type": "sum",
+              "label": "Reached the goal in the first session"
+            },
+            {
+              "name": "acquired_goal_rate",
+              "type": "number",
+              "label": "First-session goal rate",
+              "description": "For Duck vs Bread: the first-session second-gunner rate of the installs from this source, campaign or creative.",
+              "sql": "${acquired_goal} / NULLIF(${acquired_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
         }
       ]
     }

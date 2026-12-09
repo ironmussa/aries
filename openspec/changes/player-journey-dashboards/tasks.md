@@ -1,0 +1,65 @@
+# Tasks
+
+## 1. Journey funnels (dashboard 1)
+
+- [x] 1.1 Add the `journey_steps` seed: one row per step condition, with `eq` and `gte` operators, and lookup in `properties` then in `properties.context`. Verify: the `journey_steps_valid` test passes on the seed and rejects a funnel with an unknown operator or a gap in step indexes, on both engines.
+- [x] 1.2 Add the `journey_step_events`, `journey_progress` and `journey_funnel` models:
+  - a closed, ordered chain by `seq` inside the first-open session, unrolled up to `journey_max_steps`;
+  - follow-on steps in any order;
+  - a row for every configured step, also when no install reached it.
+
+  Verify with fixture cases for each situation: an out-of-order step, a step taken in a later session, an inferred install, follow-on steps, and median times. The expected values must match on DuckDB and ClickHouse.
+- [x] 1.3 Add `journey_retention`: Dn retention by the furthest step reached. Verify: the fixture expects D1 by furthest step; values are empty until the day has ended.
+- [x] 1.4 Add `docker/merge_journey.py`, which merges `ARIES_JOURNEY_CSV` / `ARIES_JOURNEY_FILE` by whole funnel and skips invalid funnels. Call it in `run.sh` before every refresh and in `setup`. Verify: `tools/test_merge_journey.py`, plus a scenario check in which a deployment's funnel is computed from the same events.
+
+## 2. Encounter pacing and economy (dashboard 1)
+
+- [x] 2.1 Add `game_config.encounter_key`, `stg_attempt_starts` and `encounter_pacing_daily`:
+  - starts joined to ends by `attempt_id`;
+  - unknown outcomes;
+  - first-attempt clears;
+  - median clear time and median completion at timeout.
+
+  Verify: fixture expectations for both apps; a start without an end counts as unknown.
+- [x] 2.2 Add `stg_currency_changes` and `economy_flows_daily`, with catalog names. Verify: fixture expectations for gold and gems.
+
+## 3. Dashboard 1 in Lightdash
+
+- [x] 3.1 Add metrics in `schema.yml`: the goal rate through `is_goal`-filtered sums, step conversion, and the clear, timeout and first-attempt rates, and spent / earned. Verify: `dbt parse`, and the MCP catalog is regenerated (`npm run lint -w mcp`).
+- [x] 3.2 Add the dashboard *Opening loop and retention* and its six charts. It reuses *Cohort retention*. Verify: `tools/check_lightdash.py` (added to `ci.sh`) resolves every chart field against the models.
+- [x] 3.3 Document everything:
+  - the models and the seed format in `metrics/README.md`;
+  - the scenario in `fixtures/README.md`;
+  - `ARIES_JOURNEY_CSV` in the Railway variables;
+  - the Duck vs Bread funnel (`docs/reference/duck-vs-bread-journey.csv`) and its new gaps in `duck-vs-bread-mapping.md`.
+- [ ] 3.4 Deploy to the Duck vs Bread environment:
+  - set `ARIES_JOURNEY_CSV` from `docs/reference/duck-vs-bread-journey.csv`;
+  - set `ARIES_GAME_CONFIG_CSV` from `docs/reference/duck-vs-bread-game-config.csv`;
+  - run `lightdash upload` once for the existing project.
+
+  Verify: every step has a nonzero count once real first sessions arrive; a step stuck at 0 points to a wrong event or property name.
+- [x] 3.5 Duck vs Bread (`pixijs-migration`): the Aries translator adds `entry_type`, `resumed`, `equipped_count` and `campaign_id`/`campaign_week` to the attempt context. `attempt_stall` groups by `encounter_key`, so these keys do not split an encounter. Verify: the game's `tests/aries-telemetry.test.mjs` checks the context and conformance; a fixture install with different gunner counts keeps one stall context.
+- [x] 3.6 Pacing segments and exclusions: `game_config.segment_key` splits `encounter_pacing_daily` (by equipped gunners), and `pacing_exclude` leaves out matching attempts (sweeps, resumed rounds) and counts them in `excluded_attempts`. `ARIES_GAME_CONFIG_CSV` passes a game's settings, and seeds are recreated on every refresh so new columns never break an existing deployment. Chart *Clear rate by equipped gunners*. Verify: fixture cases for segments and both exclusions, `tools/test_merge_game_config.py`, a scenario check that sets the stall threshold through the variable, and the full CI on a database from the previous version.
+
+## 4. Dashboard 2: player value
+
+- [ ] 4.1 `cohort_revenue`: cumulative ad and purchase revenue per install cohort through D7 and D30 / original cohort size. Values stay empty until the day has ended.
+- [ ] 4.2 Payer conversion per cohort (unique payers / cohort), shown once purchases are server-validated (`purchaseValidation: server`).
+- [ ] 4.3 Predicted D90 value, once enough mature cohorts exist to report its error against actuals.
+
+## 5. Dashboard 3: ads and offers
+
+- [ ] 5.1 Map MAX placements to the game's placements (catalog `kind` `placement`), so requests (`ad_offer`), impressions and verified rewards (`ad_reward`) can join per placement.
+- [ ] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
+- [ ] 5.3 60-second post-ad exit rate: eligible impressions followed by `session_end` within 60 s / impressions with observable follow-up; unknown follow-up is reported separately.
+- [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` from the game (`item_draw_offer`, store screens).
+
+## 6. Dashboard 4: LiveOps and remote config
+
+- [ ] 6.1 Live events: Duck vs Bread already sends `campaign_shown`, `campaign_open` and `crystal_rush_goal_complete` (as `custom.*`, with `campaign_id`). Still missing: a reward-claim event per campaign, and `experiment_exposure` from Remote Config activation.
+- [ ] 6.2 Eligible reach, entry rate, goal completion and claim rate per event; config adoption by active version.
+
+## 7. Dashboard 5: acquisition and creatives
+
+- [x] 7.1 `journey_by_attribution`: first-session goal rate by source, network, campaign and creative, and the chart *First-session goal rate by campaign and creative*. Verify: the fixture expects the rate per creative; summed over attribution, the rows equal the funnel cohort.
+- [ ] 7.2 Ad spend ingestion (separate change): spend, ad impressions, CPI, IPM and D7/D30 ROAS by network, campaign, country and creative.

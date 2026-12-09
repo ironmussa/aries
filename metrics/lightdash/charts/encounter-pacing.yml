@@ -1,0 +1,60 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: encounter_pacing_daily_encounter_first_clear_rate
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per encounter (Adventure stage and area, Pick arena...): attempts, first-attempt
+  clear rate, clear and timeout rates, exits and returns, attempts with an unknown
+  outcome (started, never ended), median active clear time and median progress at
+  timeout. Separates hard encounters from slow ones.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - encounter_pacing_daily_encounter
+  exploreName: encounter_pacing_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - encounter_pacing_daily_encounter_attempts
+    - encounter_pacing_daily_encounter_first_clear_rate
+    - encounter_pacing_daily_encounter_clear_rate
+    - encounter_pacing_daily_encounter_timeout_rate
+    - encounter_pacing_daily_encounter_quits
+    - encounter_pacing_daily_encounter_unknown
+    - encounter_pacing_daily_encounter_median_clear
+    - encounter_pacing_daily_encounter_progress_at_timeout
+  sorts:
+    - descending: false
+      fieldId: encounter_pacing_daily_encounter
+  tableCalculations: []
+  timezone: project_timezone
+name: Encounter pacing
+slug: encounter-pacing
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - encounter_pacing_daily_encounter
+    - encounter_pacing_daily_encounter_attempts
+    - encounter_pacing_daily_encounter_first_clear_rate
+    - encounter_pacing_daily_encounter_clear_rate
+    - encounter_pacing_daily_encounter_timeout_rate
+    - encounter_pacing_daily_encounter_quits
+    - encounter_pacing_daily_encounter_unknown
+    - encounter_pacing_daily_encounter_median_clear
+    - encounter_pacing_daily_encounter_progress_at_timeout
+tableName: encounter_pacing_daily
+verification: null
+version: 1

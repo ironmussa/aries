@@ -12,12 +12,17 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `sessions_daily` | Sessions per user; exact median session length (recovered sessions excluded) |
 | `onboarding_funnel` | Share of each cohort that reached each step |
 | `attempts_daily`, `attempt_results_daily` | Attempts per user; result distribution |
-| `attempt_stall`, `stall_summary` | Installs stalled in a context (no improvement in their last N attempts) |
+| `attempt_stall`, `stall_summary` | Installs stalled in an encounter (no improvement in their last N attempts); the encounter is `encounter_key`, or the whole context |
 | `ads_daily`, `ad_placements_daily` | Impressions per user, ad revenue, per placement |
 | `ad_fatigue` | Next-day churn by number of rewarded and interstitial impressions |
 | `revenue_daily` | Ad and purchase revenue (USD), ARPDAU, payer conversion; `*_server` columns for server-validated purchases only |
 | `event_loss_daily` | Share of events lost, from gaps in `seq` |
 | `item_changes_daily` | Items gained and consumed |
+| `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second gunner equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
+| `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
+| `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
+| `encounter_pacing_daily` | Per encounter and segment (such as equipped gunners): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
+| `economy_flows_daily` | Virtual currency earned and spent by currency and reason (sources and sinks) |
 
 Every model's description in [`models/core/schema.yml`](models/core/schema.yml) states its formula, and `meta.metrics` exposes the aggregations to Lightdash. Every table has a `refreshed_at` column.
 
@@ -28,8 +33,40 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `catalog.csv` | Display names for codes (`item`, `currency`, `placement`, `product`, `offer`). Renaming an entry never splits history. |
 
 **Game catalogs belong to each game.** A deployment adds its game's display names without changing this repository: set `ARIES_CATALOG_FILE`, or `ARIES_CATALOG_CSV` with the CSV itself (easier on platforms such as Railway). Either one uses the header `app_id,kind,code,display_name`. Before every refresh, the metrics job merges those rows into `catalog.csv`, replacing rows with the same `(app_id, kind, code)`. Invalid rows are skipped with a warning and never stop the refresh. Games should generate this file from their own content so it cannot drift.
-| `game_config.csv` | `stall_attempts` per app (default 5, or the `stall_attempts` variable) |
+| `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
+| `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1) |
+
+## Journey funnels
+
+A journey funnel answers "how many new players reach X in their first session, and where do the rest drop off?". Each game defines its own funnels in `journey_steps.csv`, one row per step condition:
+
+```
+app_id,funnel_id,step_index,step_name,event_name,property,operator,value,follow_on
+com.game,opening_loop,4,second_gunner,custom.item_equip,item_kind,eq,guns,false
+com.game,opening_loop,4,second_gunner,custom.item_equip,equipped_count,gte,2,false
+```
+
+- A step matches an event named `event_name` when **all** of its rows' conditions hold.
+- `property` is looked up at the top level of `properties` (where `custom.*` parameters are), then in `properties.context`.
+- `eq` compares text; `gte` is a numeric minimum. A row with no `property` matches the event name alone.
+- Main steps are numbered 1..n. Step k is the earliest matching event after step k−1 in the install's first-open session. Step 0, the first-open `session_start`, is implicit, and the cohort is the installs where it was observed.
+- `follow_on` steps are milestones reached in the same session in any order, such as the first merge.
+- The `journey_steps_valid` test rejects malformed funnels.
+
+Seeds are recreated on every refresh (`dbt seed --full-refresh`, in `docker/run.sh` and CI), so a new setting column never meets a table created by an older version.
+
+Like catalogs, funnels belong to each game. A deployment passes its own with `ARIES_JOURNEY_FILE`, or with `ARIES_JOURNEY_CSV` holding the CSV itself, using the same header. Before every refresh, each funnel there replaces the seed's rows of the same `(app_id, funnel_id)`. A funnel with an invalid row is skipped with a warning, and the seed keeps its previous version. The Duck vs Bread funnel is in [`docs/reference/duck-vs-bread-journey.csv`](../docs/reference/duck-vs-bread-journey.csv), and its game settings in [`docs/reference/duck-vs-bread-game-config.csv`](../docs/reference/duck-vs-bread-game-config.csv).
+
+The dashboard *Opening loop and retention* shows:
+- the funnel;
+- the first-session goal rate by cohort;
+- retention by how far players got;
+- encounter pacing, also by equipped gunners;
+- the currency economy;
+- the second-gunner rate by campaign and creative.
+
+The metrics job uploads dashboards only when it creates the Lightdash project, so edits made in Lightdash are never overwritten. An existing project gets the new dashboard once you run `lightdash upload --project <uuid>` from `metrics/`.
 
 ## Running
 
@@ -55,7 +92,8 @@ Data-quality tests (orphan `attempt_end`, retention out of range, missing `serve
 2. Every hand-computed value in `fixtures/expected.yml` matches, on both engines.
 3. Every metric table is identical between DuckDB and ClickHouse (relative tolerance 1e-9).
 4. A deliberately broken fixture reports data-quality warnings and the run still completes.
-5. A catalog rename and a stall-threshold change are picked up without changing events.
+5. A catalog rename, a stall-threshold change and a deployment's journey funnel are picked up without changing events.
+6. Every field a Lightdash chart uses exists in the models (`tools/check_lightdash.py`).
 
 dbt-core is pinned to 1.10 because dbt-clickhouse 1.10.3, the current release, supports that line. Upgrade both together when dbt-clickhouse supports a newer core.
 

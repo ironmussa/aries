@@ -2,7 +2,7 @@
 
 How the first reference adopter, Duck vs Bread (an HTML5 idle/merge shooter packaged with Capacitor for Android), produces Aries events. It runs in **shadow mode**: every event still goes to Firebase and ByteBrew first, and the same event, with the same consent, is translated to Aries.
 
-- **Game code** (repository `67Bits/GZ-10-26`, branch `aries-shadow`):
+- **Game code** (repository `67Bits/GZ-10-26`, branch `pixijs-migration`, where `aries-shadow` was merged):
   - `src/platform/aries-telemetry.js` is the translator and installer.
   - `src/platform/game-event-schema.js` is the game's own event vocabulary.
   - `docs/aries-integration.md` is the developer guide.
@@ -35,8 +35,8 @@ This page describes the implementation as built. Each row names the source of ev
 | App opened, backgrounded, killed | — | `session_start`, `session_end` | SDK, driven by Android `onResume`/`onPause` through the bridge. `first_open` comes from whether an `install_id` existed; `duration_ms` is foreground time. A killed session is recovered on the next launch (`recovered: true`). |
 | Boot finished | `game_ready` | `tech.load` | `phase: boot`, `duration_ms` = `load_ms` |
 | Tutorial step completed | `tutorial_step` with `step_phase: exited` | `onboarding_step` | `funnel_id: tutorial`, `step_index` = `step_index + 1`, `step_name` = `step_id`, `status: complete` |
-| Timed round starts | `level_start` | `attempt_start` | `context`: `level`, `mode`, `stage`, `area`, `attempt` |
-| Timed round ends | `level_end` | `attempt_end` | `result` from `outcome`: `success`→`win`, `timeout`→`timeout`, `failure`→`fail`, `switch`/`return`/`quit`→`quit`, anything else→`other` + `result_detail`. `duration_ms` from `active_seconds` (or measured by the SDK). `completion` from `progress_pct` / 100. `score` from `kills`. |
+| Timed round starts | `level_start` | `attempt_start` | `context`: `level`, `mode`, `stage`, `area`, `attempt`, `entry_type` (`normal` or `sweep`), `resumed`, `equipped_count` (read from the save when the round starts), and `campaign_id`/`campaign_week` during a live event |
+| Timed round ends | `level_end` | `attempt_end` | `result` from `outcome`: `success`→`win`, `timeout`→`timeout`, `failure`→`fail`, `switch`/`return`/`quit`→`quit`, anything else→`other` + `result_detail`. `duration_ms` from `active_seconds` (or measured by the SDK). `completion` from `progress_pct` / 100. `score` from `kills`. `context` repeats the start's encounter fields; `resumed` and `equipped_count` are the values at the start. |
 | Money or Diamonds earned or spent (run upgrades, rewards, draws) | `earn_virtual_currency`, `spend_virtual_currency` (aggregated by the game per currency, source and direction) | `currency_change` | `currency_id` = `virtual_currency_name` (`gold`, `gems`, `rebirth`, `petCoins`, …). `direction`. `amount` = `value` or the scientific mantissa/exponent. `balance_after` from the attached wallet. `reason` = `source`. A change whose balance cannot be read is sent as `custom.<event>` instead. |
 | Guns, pets or fish merged | `item_merge` (`merge_type: direct`) | `item_change` ×3 | Two `consume` (from, to) and one `gain`, with a shared `transaction_id`, `reason: merge`, `item_type` = `item_kind`. **`item_id` is `<kind>:<catalogId>`** (`guns:14`), because catalog ids overlap across kinds. `context.grade`, `context.slot`. |
 | Rebirth (prestige) | `rebirth_complete` | `milestone` + `custom.rebirth_complete` | `milestone_type: prestige`, `value` = `rebirth_count`, `name: rebirth`. It closes the run, so the SDK starts a new `run_id`. The rewards go in the custom event. |
@@ -56,7 +56,7 @@ Events the translator skips on purpose:
 
 | Data | Mechanism | Name |
 |---|---|---|
-| Round level, mode, stage, area, attempt number | `context` on attempt events | `level`, `mode`, `stage`, `area`, `attempt` |
+| Round level, mode, stage, area, attempt number, sweep or normal play, resumed, equipped gunners, live event | `context` on attempt events | `level`, `mode`, `stage`, `area`, `attempt`, `entry_type`, `resumed`, `equipped_count`, `campaign_id`, `campaign_week` |
 | Aggregation detail of a currency change | `context` on `currency_change` | `transactions`, `amount_mantissa`, `amount_exponent` |
 | Grade and slot of a merged item | `context` on `item_change` | `grade`, `slot` |
 | Rebirth rewards, draws, trips, relics, equipment, skins, vault | custom events | `custom.rebirth_complete`, `custom.item_draw`, `custom.trip_claim`, … (one per game event name) |
@@ -66,6 +66,29 @@ Every name follows the extensibility rules: lowercase `snake_case`, at most 64 c
 ## Display names
 
 `docs/aries-catalog.csv` in the game repository has 172 rows: 48 products, 10 currencies, 17 ad placements, and 97 guns, pets and fish. It is generated from the game's content modules, and a test fails if it goes stale. Deployments pass it to the metrics job as `ARIES_CATALOG_CSV` (see [metrics/README.md](../../metrics/README.md)).
+
+## Journey funnel (opening loop)
+
+The first-session funnel from the game's measurement contract (`design/analytics/player-journey.md`) is defined as data, in [`duck-vs-bread-journey.csv`](duck-vs-bread-journey.csv). The deployment passes it as `ARIES_JOURNEY_CSV` (see [metrics/README.md](../../metrics/README.md#journey-funnels)). Every step uses events the game already sends:
+
+| # | Step | Aries event and conditions |
+|---|---|---|
+| 0 | first open | `session_start` with `first_open` (implicit) |
+| 1 | game ready | `tech.load`, `phase` = `boot` |
+| 2 | first Power upgrade | `custom.run_upgrade`, `upgrade_type` = `power` |
+| 3 | Pick entry | `attempt_start`, context `mode` = `pick` |
+| 4 | Pick clear | `attempt_end`, context `mode` = `pick`, `result` = `win` |
+| 5 | Guns opened | `custom.screen_view`, `screen_name` = `guns` |
+| 6 | first draw | `custom.item_draw`, `item_kind` = `guns` |
+| 7 | second gunner equipped | `custom.item_equip`, `item_kind` = `guns`, `equipped_count` ≥ 2 |
+| follow-on | first merge | `item_change`, `reason` = `merge`, `item_type` = `guns` |
+
+The game's settings ([`duck-vs-bread-game-config.csv`](duck-vs-bread-game-config.csv), passed as `ARIES_GAME_CONFIG_CSV`):
+- `encounter_key` is `level`: encounter pacing and stall detection group attempts by `adventure_3_2`, `pick_2_1` and so on. Other context keys (gunners, sweep, live event) do not split an encounter.
+- `segment_key` is `equipped_count`: pacing is split by equipped gunners.
+- `pacing_exclude` is `entry_type=sweep;resumed=true`: instant sweeps and resumed rounds are left out of pacing, as the game's measurement contract asks, and counted as excluded attempts.
+
+Live events (Crystal Rush) arrive as `custom.campaign_shown`, `custom.campaign_open` and `custom.crystal_rush_goal_complete`, with `campaign_id`. They are the inputs of the LiveOps view (reach, entry, goal completion).
 
 ## Known gaps
 

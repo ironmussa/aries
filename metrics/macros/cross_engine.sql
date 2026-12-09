@@ -46,3 +46,29 @@
 {% macro string_type() %}{{ return(adapter.dispatch('string_type', 'aries_metrics')()) }}{% endmacro %}
 {% macro clickhouse__string_type() %}String{% endmacro %}
 {% macro default__string_type() %}VARCHAR{% endmacro %}
+
+{#- A property looked up by a key held in a column (journey steps, encounter keys): first at
+    the top level of the JSON, then in its context object. Strings come back as text;
+    numbers and booleans as their JSON text (3, true). -#}
+{% macro json_prop_str(col, key_expr) %}{{ return(adapter.dispatch('json_prop_str', 'aries_metrics')(col, key_expr)) }}{% endmacro %}
+{% macro clickhouse__json_prop_str(col, key_expr) %}if(JSONHas({{ col }}, {{ key_expr }}), if(JSONType({{ col }}, {{ key_expr }}) = 'String', JSONExtractString({{ col }}, {{ key_expr }}), JSONExtractRaw({{ col }}, {{ key_expr }})), if(JSONHas({{ col }}, 'context', {{ key_expr }}), if(JSONType({{ col }}, 'context', {{ key_expr }}) = 'String', JSONExtractString({{ col }}, 'context', {{ key_expr }}), JSONExtractRaw({{ col }}, 'context', {{ key_expr }})), NULL)){% endmacro %}
+{% macro default__json_prop_str(col, key_expr) %}coalesce(json_extract_string({{ col }}, '$.' || {{ key_expr }}), json_extract_string({{ col }}, '$.context.' || {{ key_expr }})){% endmacro %}
+
+{% macro json_prop_num(col, key_expr) %}{{ return(adapter.dispatch('json_prop_num', 'aries_metrics')(col, key_expr)) }}{% endmacro %}
+{% macro clickhouse__json_prop_num(col, key_expr) %}toFloat64OrNull({{ clickhouse__json_prop_str(col, key_expr) }}){% endmacro %}
+{% macro default__json_prop_num(col, key_expr) %}TRY_CAST({{ default__json_prop_str(col, key_expr) }} AS DOUBLE){% endmacro %}
+
+{#- Milliseconds since the epoch of a timestamp. DuckDB 2.0 cannot take epoch_ms of a
+    TIMESTAMP(3) column directly, hence the cast. -#}
+{% macro epoch_ms(ts) %}{{ return(adapter.dispatch('epoch_ms', 'aries_metrics')(ts)) }}{% endmacro %}
+{% macro clickhouse__epoch_ms(ts) %}toUnixTimestamp64Milli({{ ts }}){% endmacro %}
+{% macro default__epoch_ms(ts) %}epoch_ms(CAST({{ ts }} AS TIMESTAMP)){% endmacro %}
+
+{#- The encounter an attempt belongs to: the value of the game's encounter_key (game_config) in
+    the event, or the whole context JSON when the game sets none. -#}
+{% macro encounter_of(props, context_key, encounter_key) %}case when {{ encounter_key }} is null then {{ context_key }} else coalesce({{ json_prop_str(props, encounter_key) }}, '(none)') end{% endmacro %}
+
+{#- The n-th part (1-based) of a string split by a one-character delimiter; '' when absent. -#}
+{% macro split_part(s, delim, n) %}{{ return(adapter.dispatch('split_part', 'aries_metrics')(s, delim, n)) }}{% endmacro %}
+{% macro clickhouse__split_part(s, delim, n) %}arrayElement(splitByChar('{{ delim }}', {{ s }}), {{ n }}){% endmacro %}
+{% macro default__split_part(s, delim, n) %}split_part({{ s }}, '{{ delim }}', {{ n }}){% endmacro %}

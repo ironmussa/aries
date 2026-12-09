@@ -1,0 +1,12 @@
+app_id,funnel_id,step_index,step_name,event_name,property,operator,value,follow_on
+com.example.idle,opening_loop,1,first_attempt,attempt_start,,,,false
+com.example.idle,opening_loop,2,first_win,attempt_end,result,eq,win,false
+com.example.idle,opening_loop,3,second_weapon,custom.item_equip,equipped_count,gte,2,false
+com.example.idle,opening_loop,4,first_merge,item_change,reason,eq,merge,true
+com.example.journey,opening_loop,1,game_ready,tech.load,phase,eq,boot,false
+com.example.journey,opening_loop,2,pick_entry,attempt_start,mode,eq,pick,false
+com.example.journey,opening_loop,3,pick_clear,attempt_end,mode,eq,pick,false
+com.example.journey,opening_loop,3,pick_clear,attempt_end,result,eq,win,false
+com.example.journey,opening_loop,4,second_gunner,custom.item_equip,item_kind,eq,guns,false
+com.example.journey,opening_loop,4,second_gunner,custom.item_equip,equipped_count,gte,2,false
+com.example.journey,opening_loop,5,first_merge,item_change,reason,eq,merge,true

@@ -1,0 +1,87 @@
+"""Merges a deployment's game settings into the dbt game_config seed before a refresh.
+
+A deployment passes its game's row with one of:
+  ARIES_GAME_CONFIG_FILE  path to a CSV file
+  ARIES_GAME_CONFIG_CSV   the CSV itself
+with the header of seeds/game_config.csv. A row replaces the seed row with the same app_id.
+Invalid rows are skipped with a warning; nothing is fatal, so a bad setting can never stop
+the metrics refresh.
+
+Usage: python merge_game_config.py <seed csv>
+"""
+
+import csv
+import io
+import os
+import re
+import sys
+
+FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude"]
+KEY = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+PAIR = re.compile(r"^[a-z][a-z0-9_]{0,63}=[^;=,\n]{1,64}$")
+
+
+def read_extra():
+    path, inline = os.environ.get("ARIES_GAME_CONFIG_FILE"), os.environ.get("ARIES_GAME_CONFIG_CSV")
+    if path:
+        with open(path, newline="", encoding="utf-8") as f:
+            return f.read()
+    return inline or ""
+
+
+def row_error(row):
+    if not row["app_id"] or len(row["app_id"]) > 256:
+        return "app_id"
+    if not row["stall_attempts"].isdigit() or not 1 <= int(row["stall_attempts"]) <= 50:
+        return "stall_attempts must be an integer from 1 to 50"
+    for key in ("encounter_key", "segment_key"):
+        if row[key] and not KEY.match(row[key]):
+            return f"{key} must be snake_case"
+    pairs = [p for p in row["pacing_exclude"].split(";") if p] if row["pacing_exclude"] else []
+    if len(pairs) > 10 or not all(PAIR.match(p) for p in pairs):
+        return "pacing_exclude must be up to 10 key=value pairs separated by ;"
+    return None
+
+
+def merge(seed_text, extra_text):
+    """Returns (merged CSV text, rows added or replaced, rows skipped)."""
+    reader = csv.DictReader(io.StringIO(extra_text))
+    if reader.fieldnames and [f.strip() for f in reader.fieldnames] != FIELDS:
+        print(f"[game_config] ignored: header must be {','.join(FIELDS)}", file=sys.stderr)
+        return seed_text, 0, 0
+    rows = {r["app_id"]: r for r in csv.DictReader(io.StringIO(seed_text))}
+    added = skipped = 0
+    for row in reader:
+        row = {k: (row.get(k) or "").strip() for k in FIELDS}
+        error = row_error(row)
+        if error:
+            print(f"[game_config] row {row['app_id'] or '?'} skipped: {error}", file=sys.stderr)
+            skipped += 1
+            continue
+        rows[row["app_id"]] = row
+        added += 1
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for app in sorted(rows):
+        writer.writerow({k: rows[app].get(k, "") for k in FIELDS})
+    return out.getvalue(), added, skipped
+
+
+def main(seed_path):
+    extra = read_extra()
+    if not extra.strip():
+        return
+    with open(seed_path, encoding="utf-8") as f:
+        seed = f.read()
+    merged, added, skipped = merge(seed, extra)
+    with open(seed_path, "w", encoding="utf-8") as f:
+        f.write(merged)
+    print(f"[game_config] {added} game rows merged" + (f", {skipped} invalid rows skipped" if skipped else ""))
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1])
+    except Exception as e:  # never stop the refresh over a setting
+        print(f"[game_config] not merged: {e}", file=sys.stderr)

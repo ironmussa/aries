@@ -4,6 +4,7 @@ select
     {{ json_num('properties', 'duration_ms') }} as duration_ms,
     {{ json_num('properties', 'completion') }} as completion,
     {{ json_num('properties', 'score') }} as score,
+    properties,
     coalesce({{ json_raw('properties', 'context') }}, '{}') as context_key
 from {{ ref('stg_events') }}
 where event_name = 'attempt_end'

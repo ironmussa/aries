@@ -5,8 +5,10 @@ seeds:
   - name: numbers
     description: Integers 1 to 50, used to expand counts (for example ad fatigue by impression count).
   - name: game_config
-    description: Per-game metric settings. Games without a row use the project defaults.
+    description: "Per-game metric settings. Games without a row use the project defaults. stall_attempts is N for attempt_stall; encounter_key is the context key that identifies an encounter in encounter_pacing_daily and attempt_stall (empty: the whole context). segment_key is a context key that splits encounter pacing (for example equipped_count). pacing_exclude lists key=value pairs separated by ';' (at most 10); attempts matching any of them (for example entry_type=sweep) are left out of encounter pacing and counted as excluded_attempts. Deployments add their game's row with ARIES_GAME_CONFIG_CSV."
   - name: exchange_rates
     description: Daily USD rates for purchase currencies. USD is always 1.
   - name: catalog
     description: Display names for game codes (kind is item, currency, placement, product or offer). Events carry codes only, so renaming an entry never splits history.
+  - name: journey_steps
+    description: "Journey funnels per game, one row per step condition. A step matches an event named event_name when all its rows' conditions hold: property (looked up in properties, then properties.context) eq value (text) or gte value (number). A row with no property adds no condition. Main steps are numbered 1..n, in order; follow_on steps are milestones reached in the first session in any order. Step 0, the first-open session_start, is implicit. Deployments add their game's funnels with ARIES_JOURNEY_CSV or ARIES_JOURNEY_FILE."

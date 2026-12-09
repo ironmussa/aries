@@ -1,0 +1,74 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: journey_funnel_journey_conversion
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: journey_funnel_journey_step_conversion
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  New installs that reached each step of the game's opening loop in their first
+  session, in order. Share of cohort, share of the previous step, installs lost before
+  the step, and median time. Follow-on milestones (such as the first merge) are
+  reached in any order and compared with the whole cohort. Steps are configured per
+  game (journey_steps); only consented installs are observed.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - journey_funnel_funnel_id
+    - journey_funnel_step_index
+    - journey_funnel_step_name
+    - journey_funnel_follow_on
+  exploreName: journey_funnel
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - journey_funnel_journey_reached
+    - journey_funnel_journey_conversion
+    - journey_funnel_journey_step_conversion
+    - journey_funnel_journey_dropped
+    - journey_funnel_journey_median_from_previous
+    - journey_funnel_journey_median_from_first_open
+  sorts:
+    - descending: false
+      fieldId: journey_funnel_funnel_id
+    - descending: false
+      fieldId: journey_funnel_step_index
+  tableCalculations: []
+  timezone: project_timezone
+name: "Opening loop: steps and drop-off"
+slug: opening-loop-steps
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - journey_funnel_funnel_id
+    - journey_funnel_step_index
+    - journey_funnel_step_name
+    - journey_funnel_follow_on
+    - journey_funnel_journey_reached
+    - journey_funnel_journey_conversion
+    - journey_funnel_journey_step_conversion
+    - journey_funnel_journey_dropped
+    - journey_funnel_journey_median_from_previous
+    - journey_funnel_journey_median_from_first_open
+tableName: journey_funnel
+verification: null
+version: 1

@@ -16,6 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 APP = "com.example.idle"
+JOURNEY_APP = "com.example.journey"
 DAY0 = datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc)
 
 
@@ -26,8 +27,9 @@ def ms(dt: datetime) -> int:
 class Install:
     """Produces the events of one install, with a continuous seq unless told to skip."""
 
-    def __init__(self, install_id: str, events: list):
+    def __init__(self, install_id: str, events: list, app: str = APP):
         self.id = install_id
+        self.app = app
         self.events = events
         self.seq = 0
         self.session_id = None
@@ -47,7 +49,7 @@ class Install:
             "seq": self.seq,
             "time": {"client_ts": ms(at), "server_ts": ms(at) + 1000},
             "identity": identity,
-            "app": {"app_id": APP, "app_version": "1.4.2", "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
+            "app": {"app_id": self.app, "app_version": "1.4.2", "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
             "device": {"platform": "android", "runtime": "webview"},
             "privacy": {"audience": "general", "consent": {"analytics": consent, "ads": False}},
             "geo": {"country": "CO"},
@@ -174,6 +176,8 @@ def build(broken: bool = False) -> list:
     k1.emit("milestone", DAY0 + timedelta(days=2), {"milestone_type": "player_level", "value": 3})
     k1.session(3, 45)
 
+    journey(events)
+
     if broken:
         # An attempt_end with no attempt_start, and an event without server_ts.
         orphan = installs["I4"]
@@ -185,6 +189,98 @@ def build(broken: bool = False) -> list:
 
     events.sort(key=lambda e: (e["identity"]["install_id"], e["seq"]))
     return events
+
+
+def journey(events: list):
+    """A second app whose first sessions exercise the journey funnel, encounter pacing and
+    economy flows (cohort 2026-11-05, days the first app leaves empty). Its funnel mirrors
+    Duck vs Bread's opening loop: game ready, Pick entry, Pick clear, second gunner equipped,
+    and the first merge as a follow-on milestone."""
+    t0 = DAY0 + timedelta(days=4)  # 2026-11-05 10:00 UTC
+
+    def at(s, day=0):
+        return t0 + timedelta(days=day, seconds=s)
+
+    def boot(inst, s):
+        inst.emit("tech.load", at(s), {"phase": "boot", "duration_ms": 1500})
+
+    def pick(inst, start, end=None, result="win", completion=None, day=0, attempt=1, gunners=1, level="pick_1_1", mode="pick", **extra):
+        # The context also says how many gunners were equipped (the pacing segment), and extra
+        # keys such as entry_type or resumed (pacing exclusions); encounters group by level only.
+        inst.attempt = f"{inst.id}-{mode}-{day}-{start}"
+        context = {"level": level, "mode": mode, "equipped_count": gunners, **extra}
+        inst.emit("attempt_start", at(start, day), {"context": {**context, "attempt": attempt}})
+        if end is not None:
+            props = {"result": result, "duration_ms": (end - start) * 1000, "context": context}
+            if completion is not None:
+                props["completion"] = completion
+            inst.emit("attempt_end", at(end, day), props)
+        inst.attempt = None
+
+    def equip(inst, s, count):
+        inst.emit("custom.item_equip", at(s), {"item_kind": "guns", "item_id": "3", "slot": count - 1, "equipped_count": count})
+
+    def merge(inst, s):
+        for item, direction in [("guns:2", "consume"), ("guns:2", "consume"), ("guns:3", "gain")]:
+            inst.emit("item_change", at(s), {"item_id": item, "item_type": "guns", "direction": direction, "quantity": 1, "reason": "merge", "transaction_id": f"{inst.id}-m{s}"})
+
+    def currency(inst, s, currency_id, direction, amount, balance, reason):
+        inst.emit("currency_change", at(s), {"currency_id": currency_id, "direction": direction, "amount": amount, "balance_after": balance, "reason": reason})
+
+    p = {n: Install(f"inst-P{n}", events, JOURNEY_APP) for n in range(1, 7)}
+
+    # P1 completes the loop in order, then merges (follow-on). Returns on D1 and D3.
+    p[1].session_start(at(0), first_open=True)
+    boot(p[1], 5)
+    # P1 and P2 come from the same Play campaign with different creatives; the rest are unknown.
+    p[1].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_a"})
+    pick(p[1], 60, 150)
+    currency(p[1], 160, "gold", "gain", 100, 100, "combat")
+    currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
+    equip(p[1], 300, 2)
+    merge(p[1], 400)
+    p[1].session_end(at(500), 500)
+    # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
+    p[1].session_start(at(0, day=1))
+    pick(p[1], 5, 5, day=1, gunners=2, level="adventure_1_1", mode="adventure", entry_type="sweep")
+    p[1].session_end(at(45, day=1), 45)
+    p[1].session(3 + 4, 45)
+
+    # P2 times out once (60% done), clears on the second try, but equips only one gunner.
+    p[2].session_start(at(0), first_open=True)
+    boot(p[2], 10)
+    p[2].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_b"})
+    pick(p[2], 100, 190, result="timeout", completion=0.6)
+    pick(p[2], 200, 260, attempt=2, gunners=2)
+    currency(p[2], 265, "gold", "gain", 50, 50, "combat")
+    currency(p[2], 266, "gems", "gain", 5, 5, "pick_clear")
+    equip(p[2], 300, 1)
+    p[2].session_end(at(400), 400)
+
+    # P3 equips a second gunner and merges before entering Pick (out of order), then the app is
+    # killed mid-Pick: the attempt has no end (unknown outcome) and the session no end.
+    p[3].session_start(at(0), first_open=True)
+    boot(p[3], 5)
+    equip(p[3], 30, 2)
+    merge(p[3], 40)
+    pick(p[3], 60)
+
+    # P4 reaches game ready, then plays Pick only in its second session, on D1.
+    p[4].session_start(at(0), first_open=True)
+    boot(p[4], 20)
+    p[4].session_end(at(60), 60)
+    p[4].session_start(at(0, day=1))
+    pick(p[4], 10, 55, day=1, resumed=True)  # resumed after a restart: excluded from pacing
+    p[4].session_end(at(100, day=1), 100)
+
+    # P5 never reaches game ready.
+    p[5].session(4, 15, first_open=True)
+
+    # P6's first-open event was lost: an inferred install, outside the funnel cohort.
+    p6 = p[6]
+    p6.seq = 1
+    p6.session_start(at(30))
+    boot(p6, 35)
 
 
 def main():

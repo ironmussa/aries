@@ -9,6 +9,7 @@ ClickHouse settings come from ARIES_CLICKHOUSE_URL/_USER/_PASSWORD; DuckDB from 
 import json
 import math
 import os
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -25,16 +26,26 @@ MODELS = [
     "attempt_results_daily", "attempt_stall", "stall_summary", "ads_daily", "ad_placements_daily", "ad_fatigue",
     "revenue_daily", "event_loss_daily", "item_changes_daily",
     "install_attribution", "retention_by_attribution", "revenue_by_attribution",
+    "journey_step_events", "journey_progress", "journey_funnel", "journey_retention", "encounter_pacing_daily", "economy_flows_daily", "journey_by_attribution",
 ]
 
 
+TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?$")
+
+
 def normalize(v):
-    if isinstance(v, bool) or v is None:
+    """One representation per value, whichever engine returned it: ClickHouse has no boolean
+    type in results (0/1), and formats timestamps as text."""
+    if v is None:
         return v
+    if isinstance(v, bool):
+        return float(v)
     if isinstance(v, (int, float)):
         return float(v)
     if isinstance(v, (date, datetime)):
         return v.isoformat()[:10] if isinstance(v, date) and not isinstance(v, datetime) else v.isoformat()
+    if isinstance(v, str) and TIMESTAMP.match(v):
+        return datetime.fromisoformat(v.replace(" ", "T")).isoformat()
     if isinstance(v, str):
         try:
             return float(v) if v.strip() and v.replace(".", "", 1).replace("-", "", 1).isdigit() else v
@@ -60,15 +71,13 @@ def rows_clickhouse(model):
     out = []
     for line in text.splitlines():
         row = json.loads(line)
-        out.append({k: (bool(v) if k in ("inferred", "stalled") and v in (0, 1) else normalize(v)) for k, v in row.items()})
+        out.append({k: normalize(v) for k, v in row.items()})
     return out
 
 
 def close(a, b):
     if a is None or b is None:
         return a is b
-    if isinstance(a, bool) or isinstance(b, bool):
-        return a == b
     if isinstance(a, float) and isinstance(b, float):
         if math.isnan(a) and math.isnan(b):
             return True

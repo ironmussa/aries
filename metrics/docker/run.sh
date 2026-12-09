@@ -82,6 +82,15 @@ publish_as_admin() {
 refresh() {
   # A deployment's game catalog (ARIES_CATALOG_FILE or ARIES_CATALOG_CSV), merged into the seed.
   python3 /app/docker/merge_catalog.py /app/seeds/catalog.csv || true
+  python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
+  python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
+  # Seeds are small: recreate them every run, so a new seed column (a game_config setting)
+  # never meets the table created by an older version.
+  echo "$(date -u +%FT%TZ) dbt seed"
+  if ! dbt seed --full-refresh --profiles-dir . --target "$ARIES_DBT_TARGET"; then
+    echo "dbt seed failed"
+    return 1
+  fi
   echo "$(date -u +%FT%TZ) dbt build"
   if ! dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"; then
     echo "dbt build failed"
@@ -117,6 +126,9 @@ case "$MODE" in
   setup)
     : "${LIGHTDASH_URL:?set LIGHTDASH_URL}" "${LIGHTDASH_API_KEY:?set LIGHTDASH_API_KEY}"
     python3 /app/docker/merge_catalog.py /app/seeds/catalog.csv || true
+    python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
+    python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
+    dbt seed --full-refresh --profiles-dir . --target "$ARIES_DBT_TARGET"
     dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
     create_project
     ;;
