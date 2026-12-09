@@ -23,6 +23,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
 | `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
 | `encounter_pacing_daily` | Per encounter and segment (such as equipped gunners): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
+| `acquisition_cohorts` | Installs, D1/D7/D30 retention and D7/D30 revenue by acquisition source, network, campaign and creative |
 | `cohort_revenue` | Realized ad and purchase revenue per install through D1–D30, and payer conversion, by install cohort; empty until the day has ended |
 | `campaign_funnel` | Live events (for example Crystal Rush): players per step (shown, opened, run, goal), share of the previous step and of active players, rewards paid |
 | `economy_flows_daily` | Virtual currency earned and spent by currency and reason (sources and sinks) |
