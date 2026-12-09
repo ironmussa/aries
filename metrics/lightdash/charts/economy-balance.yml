@@ -1,0 +1,38 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per currency (Gold, Diamonds...): amount earned, amount spent, and spent / earned.
+  Low ratios mean currency piles up; high ratios mean prices outrun income.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - economy_flows_daily_currency_name
+  exploreName: economy_flows_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - economy_flows_daily_economy_earned
+    - economy_flows_daily_economy_spent
+    - economy_flows_daily_economy_spend_ratio
+  sorts:
+    - descending: true
+      fieldId: economy_flows_daily_economy_earned
+  tableCalculations: []
+  timezone: project_timezone
+name: Currency spent / earned
+slug: economy-balance
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - economy_flows_daily_currency_name
+    - economy_flows_daily_economy_earned
+    - economy_flows_daily_economy_spent
+    - economy_flows_daily_economy_spend_ratio
+tableName: economy_flows_daily
+verification: null
+version: 1

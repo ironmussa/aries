@@ -1,2 +1,3 @@
-app_id,stall_attempts
-com.example.idle,5
+app_id,stall_attempts,encounter_key,segment_key,pacing_exclude
+com.example.idle,5,stage,,
+com.example.journey,5,level,equipped_count,entry_type=sweep;resumed=true

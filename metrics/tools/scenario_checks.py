@@ -1,9 +1,12 @@
 """Scenario checks that need a modified copy of the project (DuckDB only, no server).
 
 1. Renaming a catalog entry moves all history to the new name and leaves no row under the old one.
-2. Changing a game's stall threshold recomputes stalls from the same events.
+2. Changing a game's stall threshold (ARIES_GAME_CONFIG_CSV, merged by docker/merge_game_config.py)
+   recomputes stalls from the same events.
 3. A deployment's game catalog (ARIES_CATALOG_CSV, merged by docker/merge_catalog.py) names
    codes the seed does not know.
+4. A deployment's journey funnel (ARIES_JOURNEY_CSV, merged by docker/merge_journey.py) is
+   computed from the same events.
 """
 
 import os
@@ -33,10 +36,17 @@ def main():
         shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(".venv", "target", "*.duckdb", "logs"))
 
         (project / "seeds" / "catalog.csv").write_text((project / "seeds" / "catalog.csv").read_text().replace("Shotgun T4", "Heavy Shotgun"))
-        (project / "seeds" / "game_config.csv").write_text("app_id,stall_attempts\ncom.example.idle,1\n")
+        # The stall threshold comes from the deployment (ARIES_GAME_CONFIG_CSV), not from the repository.
+        game_config = "app_id,stall_attempts,encounter_key,segment_key,pacing_exclude\ncom.example.idle,1,stage,,\n"
+        subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
+                       env={**os.environ, "ARIES_GAME_CONFIG_CSV": game_config}, check=True, capture_output=True)
         game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"
         subprocess.run([sys.executable, str(project / "docker" / "merge_catalog.py"), str(project / "seeds" / "catalog.csv")],
                        env={**os.environ, "ARIES_CATALOG_CSV": game_catalog}, check=True, capture_output=True)
+        game_journey = ("app_id,funnel_id,step_index,step_name,event_name,property,operator,value,follow_on\n"
+                        "com.example.idle,first_clear,1,first_win,attempt_end,result,eq,win,false\n")
+        subprocess.run([sys.executable, str(project / "docker" / "merge_journey.py"), str(project / "seeds" / "journey_steps.csv")],
+                       env={**os.environ, "ARIES_JOURNEY_CSV": game_journey}, check=True, capture_output=True)
         con = build(project, Path(tmp) / "scenario.duckdb")
 
         names = con.execute("select item_name, sum(quantity) from aries_metrics.item_changes_daily where item_id = 'gun_t4' group by item_name").fetchall()
@@ -58,6 +68,12 @@ def main():
             failures += 1
         else:
             print("ok   deployment catalog: main_menu appears as 'Main menu banner'")
+        funnel = con.execute("select installs_reached, cohort_size from aries_metrics.journey_funnel where funnel_id = 'first_clear' and cohort_date = '2026-11-01' and step_index = 1").fetchall()
+        if funnel != [(1, 10)]:
+            print(f"FAIL deployment journey: {funnel}")
+            failures += 1
+        else:
+            print("ok   deployment journey: first_clear funnel computed, 1 of 10 installs (I3) won in its first session")
         con.close()
     sys.exit(1 if failures else 0)
 

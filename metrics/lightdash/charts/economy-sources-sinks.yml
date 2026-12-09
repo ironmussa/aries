@@ -1,0 +1,38 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Amount by currency, direction (gain is a source, spend a sink) and reason, largest
+  first. Compare within one currency only.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - economy_flows_daily_currency_name
+    - economy_flows_daily_direction
+    - economy_flows_daily_reason
+  exploreName: economy_flows_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - economy_flows_daily_economy_amount
+  sorts:
+    - descending: true
+      fieldId: economy_flows_daily_economy_amount
+  tableCalculations: []
+  timezone: project_timezone
+name: Biggest currency sources and sinks
+slug: economy-sources-sinks
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - economy_flows_daily_currency_name
+    - economy_flows_daily_direction
+    - economy_flows_daily_reason
+    - economy_flows_daily_economy_amount
+tableName: economy_flows_daily
+verification: null
+version: 1

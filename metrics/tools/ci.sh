@@ -16,11 +16,15 @@ node ../spec/tools/validate.mjs v0.1 --file fixtures/events.jsonl
 
 echo "== DuckDB"
 python tools/load_fixture.py duckdb
+# Seeds are recreated first, as docker/run.sh does, so a database from an older version still builds.
+ARIES_DBT_TARGET=duckdb dbt seed --full-refresh --profiles-dir . --quiet
 ARIES_DBT_TARGET=duckdb dbt build --profiles-dir . --vars "$VARS" --quiet
 python tools/check_metrics.py expected duckdb
 
 echo "== ClickHouse"
 python tools/load_fixture.py clickhouse
+# Seeds are recreated first, as docker/run.sh does, so a database from an older version still builds.
+ARIES_DBT_TARGET=clickhouse dbt seed --full-refresh --profiles-dir . --quiet
 ARIES_DBT_TARGET=clickhouse dbt build --profiles-dir . --vars "$VARS" --quiet
 python tools/check_metrics.py expected clickhouse
 
@@ -29,12 +33,18 @@ python tools/check_metrics.py engines
 
 echo "== Broken fixture reports data-quality warnings without failing"
 ARIES_DUCKDB_PATH=ci_broken.duckdb python tools/load_fixture.py duckdb fixtures/events_broken.jsonl
+ARIES_DUCKDB_PATH=ci_broken.duckdb ARIES_DBT_TARGET=duckdb dbt seed --full-refresh --profiles-dir . --quiet
 out=$(ARIES_DUCKDB_PATH=ci_broken.duckdb ARIES_DBT_TARGET=duckdb dbt build --profiles-dir . --vars "$VARS")
 echo "$out" | grep -q "WARN=2" || { echo "$out" | tail -5; echo "expected 2 data-quality warnings"; exit 1; }
 echo "ok   2 warnings, run completed"
 
-echo "== Deployment catalog merge"
+echo "== Deployment catalog and journey merge"
 python tools/test_merge_catalog.py
+python tools/test_merge_journey.py
+python tools/test_merge_game_config.py
+
+echo "== Lightdash charts use existing fields"
+python tools/check_lightdash.py
 
 echo "== Config scenarios"
 python tools/scenario_checks.py

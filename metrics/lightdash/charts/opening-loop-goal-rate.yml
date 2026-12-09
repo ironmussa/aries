@@ -1,0 +1,49 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: journey_funnel_cohort_date_day
+            yRef:
+              field: journey_funnel_journey_goal_rate
+          type: line
+    layout:
+      flipAxes: false
+      showIncompletePeriod: true
+      xField: journey_funnel_cohort_date_day
+      yField:
+        - journey_funnel_journey_goal_rate
+  type: cartesian
+contentType: chart
+description: >-
+  New installs that reached the last step of the opening loop in their first session /
+  new installs with an observed first session, by install day. For Duck vs Bread this
+  is the first-session second-gunner rate. Check cohort sizes in the steps table before
+  reading a single day.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - journey_funnel_cohort_date_day
+  exploreName: journey_funnel
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - journey_funnel_journey_goal_rate
+  sorts:
+    - descending: false
+      fieldId: journey_funnel_cohort_date_day
+  tableCalculations: []
+  timezone: project_timezone
+name: First-session goal rate by cohort
+slug: opening-loop-goal-rate
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - journey_funnel_cohort_date_day
+    - journey_funnel_journey_goal_rate
+tableName: journey_funnel
+verification: null
+version: 1
