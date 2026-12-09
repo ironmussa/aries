@@ -14,7 +14,7 @@ chartConfig:
   type: table
 contentType: chart
 description: >-
-  First-session goal rate (for Duck vs Bread, the second-gunner rate) by acquisition
+  First-session goal rate by acquisition
   source, network, campaign and creative, with the number of new installs. Shows which
   creatives bring players who get into the game. unknown means no provider reported the
   install; it is not organic.

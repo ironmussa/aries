@@ -16,7 +16,7 @@ contentType: chart
 description: >-
   Per live event (campaign) and step: players, share of the previous step (step 1: of
   players active during the event), share of all active players, and the amount paid
-  (for example Diamonds from Crystal Rush goals). Separates a rollout or visibility
+  (for example Diamonds from weekly event goals). Separates a rollout or visibility
   problem (low reach) from entry (opened, started) and balance (completed, goals).
 metricQuery:
   additionalMetrics: []

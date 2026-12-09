@@ -27,7 +27,7 @@ tiles:
       chartName: First-session goal rate by campaign and creative
       chartSlug: goal-rate-by-acquisition
       hideTitle: false
-      title: Second-gunner rate by campaign and creative
+      title: First-session goal rate by campaign and creative
     tabSlug: null
     tileSlug: goal-rate-by-acquisition
     type: saved_chart

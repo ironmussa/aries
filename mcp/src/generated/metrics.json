@@ -1068,7 +1068,7 @@
     },
     {
       "name": "journey_funnel",
-      "description": "For each install cohort, funnel and step: installs that reached the step in their first-open session / installs with an observed first-open session (the cohort). step_conversion = reached / reached at the previous main step (the cohort for follow-on steps). dropped_installs = previous main step - this step. Medians are exact per cohort day. Funnels are configured per game in seeds/journey_steps.csv; the goal is the last main step (for Duck vs Bread, second gunner equipped).",
+      "description": "For each install cohort, funnel and step: installs that reached the step in their first-open session / installs with an observed first-open session (the cohort). step_conversion = reached / reached at the previous main step (the cohort for follow-on steps). dropped_installs = previous main step - this step. Medians are exact per cohort day. Funnels are configured per game in seeds/journey_steps.csv; the goal is the last main step (for example, a second weapon equipped).",
       "columns": [
         {
           "name": "app_id"
@@ -1160,7 +1160,7 @@
               "name": "journey_goal_rate",
               "type": "number",
               "label": "First-session goal rate",
-              "description": "New installs that reached the funnel's last main step in their first session / new installs with an observed first session. For Duck vs Bread: the first-session second-gunner rate.",
+              "description": "New installs that reached the funnel's last main step in their first session / new installs with an observed first session.",
               "sql": "${journey_goal_reached} / NULLIF(${journey_goal_cohort}, 0)"
             }
           ]
@@ -1265,7 +1265,7 @@
     },
     {
       "name": "encounter_pacing_daily",
-      "description": "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (level for Duck vs Bread), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts.",
+      "description": "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (for example level), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts.",
       "columns": [
         {
           "name": "app_id"
@@ -1278,7 +1278,7 @@
         },
         {
           "name": "segment",
-          "description": "Value of game_config.segment_key in the attempt context (for example the number of equipped gunners), or (all)."
+          "description": "Value of game_config.segment_key in the attempt context (for example the number of equipped weapons), or (all)."
         },
         {
           "name": "attempts",
@@ -1491,7 +1491,7 @@
     },
     {
       "name": "journey_by_attribution",
-      "description": "Journey funnel cohorts by acquisition source, network, campaign and creative: new installs with an observed first session, and those that reached the funnel's last main step in it. Summed over attribution they equal journey_funnel's goal rows. Puts the first-session goal rate (for Duck vs Bread, the second-gunner rate) next to each campaign and creative.",
+      "description": "Journey funnel cohorts by acquisition source, network, campaign and creative: new installs with an observed first session, and those that reached the funnel's last main step in it. Summed over attribution they equal journey_funnel's goal rows. Puts the first-session goal rate next to each campaign and creative.",
       "columns": [
         {
           "name": "app_id"
@@ -1538,7 +1538,7 @@
               "name": "acquired_goal_rate",
               "type": "number",
               "label": "First-session goal rate",
-              "description": "For Duck vs Bread: the first-session second-gunner rate of the installs from this source, campaign or creative.",
+              "description": "New installs from this source, campaign or creative that reached the goal in their first session / those installs.",
               "sql": "${acquired_goal} / NULLIF(${acquired_cohort}, 0)"
             }
           ]

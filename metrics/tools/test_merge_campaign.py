@@ -8,15 +8,15 @@ import merge_campaign as m  # noqa: E402
 HEADER = ",".join(m.FIELDS) + "\n"
 SEED = HEADER + "com.example.journey,1,shown,custom.campaign_shown,,,,\n"
 DVB = (HEADER
-       + "com.sixtysevenbits.duckvsbread,1,shown,custom.campaign_shown,,,,\n"
-       + "com.sixtysevenbits.duckvsbread,2,goal_completed,custom.crystal_rush_goal_complete,,,,value\n")
+       + "com.example.game,1,shown,custom.campaign_shown,,,,\n"
+       + "com.example.game,2,goal_completed,custom.event_goal_complete,,,,value\n")
 
 
 def test_adds_a_game_and_keeps_others():
     out, added, skipped = m.merge(SEED, DVB)
     assert (added, skipped) == (1, 0)
     assert "com.example.journey,1,shown" in out
-    assert "custom.crystal_rush_goal_complete,,,,value" in out
+    assert "custom.event_goal_complete,,,,value" in out
 
 
 def test_replaces_a_game_whole():

@@ -35,8 +35,8 @@ For each install cohort and step, the metrics layer SHALL report:
 - the median time from the previous step.
 
 #### Scenario: Out-of-order step
-- **WHEN** an install equips its second gunner before it opens the Guns screen, in its first session
-- **THEN** the equip does not count; the install reaches "second gunner equipped" only with a later equip event
+- **WHEN** an install equips its second weapon before it opens the Guns screen, in its first session
+- **THEN** the equip does not count; the install reaches "second weapon equipped" only with a later equip event
 
 #### Scenario: Step after the first session
 - **WHEN** an install first draws a gun in its second session

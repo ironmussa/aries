@@ -14,8 +14,8 @@ chartConfig:
   type: table
 contentType: chart
 description: >-
-  Clear rate per encounter (rows) by segment (columns): for Duck vs Bread, the number of
-  equipped gunners when the attempt started. Low rates with few gunners point at the
+  Clear rate per encounter (rows) by segment (columns): for example, the number of
+  equipped weapons when the attempt started. Low rates with few weapons point at the
   draw, merge and equip loop rather than combat pacing. Sweeps and resumed rounds are
   excluded.
 metricQuery:
@@ -36,7 +36,7 @@ metricQuery:
       fieldId: encounter_pacing_daily_encounter
   tableCalculations: []
   timezone: project_timezone
-name: Clear rate by equipped gunners
+name: Clear rate by equipped weapons
 pivotConfig:
   columns:
     - encounter_pacing_daily_segment

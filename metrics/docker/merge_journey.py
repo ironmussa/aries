@@ -1,6 +1,6 @@
 """Merges a deployment's journey funnels into the dbt journey_steps seed before a refresh.
 
-Journey funnels (ordered first-session steps such as "first draw → second gunner equipped")
+Journey funnels (ordered first-session steps such as "first draw → second weapon equipped")
 belong to each game, not to the Aries repository. A deployment passes its own with one of:
   ARIES_JOURNEY_FILE  path to a CSV file
   ARIES_JOURNEY_CSV   the CSV itself

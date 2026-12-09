@@ -9,8 +9,8 @@ HEADER = ",".join(m.FIELDS) + "\n"
 SEED = HEADER + "com.example.idle,opening_loop,1,first_attempt,attempt_start,,,,false\n"
 GAME = (HEADER
         + "com.game,opening_loop,1,game_ready,tech.load,phase,eq,boot,false\n"
-        + "com.game,opening_loop,2,second_gunner,custom.item_equip,item_kind,eq,guns,false\n"
-        + "com.game,opening_loop,2,second_gunner,custom.item_equip,equipped_count,gte,2,false\n"
+        + "com.game,opening_loop,2,second_weapon,custom.item_equip,item_kind,eq,guns,false\n"
+        + "com.game,opening_loop,2,second_weapon,custom.item_equip,equipped_count,gte,2,false\n"
         + "com.game,opening_loop,3,first_merge,item_change,reason,eq,merge,true\n")
 
 
@@ -18,7 +18,7 @@ def test_adds_a_game_funnel_and_keeps_others():
     out, added, skipped = m.merge(SEED, GAME)
     assert (added, skipped) == (1, 0)
     assert "com.example.idle,opening_loop,1,first_attempt" in out
-    assert "com.game,opening_loop,2,second_gunner,custom.item_equip,equipped_count,gte,2,false" in out
+    assert "com.game,opening_loop,2,second_weapon,custom.item_equip,equipped_count,gte,2,false" in out
 
 
 def test_replaces_a_funnel_whole():

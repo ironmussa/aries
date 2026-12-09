@@ -18,8 +18,7 @@ chartConfig:
 contentType: chart
 description: >-
   New installs that reached the last step of the opening loop in their first session /
-  new installs with an observed first session, by install day. For Duck vs Bread this
-  is the first-session second-gunner rate. Check cohort sizes in the steps table before
+  new installs with an observed first session, by install day. Check cohort sizes in the steps table before
   reading a single day.
 metricQuery:
   additionalMetrics: []

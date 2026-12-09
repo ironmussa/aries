@@ -1,7 +1,7 @@
 # Aries MCP server
 
 Lets an AI assistant (Claude Code, Codex, or any [MCP](https://modelcontextprotocol.io) client) answer questions about a game's Aries metrics. Questions look like these:
-- "How did Duck vs Bread do last week?"
+- "How did my game do last week?"
 - "Which campaign retains best?"
 - "Where do players stall?"
 

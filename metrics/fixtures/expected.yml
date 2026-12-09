@@ -65,27 +65,27 @@
 - {model: revenue_by_attribution, where: {activity_date: "2026-11-01", attribution_source: unknown}, expect: {dau: 6, ad_revenue: 0.051, purchase_revenue: 0}}
 
 # Journey funnel, app com.example.journey, cohort 2026-11-05 (P1-P5; P6 is inferred and excluded).
-# P1 completes in order; P2 clears Pick on its 2nd try but equips one gunner; P3 equips and merges
+# P1 completes in order; P2 clears Pick on its 2nd try but equips one weapon; P3 equips and merges
 # before Pick (out of order) and is killed mid-Pick; P4 plays Pick only in its 2nd session; P5 never boots.
 - {model: journey_funnel, where: {app_id: com.example.journey, step_index: 0}, expect: {step_name: first_open, installs_reached: 5, cohort_size: 5, conversion: 1.0, dropped_installs: null}}
 - {model: journey_funnel, where: {app_id: com.example.journey, step_index: 1}, expect: {step_name: game_ready, installs_reached: 4, previous_reached: 5, dropped_installs: 1, conversion: 0.8, step_conversion: 0.8, median_seconds_from_previous: 7.5}}
 - {model: journey_funnel, where: {app_id: com.example.journey, step_index: 2}, expect: {step_name: pick_entry, installs_reached: 3, dropped_installs: 1, step_conversion: 0.75, median_seconds_from_previous: 55.0, median_seconds_from_first_open: 60.0}}
 - {model: journey_funnel, where: {app_id: com.example.journey, step_index: 3}, expect: {step_name: pick_clear, installs_reached: 2, step_conversion: 0.6666666666666666, median_seconds_from_previous: 125.0}}
-- {model: journey_funnel, where: {app_id: com.example.journey, step_index: 4}, expect: {step_name: second_gunner, is_goal: true, installs_reached: 1, conversion: 0.2, step_conversion: 0.5, dropped_installs: 1, median_seconds_from_previous: 150.0, median_seconds_from_first_open: 300.0}}
+- {model: journey_funnel, where: {app_id: com.example.journey, step_index: 4}, expect: {step_name: second_weapon, is_goal: true, installs_reached: 1, conversion: 0.2, step_conversion: 0.5, dropped_installs: 1, median_seconds_from_previous: 150.0, median_seconds_from_first_open: 300.0}}
 - {model: journey_funnel, where: {app_id: com.example.journey, step_index: 5}, expect: {step_name: first_merge, follow_on: true, is_goal: false, installs_reached: 2, previous_reached: 5, conversion: 0.4, dropped_installs: null, median_seconds_from_previous: null, median_seconds_from_first_open: 220.0}}
 - {model: journey_progress, where: {install_id: inst-P2, step_index: 3}, expect: {seconds_from_previous: 160.0, seconds_from_first_open: 260.0}}
 - {model: journey_progress, where: {install_id: inst-P3, step_index: 5}, expect: {follow_on: true, seconds_from_first_open: 40.0}}
 # Cohort 11-01 of the first app: I1's attempts carry its second session's id, so only I2 and I3 count.
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 1}, expect: {installs_reached: 2, cohort_size: 10}}
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 3}, expect: {installs_reached: 0, dropped_installs: 1, conversion: 0.0}}
-- {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 1}, expect: {furthest_step_name: second_gunner, cohort_size: 1, retention: 1.0}}
+- {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 1}, expect: {furthest_step_name: second_weapon, cohort_size: 1, retention: 1.0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 1, day_n: 1}, expect: {retained_installs: 1}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 3, day_n: 1}, expect: {retained_installs: 0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 7}, expect: {retained_installs: null}}
 
 # Encounter pacing (encounter_key stage for the first app, level for the second).
 - {model: encounter_pacing_daily, where: {app_id: com.example.idle, activity_date: "2026-11-01"}, expect: {encounter: "3", segment: (all), attempts: 19, players: 3, wins: 4, timeouts: 14, quits: 1, unknown_outcomes: 0, first_attempts: 3, first_attempt_wins: 1, median_clear_seconds: 90.0, median_completion_at_timeout: 0.6, excluded_attempts: 0}}
-# Segment = equipped_count. P2's second try had 2 gunners; P1's D1 sweep and P4's resumed round are excluded.
+# Segment = equipped_count. P2's second try had 2 weapons; P1's D1 sweep and P4's resumed round are excluded.
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: pick_1_1, segment: "1"}, expect: {encounter: pick_1_1, attempts: 3, players: 3, wins: 1, timeouts: 1, unknown_outcomes: 1, first_attempts: 3, first_attempt_wins: 1, median_clear_seconds: 90.0, median_completion_at_timeout: 0.6, excluded_attempts: 0}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: pick_1_1, segment: "2"}, expect: {encounter: pick_1_1, attempts: 1, wins: 1, first_attempts: 0, median_clear_seconds: 60.0}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: adventure_1_1}, expect: {segment: "2", attempts: 0, first_attempts: 0, median_clear_seconds: null, excluded_attempts: 1}}
@@ -101,7 +101,7 @@
 - {model: economy_flows_daily, where: {currency_id: gold, direction: gain}, expect: {reason: combat, amount: 150.0, changes: 2, players: 2}}
 - {model: economy_flows_daily, where: {currency_id: gold, direction: spend}, expect: {reason: run_upgrade, amount: 60.0}}
 - {model: economy_flows_daily, where: {currency_id: gems}, expect: {currency_name: Diamonds, direction: gain, reason: pick_clear, amount: 5.0}}
-# P2's two Pick attempts had 1 and 2 gunners equipped: one encounter (level), not two contexts.
+# P2's two Pick attempts had 1 and 2 weapons equipped: one encounter (level), not two contexts.
 - {model: attempt_stall, where: {install_id: inst-P2}, expect: {context_key: pick_1_1, attempts: 2, stalled: false}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, encounter: mine_1_1, segment: "1"}, expect: {attempts: 1, unknown_outcomes: 1}}
 
@@ -111,13 +111,13 @@
 - {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-02", day_n: 7}, expect: {cohort_size: 5, revenue_per_install: 0.0, payers: 0}}
 - {model: cohort_revenue, where: {app_id: com.example.journey, day_n: 7}, expect: {cohort_size: 6, revenue_per_install: null}}
 
-# Live event crystal_rush_t1 on 11-05: 6 active installs; P1-P3 see it, P1-P2 open it and start a
+# Live event weekly_event_t1 on 11-05: 6 active installs; P1-P3 see it, P1-P2 open it and start a
 # Mine run, P1 finishes it and its goal (10 Diamonds).
-- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 1}, expect: {step_name: shown, players: 3, active_players: 6, reach: 0.5, previous_players: 6}}
-- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 2}, expect: {step_name: opened, players: 2, step_conversion: 0.6666666666666666}}
-- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 3}, expect: {players: 2, step_conversion: 1.0}}
-- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 4}, expect: {step_name: run_completed, players: 1, step_conversion: 0.5}}
-- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 5}, expect: {step_name: goal_completed, players: 1, amount: 10.0, reach: 0.16666666666666666}}
+- {model: campaign_funnel, where: {campaign_id: weekly_event_t1, step_index: 1}, expect: {step_name: shown, players: 3, active_players: 6, reach: 0.5, previous_players: 6}}
+- {model: campaign_funnel, where: {campaign_id: weekly_event_t1, step_index: 2}, expect: {step_name: opened, players: 2, step_conversion: 0.6666666666666666}}
+- {model: campaign_funnel, where: {campaign_id: weekly_event_t1, step_index: 3}, expect: {players: 2, step_conversion: 1.0}}
+- {model: campaign_funnel, where: {campaign_id: weekly_event_t1, step_index: 4}, expect: {step_name: run_completed, players: 1, step_conversion: 0.5}}
+- {model: campaign_funnel, where: {campaign_id: weekly_event_t1, step_index: 5}, expect: {step_name: goal_completed, players: 1, amount: 10.0, reach: 0.16666666666666666}}
 
 # Exchange rates: P1's BRL purchase on 11-05 uses the latest earlier BRL rate (11-01, 0.2): 9.90 BRL = 1.98 USD.
 - {model: revenue_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05"}, expect: {purchase_revenue: 1.98, payers: 1}}

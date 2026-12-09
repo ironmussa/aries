@@ -194,7 +194,7 @@ def build(broken: bool = False) -> list:
 def journey(events: list):
     """A second app whose first sessions exercise the journey funnel, encounter pacing and
     economy flows (cohort 2026-11-05, days the first app leaves empty). Its funnel mirrors
-    Duck vs Bread's opening loop: game ready, Pick entry, Pick clear, second gunner equipped,
+    an idle shooter's opening loop: game ready, Pick entry, Pick clear, second weapon equipped,
     and the first merge as a follow-on milestone."""
     t0 = DAY0 + timedelta(days=4)  # 2026-11-05 10:00 UTC
 
@@ -204,11 +204,11 @@ def journey(events: list):
     def boot(inst, s):
         inst.emit("tech.load", at(s), {"phase": "boot", "duration_ms": 1500})
 
-    def pick(inst, start, end=None, result="win", completion=None, day=0, attempt=1, gunners=1, level="pick_1_1", mode="pick", **extra):
-        # The context also says how many gunners were equipped (the pacing segment), and extra
+    def pick(inst, start, end=None, result="win", completion=None, day=0, attempt=1, weapons=1, level="pick_1_1", mode="pick", **extra):
+        # The context also says how many weapons were equipped (the pacing segment), and extra
         # keys such as entry_type or resumed (pacing exclusions); encounters group by level only.
         inst.attempt = f"{inst.id}-{mode}-{day}-{start}"
-        context = {"level": level, "mode": mode, "equipped_count": gunners, **extra}
+        context = {"level": level, "mode": mode, "equipped_count": weapons, **extra}
         inst.emit("attempt_start", at(start, day), {"context": {**context, "attempt": attempt}})
         if end is not None:
             props = {"result": result, "duration_ms": (end - start) * 1000, "context": context}
@@ -228,7 +228,7 @@ def journey(events: list):
         inst.emit("currency_change", at(s), {"currency_id": currency_id, "direction": direction, "amount": amount, "balance_after": balance, "reason": reason})
 
     def campaign(inst, s, name, **props):
-        inst.emit(f"custom.{name}", at(s), {"campaign_id": "crystal_rush_t1", "activity_mode": "mine", **props})
+        inst.emit(f"custom.{name}", at(s), {"campaign_id": "weekly_event_t1", "activity_mode": "mine", **props})
 
     def ad(inst, s, offered=True, rewarded=False):
         place = "double_reward"
@@ -252,36 +252,36 @@ def journey(events: list):
     merge(p[1], 400)
     # A purchase in BRL on 11-05: the only BRL rate is 11-01's (0.2), the latest before it.
     p[1].emit("purchase", at(405), {"product_id": "gems_990_brl", "product_type": "consumable", "price_micros": 9900000, "currency": "BRL", "transaction_ref": "GPA.P1", "validation": "local"})
-    # A live event (Crystal Rush) the same day: P1 sees it, opens it, finishes a run and its goal.
+    # A live event (a weekly event) the same day: P1 sees it, opens it, finishes a run and its goal.
     campaign(p[1], 410, "campaign_shown", remaining_seconds=86400)
     campaign(p[1], 415, "campaign_open", remaining_seconds=86395)
-    pick(p[1], 420, 470, level="mine_1_1", mode="mine", gunners=2, campaign_id="crystal_rush_t1", campaign_week=1)
-    campaign(p[1], 475, "crystal_rush_goal_complete", campaign_week=1, value=10)
+    pick(p[1], 420, 470, level="mine_1_1", mode="mine", weapons=2, campaign_id="weekly_event_t1", campaign_week=1)
+    campaign(p[1], 475, "event_goal_complete", campaign_week=1, value=10)
     ad(p[1], 480, rewarded=True)  # the session ends 20 s later: a post-ad exit
     p[1].session_end(at(500), 500)
     # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
     p[1].session_start(at(0, day=1))
-    pick(p[1], 5, 5, day=1, gunners=2, level="adventure_1_1", mode="adventure", entry_type="sweep")
+    pick(p[1], 5, 5, day=1, weapons=2, level="adventure_1_1", mode="adventure", entry_type="sweep")
     p[1].session_end(at(45, day=1), 45)
     p[1].session(3 + 4, 45)
 
-    # P2 times out once (60% done), clears on the second try, but equips only one gunner.
+    # P2 times out once (60% done), clears on the second try, but equips only one weapon.
     p[2].session_start(at(0), first_open=True)
     boot(p[2], 10)
     p[2].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_b"})
     pick(p[2], 100, 190, result="timeout", completion=0.6)
-    pick(p[2], 200, 260, attempt=2, gunners=2)
+    pick(p[2], 200, 260, attempt=2, weapons=2)
     currency(p[2], 265, "gold", "gain", 50, 50, "combat")
     currency(p[2], 266, "gems", "gain", 5, 5, "pick_clear")
     equip(p[2], 300, 1)
     # P2 opens the event and starts a run that never ends.
     campaign(p[2], 310, "campaign_shown", remaining_seconds=86000)
     campaign(p[2], 315, "campaign_open", remaining_seconds=85995)
-    pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="crystal_rush_t1", campaign_week=1)
+    pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="weekly_event_t1", campaign_week=1)
     ad(p[2], 330)  # no verified reward; the session ends 70 s later: stayed
     p[2].session_end(at(400), 400)
 
-    # P3 equips a second gunner and merges before entering Pick (out of order), then the app is
+    # P3 equips a second weapon and merges before entering Pick (out of order), then the app is
     # killed mid-Pick: the attempt has no end (unknown outcome) and the session no end.
     p[3].session_start(at(0), first_open=True)
     boot(p[3], 5)

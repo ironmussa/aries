@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign (for example Crystal Rush), and the rewards paid.
+description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign (for example a weekly event), and the rewards paid.
 filters:
   dimensions: []
   metrics: []

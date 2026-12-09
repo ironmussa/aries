@@ -10,9 +10,9 @@ The starter dashboard answers generic questions: retention, tutorial steps, stal
 4. Did the live event reach players?
 5. Is paid acquisition paying back?
 
-For Duck vs Bread, the first and most useful question is about the opening loop: **how many new players equip their second gunner in their first session, and where do the rest drop off?** The game's measurement contract (`design/analytics/player-journey.md` in `67Bits/GZ-10-26`) defines that funnel:
+For the reference adopter (an idle/merge shooter), the first and most useful question is about the opening loop: **how many new players equip their second weapon in their first session, and where do the rest drop off?** The game's measurement contract (its own analytics design document) defines that funnel:
 
-first open → game ready → first Power upgrade → Pick entry → Pick clear → Guns opened → first draw → second gunner equipped
+first open → game ready → first Power upgrade → Pick entry → Pick clear → Guns opened → first draw → second weapon equipped
 
 The first successful merge is a follow-on milestone. The `onboarding_step` funnel cannot answer this question:
 - it counts tutorial screens, not the game actions behind them;
@@ -31,7 +31,7 @@ So design has no specific place to investigate when retention changes.
 
   Follow-on milestones are measured in the same window, without order. Like catalogs, a deployment supplies its game's funnels without changing this repository.
 - **Retention by journey outcome.** D1/D7/D30 split by how far each install got in the funnel. This links a drop-off to the retention it costs.
-- **Encounter pacing.** Per encounter (a configurable `context` key, `level` for Duck vs Bread) and day:
+- **Encounter pacing.** Per encounter (a configurable `context` key, `level` for the reference adopter) and day:
   - attempts and distinct players;
   - first-attempt clear rate;
   - wins, fails, timeouts and quits;
@@ -61,7 +61,7 @@ The capability comes from the in-progress change `reference-implementation-archi
   - The fixture is extended, with hand-computed expected values.
 - **Deployment:** `ARIES_JOURNEY_CSV` / `ARIES_JOURNEY_FILE` merge a game's funnels into the seed before every refresh, like `ARIES_CATALOG_CSV`.
 - **Lightdash:** a new dashboard and seven charts in the starter space.
-- **Duck vs Bread:** no code change for dashboard 1; its funnel lives in a CSV the deployment passes. Instrumentation gaps that limit the other dashboards are listed in `design.md`.
+- **the reference adopter:** no code change for dashboard 1; its funnel lives in a CSV the deployment passes. Instrumentation gaps that limit the other dashboards are listed in `design.md`.
 - **Spec and collector:** no change. Every input is a v0.1 core event or a `custom.*` event already sent.
 - **Out of scope:**
   - Predicted D90 value, until enough mature cohorts exist to measure forecast error.

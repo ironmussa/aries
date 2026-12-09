@@ -4,7 +4,7 @@
 
 - The metrics layer (`metrics/`) is a dbt package that gives identical results on ClickHouse and DuckDB. Each model's formula is in `models/core/schema.yml`, and Lightdash content ships as code in `metrics/lightdash/`.
 - Per-game behaviour already comes from seeds that deployments extend: `catalog` (through `ARIES_CATALOG_CSV`) and `game_config`.
-- **What Duck vs Bread sends today** (`docs/reference/duck-vs-bread-mapping.md`):
+- **What the reference adopter sends today** (the adopter's mapping document, in its own repository):
   - core events for sessions, boot, attempts, currency, merges, ads and purchases;
   - every other game event as `custom.<name>`, with its scalar parameters at the top level of `properties`. This includes `screen_view`, `run_upgrade`, `item_draw` and `item_equip`.
 - **Sessions:** the SDK ends a session after 30 minutes in the background, so a fullscreen ad does not split it. The first session is the session of the `first_open` `session_start`.
@@ -12,10 +12,10 @@
 ## Goals / Non-Goals
 
 **Goals:**
-- Answer "how many new players equip their second gunner in their first session, and where do the rest drop off" with:
+- Answer "how many new players equip their second weapon in their first session, and where do the rest drop off" with:
   - counts, shares and time between steps;
   - per install cohort;
-  - with no Duck vs Bread logic in this repository.
+  - with no game-specific logic in this repository.
 - Tie the funnel to retention, so a retention change can be traced to a step.
 - Give designers encounter and economy views that separate onboarding, pacing, upgrade cost and collection problems.
 
@@ -53,17 +53,17 @@ Without recursive CTEs (not portable between engines), the chain is unrolled in 
 A step with `follow_on` true is reached when any matching event occurs in the first session after first open. It is reported with its time from first open, and it does not break the chain.
 
 **5. Encounters are grouped by a configured context key.**
-Duck vs Bread's `attempt_start` context includes a process-local `attempt` counter that `attempt_end` does not have. Grouping by the full context JSON would split an encounter in two.
-- `game_config.encounter_key` names the key that identifies an encounter (`level` for Duck vs Bread).
+The reference adopter's `attempt_start` context includes a process-local `attempt` counter that `attempt_end` does not have. Grouping by the full context JSON would split an encounter in two.
+- `game_config.encounter_key` names the key that identifies an encounter (`level` for the reference adopter).
 - When it is empty, the full context JSON is used, as `stall_summary` already does.
 - Attempts are joined from start to end by `attempt_id`. A start with no end has an **unknown** outcome: it is right-censored, never counted as a quit or a failure.
 
 **6. Medians are daily.**
 Like `sessions_daily`, the median clear time and the median time between steps are computed per day or cohort. Over several days, Lightdash shows their average. Counts and shares are always computed from summed numerators and denominators.
 
-## Duck vs Bread funnel
+## The reference adopter's funnel
 
-This is the CSV that the Duck vs Bread deployment passes as `ARIES_JOURNEY_CSV`. A copy is kept in `docs/reference/duck-vs-bread-journey.csv`.
+This is the CSV that the reference adopter's deployment passes as `ARIES_JOURNEY_CSV`. A copy is kept in the adopter's `journey.csv` (in its own repository).
 
 | # | Step | Aries event | Conditions |
 |---|---|---|---|
@@ -73,22 +73,22 @@ This is the CSV that the Duck vs Bread deployment passes as `ARIES_JOURNEY_CSV`.
 | 4 | Pick clear | `attempt_end` | `mode` eq `pick`, `result` eq `win` |
 | 5 | Guns opened | `custom.screen_view` | `screen_name` eq `guns` |
 | 6 | first draw | `custom.item_draw` | `item_kind` eq `guns` |
-| 7 | second gunner equipped | `custom.item_equip` | `item_kind` eq `guns`, `equipped_count` gte 2 |
+| 7 | second weapon equipped | `custom.item_equip` | `item_kind` eq `guns`, `equipped_count` gte 2 |
 | follow-on | first merge | `item_change` | `reason` eq `merge`, `item_type` eq `guns` |
 
 ## Data readiness for the five views
 
 | View | Buildable now | Blocked on | Unblocked by |
 |---|---|---|---|
-| 1. Gameplay and retention | Funnel, retention by outcome, encounter pacing, economy flows | Clear rate by equipped gunner count: `equipped_count` is not on attempt events | Duck vs Bread adds `equipped_count` to the `level_start`/`level_end` context |
+| 1. Gameplay and retention | Funnel, retention by outcome, encounter pacing, economy flows | Clear rate by equipped weapon count: `equipped_count` is not on attempt events | The reference adopter adds `equipped_count` to the `level_start`/`level_end` context |
 | 2. Player value | Ad revenue per DAU, D7/D30 realized revenue per install (ads and purchases) | Payer conversion: purchases are validated locally and not reconciled; predicted D90 | `purchaseValidation: server`; enough mature cohorts |
 | 3. Ads and offers | Requests (`ad_offer`), impressions and verified rewards (`ad_reward`) per placement; impressions per DAU | Rewards granted: `reward_claim` arrives as `custom.reward_claim` with no shared placement key. Impression placements are MAX placements, not the game's. Post-ad exit rate. Offer conversion: no `offer_shown` | Map MAX placements to game placements in the catalog; send `offer_shown` from `item_draw_offer` and store screens |
 | 4. LiveOps and remote config | — | No event exposure, entry or goal events; no `experiment_exposure`; no config version | Game events for event view, entry and goal; `experiment_exposure` from Remote Config activation |
-| 5. Acquisition and creatives | Installs, retention, revenue and second-gunner rate by network and campaign (attribution exists) | Spend, ad impressions, CPI, IPM and ROAS: no cost data | A separate ad-spend ingestion change |
+| 5. Acquisition and creatives | Installs, retention, revenue and second-weapon rate by network and campaign (attribution exists) | Spend, ad impressions, CPI, IPM and ROAS: no cost data | A separate ad-spend ingestion change |
 
 ## Risks / Trade-offs
 
 - **[Consent bias]** Only installs with analytics consent are observed, as in Firebase. → Dashboard descriptions say "consented installs".
-- **[A seed that does not match the game]** A wrong event or property name gives a funnel that silently stops at that step. → Each step shows its count. `journey_steps` rows are validated: known operator, contiguous indexes, consistent names. The Duck vs Bread CSV is reviewed against the game's event schema.
-- **[Steps whose `context` is not on the event]** Duck vs Bread puts `mode` in the attempt context, so Pick steps work. A game that omits it gets 0 at that step, which is visible.
+- **[A seed that does not match the game]** A wrong event or property name gives a funnel that silently stops at that step. → Each step shows its count. `journey_steps` rows are validated: known operator, contiguous indexes, consistent names. The the reference adopter CSV is reviewed against the game's event schema.
+- **[Steps whose `context` is not on the event]** the reference adopter puts `mode` in the attempt context, so Pick steps work. A game that omits it gets 0 at that step, which is visible.
 - **[Daily medians]** An average of daily medians is not an exact multi-day median. → The per-install `journey_progress` table keeps the exact values for ad-hoc queries.
