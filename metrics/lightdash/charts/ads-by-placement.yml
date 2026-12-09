@@ -15,7 +15,8 @@ chartConfig:
 contentType: chart
 description: >-
   Per placement and format: accepted offers, impressions, verified rewards, the share
-  of impressions with a verified reward, and the post-ad exit rate (session ended within
+  of impressions with a verified reward, rewards the game confirmed it gave and the
+  delivery rate (granted / verified), and the post-ad exit rate (session ended within
   60 s, over impressions with an observed follow-up; unknown follow-ups are shown apart).
   Separates an availability problem (offers without impressions), a reward problem
   (impressions without verified rewards) and players leaving after ads.
@@ -34,6 +35,8 @@ metricQuery:
     - ad_placement_funnel_daily_ads_impressions
     - ad_placement_funnel_daily_ads_rewards
     - ad_placement_funnel_daily_ads_reward_rate
+    - ad_placement_funnel_daily_ads_granted
+    - ad_placement_funnel_daily_ads_delivery_rate
     - ad_placement_funnel_daily_ads_exit_rate
     - ad_placement_funnel_daily_ads_unknown
   sorts:
@@ -52,6 +55,8 @@ tableConfig:
     - ad_placement_funnel_daily_ads_impressions
     - ad_placement_funnel_daily_ads_rewards
     - ad_placement_funnel_daily_ads_reward_rate
+    - ad_placement_funnel_daily_ads_granted
+    - ad_placement_funnel_daily_ads_delivery_rate
     - ad_placement_funnel_daily_ads_exit_rate
     - ad_placement_funnel_daily_ads_unknown
 tableName: ad_placement_funnel_daily

@@ -37,7 +37,7 @@ def main():
 
         (project / "seeds" / "catalog.csv").write_text((project / "seeds" / "catalog.csv").read_text().replace("Shotgun T4", "Heavy Shotgun"))
         # The stall threshold comes from the deployment (ARIES_GAME_CONFIG_CSV), not from the repository.
-        game_config = "app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key\ncom.example.idle,1,stage,,,\n"
+        game_config = "app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success\ncom.example.idle,1,stage,,,,,\n"
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": game_config}, check=True, capture_output=True)
         game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"

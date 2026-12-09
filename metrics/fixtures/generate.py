@@ -237,6 +237,8 @@ def journey(events: list):
         inst.emit("ad_impression", at(s), {"format": "rewarded", "placement": place, "network": "applovin", "revenue": 0.02, "revenue_currency": "USD", "revenue_precision": "estimated"})
         if rewarded:
             inst.emit("ad_reward", at(s + 1), {"placement": place, "verification": "client"})
+            # The game confirms it gave the reward (game_config.ad_grant_event).
+            inst.emit("custom.reward_claim", at(s + 2), {"placement": place, "success": 1})
 
     p = {n: Install(f"inst-P{n}", events, JOURNEY_APP) for n in range(1, 7)}
 
@@ -279,6 +281,7 @@ def journey(events: list):
     campaign(p[2], 315, "campaign_open", remaining_seconds=85995)
     pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="weekly_event_t1", campaign_week=1)
     ad(p[2], 330)  # no verified reward; the session ends 70 s later: stayed
+    p[2].emit("custom.reward_claim", at(332), {"placement": "double_reward", "success": 0})  # a failed grant: not counted
     p[2].session_end(at(400), 400)
 
     # P3 equips a second weapon and merges before entering Pick (out of order), then the app is

@@ -47,7 +47,8 @@
 ## 4. Dashboard 2: player value
 
 - [x] 4.1 `cohort_revenue`: realized ad and purchase revenue per install through D1–D30 / original cohort size, empty until the day has ended; payer conversion (local and server-validated); ad revenue per daily active player in `revenue_daily`. Dashboard *Player value*. Verify: fixture expectations on both engines.
-- [ ] 4.2 Switch the payer-conversion view to server-validated purchases once the reference adopter sends `purchaseValidation: server` (the `payers_server` column is ready).
+- [x] 4.2 Switch the payer-conversion view to server-validated purchases once the reference adopter sends `purchaseValidation: server` (the `payers_server` column is ready).
+  Closed: the game's owner chose app-side purchase verification for the first version, so `local` revenue is the intended source. `payers_server` stays ready for a later switch.
 - [ ] 4.3 Predicted D90 value, once enough mature cohorts exist to report its error against actuals.
 
 - [x] 4.4 Exchange rates: the metrics job refreshes `exchange_rates` with the ECB reference rates before every run (plus `ARIES_EXCHANGE_RATES_CSV`), and purchases use the latest rate on or before their day. Verify: `tools/test_fetch_exchange_rates.py` offline, and a fixture purchase dated after its only rate.
@@ -55,13 +56,16 @@
 ## 5. Dashboard 3: ads and offers
 
 - [x] 5.0 `ad_placement_funnel_daily`: accepted offers, impressions and verified rewards per placement, and the 60-second post-ad exit rate (exited / (exited + stayed); unknown follow-ups reported apart). Dashboard *Ads and offers*, with ad fatigue. Verify: fixture expectations for each follow-up outcome on both engines.
-- [ ] 5.1 Map MAX placements to the game's placements (catalog `kind` `placement`), so requests (`ad_offer`), impressions and verified rewards (`ad_reward`) can join per placement.
-- [ ] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
+- [x] 5.1 Map MAX placements to the game's placements (catalog `kind` `placement`), so requests (`ad_offer`), impressions and verified rewards (`ad_reward`) can join per placement.
+  Closed, not needed: the game passes its own placement to MAX, so offers, impressions and rewards already share placement names. Only banners report their ad unit id.
+- [x] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
+  Done: `game_config.ad_grant_event` and `ad_grant_success` name the game's grant event and success condition. `ad_placement_funnel_daily.rewards_granted` and the reward delivery rate (granted / verified) are in *Ads and offers*.
 - [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` for real-money offers. The reference adopter shows them in the store panels and the VIP pass popup (`showOffer`), which emit no telemetry today. A new game event also reaches Firebase and ByteBrew (native allowlist), so it needs the owner's approval. `item_draw_offer` is a virtual-currency offer, not an `offer_shown`.
 
 ## 6. Dashboard 4: LiveOps and remote config
 
-- [ ] 6.1 Live events: the reference adopter already sends `campaign_shown`, `campaign_open` and `event_goal_complete` (as `custom.*`, with `campaign_id`). Still missing: a reward-claim event per campaign, and `experiment_exposure` from Remote Config activation.
+- [x] 6.1 Live events: the reference adopter already sends `campaign_shown`, `campaign_open` and `event_goal_complete` (as `custom.*`, with `campaign_id`). Still missing: a reward-claim event per campaign, and `experiment_exposure` from Remote Config activation.
+  Closed: live-event goals are paid when the run is claimed, so a completed goal is a paid reward and claim rate does not apply. No A/B tests are planned, so `experiment_exposure` is not needed now.
 - [x] 6.2 `campaign_funnel` (seed `campaign_steps`, `ARIES_CAMPAIGN_CSV`): reach (share of active players), entry, runs, goal completion and rewards paid per campaign; dashboard *Live events*. Claim rate and config adoption remain open: they need a reward-claim event and the active config version.
 
 ## 7. Dashboard 5: acquisition and creatives

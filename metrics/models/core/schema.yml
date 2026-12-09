@@ -746,7 +746,7 @@ models:
       - name: refreshed_at
 
   - name: ad_placement_funnel_daily
-    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), paid impressions (ad_impression), verified rewards (ad_reward), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
+    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
     columns:
       - name: app_id
       - name: activity_date
@@ -768,6 +768,12 @@ models:
           metrics:
             ads_rewards: {type: sum, label: Rewards verified}
             ads_reward_rate: {type: number, label: Verified rewards / impressions, format: percent, sql: "${ads_rewards} / NULLIF(${ads_impressions}, 0)"}
+      - name: rewards_granted
+        description: "Rewards the game confirmed it gave (game_config.ad_grant_event meeting ad_grant_success). 0 when the game sends no such event."
+        meta:
+          metrics:
+            ads_granted: {type: sum, label: Rewards granted}
+            ads_delivery_rate: {type: number, label: Reward delivery rate, format: percent, sql: "${ads_granted} / NULLIF(${ads_rewards}, 0)", description: "Rewards granted / ads verified. Below 100% means players watched and verified ads but did not get the reward."}
       - name: viewers
       - name: exited_60s
         meta:
