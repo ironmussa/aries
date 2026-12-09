@@ -118,3 +118,13 @@
 - {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 3}, expect: {players: 2, step_conversion: 1.0}}
 - {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 4}, expect: {step_name: run_completed, players: 1, step_conversion: 0.5}}
 - {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 5}, expect: {step_name: goal_completed, players: 1, amount: 10.0, reach: 0.16666666666666666}}
+
+# Exchange rates: P1's BRL purchase on 11-05 uses the latest earlier BRL rate (11-01, 0.2): 9.90 BRL = 1.98 USD.
+- {model: revenue_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05"}, expect: {purchase_revenue: 1.98, payers: 1}}
+- {model: cohort_revenue, where: {app_id: com.example.journey, day_n: 1}, expect: {ad_revenue: 0.06, purchase_revenue: 1.98, payers: 1, revenue_per_install: 0.34}}
+
+# Ads funnel on 11-05 (placement double_reward): P1 and P2 accept an offer; P1-P3 see an impression;
+# P1's reward is verified. After the impression P1's session ends in 20 s (exit), P2's in 70 s
+# (stayed); nothing follows P3's (unknown).
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, impressions: 3, rewards_verified: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2}, expect: {impressions: 9, offers_accepted: 0}}

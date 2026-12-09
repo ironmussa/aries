@@ -1,0 +1,38 @@
+contentType: dashboard
+description: Dashboard 3. Do ads work? Offers, impressions, verified rewards and post-ad exits per placement, impressions per active player, and ad fatigue.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Ads and offers
+ownerEmail: admin@example.com
+slug: ads-and-offers
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+  - h: 9
+    properties:
+      chartName: Ads by placement
+      chartSlug: ads-by-placement
+      hideTitle: false
+      title: Ads by placement
+    tabSlug: null
+    tileSlug: ads-by-placement
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 0
+  - h: 9
+    properties:
+      chartName: Ad fatigue
+      chartSlug: ad-fatigue
+      hideTitle: false
+      title: Next-day churn by ads seen (ad fatigue)
+    tabSlug: null
+    tileSlug: ad-fatigue
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 9
+verification: null
+version: 1

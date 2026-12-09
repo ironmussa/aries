@@ -1,0 +1,59 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#E03131"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: ad_placement_funnel_daily_ads_exit_rate
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per placement and format: accepted offers, impressions, verified rewards, the share
+  of impressions with a verified reward, and the post-ad exit rate (session ended within
+  60 s, over impressions with an observed follow-up; unknown follow-ups are shown apart).
+  Separates an availability problem (offers without impressions), a reward problem
+  (impressions without verified rewards) and players leaving after ads.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - ad_placement_funnel_daily_placement_name
+    - ad_placement_funnel_daily_format
+  exploreName: ad_placement_funnel_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - ad_placement_funnel_daily_ads_offers
+    - ad_placement_funnel_daily_ads_impressions
+    - ad_placement_funnel_daily_ads_rewards
+    - ad_placement_funnel_daily_ads_reward_rate
+    - ad_placement_funnel_daily_ads_exit_rate
+    - ad_placement_funnel_daily_ads_unknown
+  sorts:
+    - descending: true
+      fieldId: ad_placement_funnel_daily_ads_impressions
+  tableCalculations: []
+  timezone: project_timezone
+name: Ads by placement
+slug: ads-by-placement
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - ad_placement_funnel_daily_placement_name
+    - ad_placement_funnel_daily_format
+    - ad_placement_funnel_daily_ads_offers
+    - ad_placement_funnel_daily_ads_impressions
+    - ad_placement_funnel_daily_ads_rewards
+    - ad_placement_funnel_daily_ads_reward_rate
+    - ad_placement_funnel_daily_ads_exit_rate
+    - ad_placement_funnel_daily_ads_unknown
+tableName: ad_placement_funnel_daily
+verification: null
+version: 1

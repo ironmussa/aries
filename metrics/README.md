@@ -14,6 +14,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `attempts_daily`, `attempt_results_daily` | Attempts per user; result distribution |
 | `attempt_stall`, `stall_summary` | Installs stalled in an encounter (no improvement in their last N attempts); the encounter is `encounter_key`, or the whole context |
 | `ads_daily`, `ad_placements_daily` | Impressions per user, ad revenue, per placement |
+| `ad_placement_funnel_daily` | Per placement: accepted offers, impressions, verified rewards, and post-ad exits (session ended within 60 s; unknown follow-ups apart) |
 | `ad_fatigue` | Next-day churn by number of rewarded and interstitial impressions |
 | `revenue_daily` | Ad and purchase revenue (USD), ARPDAU, payer conversion; `*_server` columns for server-validated purchases only |
 | `event_loss_daily` | Share of events lost, from gaps in `seq` |
@@ -38,7 +39,7 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
 | `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels, and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
-| `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1) |
+| `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1). Before every run the job refreshes it with the ECB's reference rates (about 30 currencies, last 400 days), plus the deployment's own rates for other currencies from `ARIES_EXCHANGE_RATES_CSV` or `ARIES_EXCHANGE_RATES_FILE` (`rate_date,currency,usd_rate`). A purchase uses the latest rate on or before its day. Without network the previous rates are kept. |
 
 ## Journey funnels
 

@@ -67,6 +67,7 @@ Reference other services through Railway's private domains (`<service>.railway.i
 | `LIGHTDASH_CLICKHOUSE_USER` / `LIGHTDASH_CLICKHOUSE_PASSWORD` | `lightdash` and its password |
 | `ARIES_CATALOG_CSV` | Optional: the game's display-name catalog, as CSV (see `metrics/README.md`) |
 | `ARIES_JOURNEY_CSV` | Optional: the game's journey funnels, as CSV (see "Journey funnels" in `metrics/README.md`) |
+| `ARIES_EXCHANGE_RATES_CSV` | Optional: USD rates (`rate_date,currency,usd_rate`) for purchase currencies the ECB does not publish, such as COP or ARS |
 | `ARIES_CAMPAIGN_CSV` | Optional: the game's live-event steps, as CSV (see `campaign_steps.csv` in `metrics/README.md`) |
 | `ARIES_GAME_CONFIG_CSV` | Optional: the game's metric settings (stall threshold, encounter key, pacing segment and exclusions), as CSV (see `game_config.csv` in `metrics/README.md`) |
 

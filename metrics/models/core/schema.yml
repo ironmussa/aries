@@ -744,3 +744,42 @@ models:
           metrics:
             campaign_reach: {type: number, label: Share of active players, format: percent, sql: "${campaign_players} / NULLIF(${campaign_active}, 0)"}
       - name: refreshed_at
+
+  - name: ad_placement_funnel_daily
+    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), paid impressions (ad_impression), verified rewards (ad_reward), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: placement
+      - name: placement_name
+        description: Display name from the catalog.
+      - name: format
+      - name: offers_accepted
+        meta:
+          metrics:
+            ads_offers: {type: sum, label: Offers accepted}
+      - name: impressions
+        meta:
+          metrics:
+            ads_impressions: {type: sum, label: Impressions}
+      - name: rewards_verified
+        meta:
+          metrics:
+            ads_rewards: {type: sum, label: Rewards verified}
+            ads_reward_rate: {type: number, label: Verified rewards / impressions, format: percent, sql: "${ads_rewards} / NULLIF(${ads_impressions}, 0)"}
+      - name: viewers
+      - name: exited_60s
+        meta:
+          metrics:
+            ads_exited: {type: sum, label: Exits within 60 s}
+            ads_exit_rate: {type: number, label: Post-ad exit rate (60 s), format: percent, sql: "${ads_exited} / NULLIF(${ads_exited} + ${ads_stayed}, 0)", description: "Impressions followed by the end of the session within 60 s / impressions with an observed follow-up."}
+      - name: stayed_60s
+        meta:
+          metrics:
+            ads_stayed: {type: sum, label: Stayed past 60 s}
+      - name: unknown_follow_up
+        meta:
+          metrics:
+            ads_unknown: {type: sum, label: Unknown follow-up}
+      - name: refreshed_at

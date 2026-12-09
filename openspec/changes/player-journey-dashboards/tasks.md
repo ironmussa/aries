@@ -40,7 +40,7 @@
 
   Still open:
   - a signed release build (no upload keystore on the build machine);
-  - `dq_purchase_fx_available` reports a purchase whose currency has no rate in `exchange_rates.csv`, so its revenue is missing from USD totals.
+  - `dq_purchase_fx_available` reported a purchase without a USD rate: the seed only held the fixture's BRL rate. Fixed by task 4.4.
 - [x] 3.5 Duck vs Bread (`pixijs-migration`): the Aries translator adds `entry_type`, `resumed`, `equipped_count` and `campaign_id`/`campaign_week` to the attempt context. `attempt_stall` groups by `encounter_key`, so these keys do not split an encounter. Verify: the game's `tests/aries-telemetry.test.mjs` checks the context and conformance; a fixture install with different gunner counts keeps one stall context.
 - [x] 3.6 Pacing segments and exclusions: `game_config.segment_key` splits `encounter_pacing_daily` (by equipped gunners), and `pacing_exclude` leaves out matching attempts (sweeps, resumed rounds) and counts them in `excluded_attempts`. `ARIES_GAME_CONFIG_CSV` passes a game's settings, and seeds are recreated on every refresh so new columns never break an existing deployment. Chart *Clear rate by equipped gunners*. Verify: fixture cases for segments and both exclusions, `tools/test_merge_game_config.py`, a scenario check that sets the stall threshold through the variable, and the full CI on a database from the previous version.
 
@@ -50,11 +50,13 @@
 - [ ] 4.2 Switch the payer-conversion view to server-validated purchases once Duck vs Bread sends `purchaseValidation: server` (the `payers_server` column is ready).
 - [ ] 4.3 Predicted D90 value, once enough mature cohorts exist to report its error against actuals.
 
+- [x] 4.4 Exchange rates: the metrics job refreshes `exchange_rates` with the ECB reference rates before every run (plus `ARIES_EXCHANGE_RATES_CSV`), and purchases use the latest rate on or before their day. Verify: `tools/test_fetch_exchange_rates.py` offline, and a fixture purchase dated after its only rate.
+
 ## 5. Dashboard 3: ads and offers
 
+- [x] 5.0 `ad_placement_funnel_daily`: accepted offers, impressions and verified rewards per placement, and the 60-second post-ad exit rate (exited / (exited + stayed); unknown follow-ups reported apart). Dashboard *Ads and offers*, with ad fatigue. Verify: fixture expectations for each follow-up outcome on both engines.
 - [ ] 5.1 Map MAX placements to the game's placements (catalog `kind` `placement`), so requests (`ad_offer`), impressions and verified rewards (`ad_reward`) can join per placement.
 - [ ] 5.2 Count rewards granted: either send `reward_claim` as `ad_reward` with a grant outcome (a spec change), or map `custom.reward_claim` by placement. Then reward delivery rate = granted / verified.
-- [ ] 5.3 60-second post-ad exit rate: eligible impressions followed by `session_end` within 60 s / impressions with observable follow-up; unknown follow-up is reported separately.
 - [ ] 5.4 Offer conversion (unique buyers / unique eligible viewers): needs `offer_shown` from the game (`item_draw_offer`, store screens).
 
 ## 6. Dashboard 4: LiveOps and remote config

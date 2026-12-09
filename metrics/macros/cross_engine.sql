@@ -72,3 +72,8 @@
 {% macro split_part(s, delim, n) %}{{ return(adapter.dispatch('split_part', 'aries_metrics')(s, delim, n)) }}{% endmacro %}
 {% macro clickhouse__split_part(s, delim, n) %}arrayElement(splitByChar('{{ delim }}', {{ s }}), {{ n }}){% endmacro %}
 {% macro default__split_part(s, delim, n) %}split_part({{ s }}, '{{ delim }}', {{ n }}){% endmacro %}
+
+{#- Whole days from date a to date b (b - a). -#}
+{% macro days_between(a, b) %}{{ return(adapter.dispatch('days_between', 'aries_metrics')(a, b)) }}{% endmacro %}
+{% macro clickhouse__days_between(a, b) %}dateDiff('day', {{ a }}, {{ b }}){% endmacro %}
+{% macro default__days_between(a, b) %}date_diff('day', {{ a }}, {{ b }}){% endmacro %}

@@ -85,6 +85,8 @@ refresh() {
   python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
   python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
   python3 /app/docker/merge_campaign.py /app/seeds/campaign_steps.csv || true
+  # Daily USD rates: ECB reference rates plus the deployment's own (ARIES_EXCHANGE_RATES_CSV).
+  python3 /app/docker/fetch_exchange_rates.py /app/seeds/exchange_rates.csv || true
   # Seeds are small: recreate them every run, so a new seed column (a game_config setting)
   # never meets the table created by an older version.
   echo "$(date -u +%FT%TZ) dbt seed"
@@ -130,6 +132,7 @@ case "$MODE" in
     python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
     python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
     python3 /app/docker/merge_campaign.py /app/seeds/campaign_steps.csv || true
+    python3 /app/docker/fetch_exchange_rates.py /app/seeds/exchange_rates.csv || true
     dbt seed --full-refresh --profiles-dir . --target "$ARIES_DBT_TARGET"
     dbt build --profiles-dir . --target "$ARIES_DBT_TARGET"
     create_project
