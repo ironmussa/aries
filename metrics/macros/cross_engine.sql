@@ -77,3 +77,8 @@
 {% macro days_between(a, b) %}{{ return(adapter.dispatch('days_between', 'aries_metrics')(a, b)) }}{% endmacro %}
 {% macro clickhouse__days_between(a, b) %}dateDiff('day', {{ a }}, {{ b }}){% endmacro %}
 {% macro default__days_between(a, b) %}date_diff('day', {{ a }}, {{ b }}){% endmacro %}
+
+{#- True when text h contains text n. -#}
+{% macro contains_text(h, n) %}{{ return(adapter.dispatch('contains_text', 'aries_metrics')(h, n)) }}{% endmacro %}
+{% macro clickhouse__contains_text(h, n) %}(position({{ h }}, {{ n }}) > 0){% endmacro %}
+{% macro default__contains_text(h, n) %}(strpos({{ h }}, {{ n }}) > 0){% endmacro %}

@@ -841,3 +841,28 @@ models:
             acq_cohort_r30: {type: sum, sql: "case when ${TABLE}.revenue_d30 is not null then ${TABLE}.installs end", label: Installs with D30 finished (revenue), hidden: true}
             acq_revenue_per_install_d30: {type: number, label: D30 revenue per install (USD), format: usd, sql: "${acq_revenue_d30} / NULLIF(${acq_cohort_r30}, 0)"}
       - name: refreshed_at
+
+  - name: offer_conversion_daily
+    description: "Real-money offers (offer_shown) per offer and UTC day of first view: distinct installs that saw the offer (viewers) and those that bought one of its products, with a validated purchase within offer_window_hours (default 24) of that first view (buyers), with that revenue in USD. Conversion = buyers / viewers. Few viewers means a visibility problem; few buyers among viewers means the offer does not convince."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: offer_id
+        description: The offer as the game names it (for example the store panel or popup that showed it).
+      - name: viewers
+        meta:
+          metrics:
+            offer_viewers: {type: sum, label: Viewers}
+      - name: buyers
+        meta:
+          metrics:
+            offer_buyers: {type: sum, label: Buyers}
+            offer_conversion_rate: {type: number, label: Offer conversion, format: percent, sql: "${offer_buyers} / NULLIF(${offer_viewers}, 0)", description: "Buyers / viewers of the offer."}
+      - name: revenue_usd
+        meta:
+          metrics:
+            offer_revenue: {type: sum, label: Revenue from the offer (USD), format: usd}
+            offer_revenue_per_viewer: {type: number, label: Revenue per viewer (USD), format: usd, sql: "${offer_revenue} / NULLIF(${offer_viewers}, 0)"}
+      - name: conversion
+      - name: refreshed_at

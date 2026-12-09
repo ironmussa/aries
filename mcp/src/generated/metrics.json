@@ -2017,6 +2017,71 @@
           "name": "refreshed_at"
         }
       ]
+    },
+    {
+      "name": "offer_conversion_daily",
+      "description": "Real-money offers (offer_shown) per offer and UTC day of first view: distinct installs that saw the offer (viewers) and those that bought one of its products, with a validated purchase within offer_window_hours (default 24) of that first view (buyers), with that revenue in USD. Conversion = buyers / viewers. Few viewers means a visibility problem; few buyers among viewers means the offer does not convince.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "offer_id",
+          "description": "The offer as the game names it (for example the store panel or popup that showed it)."
+        },
+        {
+          "name": "viewers",
+          "metrics": [
+            {
+              "name": "offer_viewers",
+              "type": "sum",
+              "label": "Viewers"
+            }
+          ]
+        },
+        {
+          "name": "buyers",
+          "metrics": [
+            {
+              "name": "offer_buyers",
+              "type": "sum",
+              "label": "Buyers"
+            },
+            {
+              "name": "offer_conversion_rate",
+              "type": "number",
+              "label": "Offer conversion",
+              "description": "Buyers / viewers of the offer.",
+              "sql": "${offer_buyers} / NULLIF(${offer_viewers}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "revenue_usd",
+          "metrics": [
+            {
+              "name": "offer_revenue",
+              "type": "sum",
+              "label": "Revenue from the offer (USD)"
+            },
+            {
+              "name": "offer_revenue_per_viewer",
+              "type": "number",
+              "label": "Revenue per viewer (USD)",
+              "sql": "${offer_revenue} / NULLIF(${offer_viewers}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "conversion"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
     }
   ]
 }
