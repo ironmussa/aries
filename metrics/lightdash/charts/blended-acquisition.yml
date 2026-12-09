@@ -1,0 +1,41 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per day: all ad spend, all new installs (paid and organic), blended CPI and blended
+  ROAS D7 (the day's cohort revenue through D7 / spend, once D7 has ended). The first
+  number to read: it needs no campaign matching.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - acquisition_blended_daily_spend_date_day
+  exploreName: acquisition_blended_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - acquisition_blended_daily_blended_spend
+    - acquisition_blended_daily_blended_installs
+    - acquisition_blended_daily_blended_cpi
+    - acquisition_blended_daily_blended_roas_d7
+  sorts:
+    - descending: false
+      fieldId: acquisition_blended_daily_spend_date_day
+  tableCalculations: []
+  timezone: project_timezone
+name: Blended spend, installs and ROAS
+slug: blended-acquisition
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - acquisition_blended_daily_spend_date_day
+    - acquisition_blended_daily_blended_spend
+    - acquisition_blended_daily_blended_installs
+    - acquisition_blended_daily_blended_cpi
+    - acquisition_blended_daily_blended_roas_d7
+tableName: acquisition_blended_daily
+verification: null
+version: 1

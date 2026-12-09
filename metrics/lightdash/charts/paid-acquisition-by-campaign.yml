@@ -1,0 +1,52 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per network, campaign and creative: spend, network-reported installs, CPI, IPM,
+  installs attributed in Aries, and ROAS D7/D30 over days whose day has ended.
+  Attributed columns stay empty where campaign names do not match the install
+  attribution; use the blended view for those.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - acquisition_spend_daily_network
+    - acquisition_spend_daily_campaign
+    - acquisition_spend_daily_creative
+  exploreName: acquisition_spend_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - acquisition_spend_daily_paid_spend
+    - acquisition_spend_daily_paid_network_installs
+    - acquisition_spend_daily_paid_cpi
+    - acquisition_spend_daily_paid_ipm
+    - acquisition_spend_daily_paid_attributed_installs
+    - acquisition_spend_daily_paid_roas_d7
+    - acquisition_spend_daily_paid_roas_d30
+  sorts:
+    - descending: true
+      fieldId: acquisition_spend_daily_paid_spend
+  tableCalculations: []
+  timezone: project_timezone
+name: Paid acquisition by campaign and creative
+slug: paid-acquisition-by-campaign
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - acquisition_spend_daily_network
+    - acquisition_spend_daily_campaign
+    - acquisition_spend_daily_creative
+    - acquisition_spend_daily_paid_spend
+    - acquisition_spend_daily_paid_network_installs
+    - acquisition_spend_daily_paid_cpi
+    - acquisition_spend_daily_paid_ipm
+    - acquisition_spend_daily_paid_attributed_installs
+    - acquisition_spend_daily_paid_roas_d7
+    - acquisition_spend_daily_paid_roas_d30
+tableName: acquisition_spend_daily
+verification: null
+version: 1

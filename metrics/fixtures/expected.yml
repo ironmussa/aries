@@ -140,3 +140,12 @@
 # P3 sees popup-vip_pass and buys nothing.
 - {model: offer_conversion_daily, where: {offer_id: panel-shop}, expect: {activity_date: "2026-11-05", viewers: 2, buyers: 1, revenue_usd: 1.98, conversion: 0.5}}
 - {model: offer_conversion_daily, where: {offer_id: popup-vip_pass}, expect: {viewers: 1, buyers: 0, revenue_usd: 0.0, conversion: 0.0}}
+
+# Ad spend (seeds/ad_spend.csv). Idle 11-01: 10 USD on google/launch_us, whose 2 attributed installs
+# (I1, I4) earned 5.04 USD by D7 (ROAS D7 0.504). Journey 11-05: 10 BRL on facebook = 2 USD (rate 0.2);
+# google/dvb_launch creatives match one attributed install each; D7 has not ended.
+- {model: acquisition_spend_daily, where: {app_id: com.example.idle, campaign: launch_us}, expect: {spend_usd: 10.0, network_installs: 3.0, attributed_installs: 2, revenue_d7: 5.04, revenue_d30: null}}
+- {model: acquisition_spend_daily, where: {app_id: com.example.journey, network: facebook}, expect: {spend_usd: 2.0, attributed_installs: 0}}
+- {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.idle}, expect: {spend_date: "2026-11-01", spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.journey}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}

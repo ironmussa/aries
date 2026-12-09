@@ -34,5 +34,29 @@ tiles:
     w: 36
     x: 0
     "y": 9
+  - h: 9
+    properties:
+      chartName: Blended spend, installs and ROAS
+      chartSlug: blended-acquisition
+      hideTitle: false
+      title: Blended spend, CPI and ROAS
+    tabSlug: null
+    tileSlug: blended-acquisition
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 18
+  - h: 9
+    properties:
+      chartName: Paid acquisition by campaign and creative
+      chartSlug: paid-acquisition-by-campaign
+      hideTitle: false
+      title: Spend, CPI, IPM and ROAS by campaign and creative
+    tabSlug: null
+    tileSlug: paid-acquisition-by-campaign
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 27
 verification: null
 version: 1

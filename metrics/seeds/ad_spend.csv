@@ -1,0 +1,5 @@
+app_id,spend_date,network,campaign,adgroup,creative,country,currency,spend,impressions,clicks,installs
+com.example.journey,2026-11-05,google,dvb_launch,,video_a,BR,USD,4.00,1000,40,2
+com.example.journey,2026-11-05,google,dvb_launch,,video_b,BR,USD,6.00,1500,30,1
+com.example.journey,2026-11-05,facebook,meta_test,,(none),BR,BRL,10.00,800,12,1
+com.example.idle,2026-11-01,google,launch_us,,(none),US,USD,10.00,2000,50,3

@@ -866,3 +866,80 @@ models:
             offer_revenue_per_viewer: {type: number, label: Revenue per viewer (USD), format: usd, sql: "${offer_revenue} / NULLIF(${offer_viewers}, 0)"}
       - name: conversion
       - name: refreshed_at
+
+  - name: acquisition_spend_daily
+    description: "Paid acquisition per day, network, campaign and creative (seeds/ad_spend.csv, ARIES_AD_SPEND_CSV): spend in USD, impressions, clicks and network-reported installs, next to the installs Aries attributed to the same network, campaign and creative (names compared lower-cased) and their D7/D30 revenue. CPI (network) = spend / network installs; IPM = 1000 * network installs / impressions; ROAS Dn = attributed revenue through day n / spend, once day n has ended. Spend whose names match no attribution keeps attributed_installs at 0: read the blended view instead."
+    columns:
+      - name: app_id
+      - name: spend_date
+        meta: {dimension: {type: date}}
+      - name: network
+      - name: campaign
+      - name: creative
+      - name: spend_usd
+        meta:
+          metrics:
+            paid_spend: {type: sum, label: Spend (USD), format: usd}
+            paid_spend_d7: {type: sum, sql: "case when ${TABLE}.revenue_d7 is not null then ${TABLE}.spend_usd end", label: Spend with D7 finished, hidden: true}
+            paid_spend_d30: {type: sum, sql: "case when ${TABLE}.revenue_d30 is not null then ${TABLE}.spend_usd end", label: Spend with D30 finished, hidden: true}
+      - name: impressions
+        meta:
+          metrics:
+            paid_impressions: {type: sum, label: Ad impressions}
+      - name: clicks
+        meta:
+          metrics:
+            paid_clicks: {type: sum, label: Clicks}
+      - name: network_installs
+        meta:
+          metrics:
+            paid_network_installs: {type: sum, label: Installs (network-reported)}
+            paid_cpi: {type: number, label: CPI (USD), format: usd, sql: "${paid_spend} / NULLIF(${paid_network_installs}, 0)", description: "Spend / installs the network reports."}
+            paid_ipm: {type: number, label: IPM, sql: "1000 * ${paid_network_installs} / NULLIF(${paid_impressions}, 0)", description: "Installs per thousand ad impressions."}
+      - name: attributed_installs
+        meta:
+          metrics:
+            paid_attributed_installs: {type: sum, label: Installs (attributed in Aries)}
+            paid_attributed_cpi: {type: number, label: CPI (attributed, USD), format: usd, sql: "${paid_spend} / NULLIF(${paid_attributed_installs}, 0)"}
+      - name: revenue_d7
+        meta:
+          metrics:
+            paid_revenue_d7: {type: sum, label: Attributed revenue D7 (USD), format: usd}
+            paid_roas_d7: {type: number, label: ROAS D7, format: percent, sql: "${paid_revenue_d7} / NULLIF(${paid_spend_d7}, 0)", description: "Attributed revenue through D7 / spend, over days whose D7 has ended."}
+      - name: revenue_d30
+        meta:
+          metrics:
+            paid_revenue_d30: {type: sum, label: Attributed revenue D30 (USD), format: usd}
+            paid_roas_d30: {type: number, label: ROAS D30, format: percent, sql: "${paid_revenue_d30} / NULLIF(${paid_spend_d30}, 0)"}
+      - name: refreshed_at
+
+  - name: acquisition_blended_daily
+    description: "Blended paid acquisition per day: all spend against all new installs (paid and organic) and their realized D7/D30 revenue. Needs no campaign matching. Blended CPI = spend / installs; blended ROAS Dn = the day's cohort revenue through day n / spend, once day n has ended."
+    columns:
+      - name: app_id
+      - name: spend_date
+        meta: {dimension: {type: date}}
+      - name: spend_usd
+        meta:
+          metrics:
+            blended_spend: {type: sum, label: Spend (USD), format: usd}
+            blended_spend_d7: {type: sum, sql: "case when ${TABLE}.revenue_d7 is not null then ${TABLE}.spend_usd end", label: Spend with D7 finished, hidden: true}
+      - name: network_installs
+        meta:
+          metrics:
+            blended_network_installs: {type: sum, label: Installs (network-reported)}
+      - name: installs
+        meta:
+          metrics:
+            blended_installs: {type: sum, label: New installs (all)}
+            blended_cpi: {type: number, label: Blended CPI (USD), format: usd, sql: "${blended_spend} / NULLIF(${blended_installs}, 0)"}
+      - name: revenue_d7
+        meta:
+          metrics:
+            blended_revenue_d7: {type: sum, label: Cohort revenue D7 (USD), format: usd}
+            blended_roas_d7: {type: number, label: Blended ROAS D7, format: percent, sql: "${blended_revenue_d7} / NULLIF(${blended_spend_d7}, 0)"}
+      - name: revenue_d30
+        meta:
+          metrics:
+            blended_revenue_d30: {type: sum, label: Cohort revenue D30 (USD), format: usd}
+      - name: refreshed_at
