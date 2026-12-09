@@ -23,7 +23,7 @@
 | Goal by acquisition | P1 and P2 come from Play campaign `dvb_launch`, creatives `video_a` and `video_b` | `video_a` 1 of 1 reached the goal, `video_b` 0 of 1, unknown 0 of 3 |
 | Live event `weekly_event_t1` on 11-05 | 6 installs active; P1–P3 see it; P1 and P2 open it and start a Mine run; P1 finishes it and its goal (10 Diamonds) | Reach 3 of 6; opened 2 of 3; runs 2 started, 1 completed; 1 goal, 10 Diamonds |
 | Revenue per install | Cohort 11-01's ad and purchase revenue all falls on day 0 | D1 and D7: 0.9131 USD per install, 2 payers (1 server-validated); D30 empty |
-| Ads on 11-05 (`double_reward`) | P1 and P2 accept an offer; P1–P3 see an impression; P1's reward is verified. P1's session ends 20 s after it, P2's 70 s after, nothing follows P3's | 2 offers, 3 impressions, 1 verified reward; 1 exit, 1 stayed, 1 unknown |
+| Ads on 11-05 (`double_reward`) | P1 and P2 accept an offer; P1–P3 see an impression; P1's reward is verified and given (`custom.reward_claim`, success 1); P2's grant fails (success 0). P1's session ends 20 s after it, P2's 70 s after, nothing follows P3's | 2 offers, 3 impressions, 1 verified reward, 1 granted; 1 exit, 1 stayed, 1 unknown |
 | Exchange rate as of the purchase day | P1 buys for 9.90 BRL on 11-05; the only BRL rate is 11-01's (0.2) | 1.98 USD |
 | Economy flows on 11-05 | Gold: +100, −60 (P1), +50 (P2); Diamonds (`gems`): +5 (P2) | Gold earned 150 from `combat`, spent 60 on `run_upgrade` |
 

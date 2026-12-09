@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude", "campaign_key"]
+FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude", "campaign_key", "ad_grant_event", "ad_grant_success"]
 KEY = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 PAIR = re.compile(r"^[a-z][a-z0-9_]{0,63}=[^;=,\n]{1,64}$")
 
@@ -37,6 +37,10 @@ def row_error(row):
     for key in ("encounter_key", "segment_key", "campaign_key"):
         if row[key] and not KEY.match(row[key]):
             return f"{key} must be snake_case"
+    if row["ad_grant_event"] and not re.match(r"^[a-z][a-z0-9_.]{0,127}$", row["ad_grant_event"]):
+        return "ad_grant_event must be an event name"
+    if row["ad_grant_success"] and not PAIR.match(row["ad_grant_success"]):
+        return "ad_grant_success must be one key=value pair"
     pairs = [p for p in row["pacing_exclude"].split(";") if p] if row["pacing_exclude"] else []
     if len(pairs) > 10 or not all(PAIR.match(p) for p in pairs):
         return "pacing_exclude must be up to 10 key=value pairs separated by ;"

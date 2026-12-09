@@ -5,6 +5,9 @@
 --   stayed     the session went on past 60 s (any later event in it after that);
 --   unknown    nothing later was observed in the session (the app may have been killed, or the
 --              events lost): never counted as an exit.
+-- Rewards granted: events named by game_config.ad_grant_event (with a placement property) that
+-- meet game_config.ad_grant_success (key=value), the game's confirmation that the reward was given.
+-- Reward delivery rate = granted / verified.
 -- Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement;
 -- impressions carry the ad network's, so a game whose names differ needs a catalog mapping
 -- before offers, impressions and rewards of one placement line up.
@@ -16,6 +19,24 @@ with ad_events as (
         {{ json_bool('properties', 'accepted') }} as accepted
     from {{ ref('stg_events') }}
     where event_name in ('ad_offer', 'ad_impression', 'ad_reward')
+),
+grant_config as (
+    select app_id, ad_grant_event,
+           nullif({{ split_part("coalesce(ad_grant_success, '')", '=', 1) }}, '') as success_key,
+           {{ split_part("coalesce(ad_grant_success, '')", '=', 2) }} as success_value
+    from {{ ref('game_config') }}
+    where coalesce(ad_grant_event, '') <> ''
+),
+grant_days as (
+    select
+        e.app_id as app_id, e.event_date as event_date,
+        {{ json_str('e.properties', 'placement') }} as placement,
+        'rewarded' as format,
+        count(*) as rewards_granted
+    from {{ ref('stg_events') }} e
+    join grant_config g on g.app_id = e.app_id and g.ad_grant_event = e.event_name
+    where g.success_key is null or {{ json_prop_str('e.properties', 'g.success_key') }} = g.success_value
+    group by e.app_id, e.event_date, {{ json_str('e.properties', 'placement') }}
 ),
 impressions as (
     select app_id, install_id, session_id, event_date, seq, client_ts, placement, format
@@ -69,6 +90,8 @@ keys as (
         select app_id, event_date, placement, format from impression_days
         union all
         select app_id, event_date, placement, format from offer_days
+        union all
+        select app_id, event_date, placement, format from grant_days
     ) k
 )
 select
@@ -80,6 +103,7 @@ select
     coalesce(o.offers_accepted, 0) as offers_accepted,
     coalesce(i.impressions, 0) as impressions,
     coalesce(o.rewards_verified, 0) as rewards_verified,
+    coalesce(g.rewards_granted, 0) as rewards_granted,
     coalesce(i.viewers, 0) as viewers,
     coalesce(i.exited_60s, 0) as exited_60s,
     coalesce(i.stayed_60s, 0) as stayed_60s,
@@ -88,4 +112,5 @@ select
 from keys k
 left join impression_days i on i.app_id = k.app_id and i.event_date = k.event_date and i.placement = k.placement and i.format = k.format
 left join offer_days o on o.app_id = k.app_id and o.event_date = k.event_date and o.placement = k.placement and o.format = k.format
+left join grant_days g on g.app_id = k.app_id and g.event_date = k.event_date and g.placement = k.placement and g.format = k.format
 left join {{ ref('catalog') }} c on c.app_id = k.app_id and c.kind = 'placement' and c.code = k.placement
