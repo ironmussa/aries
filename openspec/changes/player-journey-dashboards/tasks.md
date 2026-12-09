@@ -32,12 +32,15 @@
   - the scenario in `fixtures/README.md`;
   - `ARIES_JOURNEY_CSV` in the Railway variables;
   - the Duck vs Bread funnel (`docs/reference/duck-vs-bread-journey.csv`) and its new gaps in `duck-vs-bread-mapping.md`.
-- [ ] 3.4 Deploy to the Duck vs Bread environment:
-  - set `ARIES_JOURNEY_CSV` from `docs/reference/duck-vs-bread-journey.csv`;
-  - set `ARIES_GAME_CONFIG_CSV` from `docs/reference/duck-vs-bread-game-config.csv`;
-  - run `lightdash upload` once for the existing project.
+- [x] 3.4 Deployed to the Duck vs Bread environment (Railway project `gleaming-truth`, 9 December 2026):
+  - `ARIES_JOURNEY_CSV`, `ARIES_GAME_CONFIG_CSV` and `ARIES_CAMPAIGN_CSV` are set on `metrics`, and the service was redeployed;
+  - the first run merged all three and built 54 nodes with no errors (2 data-quality warnings);
+  - the 12 new charts and 3 dashboards were uploaded, and each chart's query runs against production;
+  - Aries is turned on in the game (`pixijs-migration`, `services.json`) with the production collector and the registered app key.
 
-  Verify: every step has a nonzero count once real first sessions arrive; a step stuck at 0 points to a wrong event or property name.
+  Still open:
+  - a signed release build (no upload keystore on the build machine);
+  - `dq_purchase_fx_available` reports a purchase whose currency has no rate in `exchange_rates.csv`, so its revenue is missing from USD totals.
 - [x] 3.5 Duck vs Bread (`pixijs-migration`): the Aries translator adds `entry_type`, `resumed`, `equipped_count` and `campaign_id`/`campaign_week` to the attempt context. `attempt_stall` groups by `encounter_key`, so these keys do not split an encounter. Verify: the game's `tests/aries-telemetry.test.mjs` checks the context and conformance; a fixture install with different gunner counts keeps one stall context.
 - [x] 3.6 Pacing segments and exclusions: `game_config.segment_key` splits `encounter_pacing_daily` (by equipped gunners), and `pacing_exclude` leaves out matching attempts (sweeps, resumed rounds) and counts them in `excluded_attempts`. `ARIES_GAME_CONFIG_CSV` passes a game's settings, and seeds are recreated on every refresh so new columns never break an existing deployment. Chart *Clear rate by equipped gunners*. Verify: fixture cases for segments and both exclusions, `tools/test_merge_game_config.py`, a scenario check that sets the stall threshold through the variable, and the full CI on a database from the previous version.
 
