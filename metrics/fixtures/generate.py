@@ -230,6 +230,14 @@ def journey(events: list):
     def campaign(inst, s, name, **props):
         inst.emit(f"custom.{name}", at(s), {"campaign_id": "crystal_rush_t1", "activity_mode": "mine", **props})
 
+    def ad(inst, s, offered=True, rewarded=False):
+        place = "double_reward"
+        if offered:
+            inst.emit("ad_offer", at(s - 5), {"placement": place, "format": "rewarded", "accepted": True})
+        inst.emit("ad_impression", at(s), {"format": "rewarded", "placement": place, "network": "applovin", "revenue": 0.02, "revenue_currency": "USD", "revenue_precision": "estimated"})
+        if rewarded:
+            inst.emit("ad_reward", at(s + 1), {"placement": place, "verification": "client"})
+
     p = {n: Install(f"inst-P{n}", events, JOURNEY_APP) for n in range(1, 7)}
 
     # P1 completes the loop in order, then merges (follow-on). Returns on D1 and D3.
@@ -242,11 +250,14 @@ def journey(events: list):
     currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
     equip(p[1], 300, 2)
     merge(p[1], 400)
+    # A purchase in BRL on 11-05: the only BRL rate is 11-01's (0.2), the latest before it.
+    p[1].emit("purchase", at(405), {"product_id": "gems_990_brl", "product_type": "consumable", "price_micros": 9900000, "currency": "BRL", "transaction_ref": "GPA.P1", "validation": "local"})
     # A live event (Crystal Rush) the same day: P1 sees it, opens it, finishes a run and its goal.
     campaign(p[1], 410, "campaign_shown", remaining_seconds=86400)
     campaign(p[1], 415, "campaign_open", remaining_seconds=86395)
     pick(p[1], 420, 470, level="mine_1_1", mode="mine", gunners=2, campaign_id="crystal_rush_t1", campaign_week=1)
     campaign(p[1], 475, "crystal_rush_goal_complete", campaign_week=1, value=10)
+    ad(p[1], 480, rewarded=True)  # the session ends 20 s later: a post-ad exit
     p[1].session_end(at(500), 500)
     # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
     p[1].session_start(at(0, day=1))
@@ -267,6 +278,7 @@ def journey(events: list):
     campaign(p[2], 310, "campaign_shown", remaining_seconds=86000)
     campaign(p[2], 315, "campaign_open", remaining_seconds=85995)
     pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="crystal_rush_t1", campaign_week=1)
+    ad(p[2], 330)  # no verified reward; the session ends 70 s later: stayed
     p[2].session_end(at(400), 400)
 
     # P3 equips a second gunner and merges before entering Pick (out of order), then the app is
@@ -277,6 +289,7 @@ def journey(events: list):
     merge(p[3], 40)
     pick(p[3], 60)
     campaign(p[3], 70, "campaign_shown", remaining_seconds=86300)  # sees the event only
+    ad(p[3], 75, offered=False)  # nothing observed after it: unknown follow-up
 
     # P4 reaches game ready, then plays Pick only in its second session, on D1.
     p[4].session_start(at(0), first_open=True)
