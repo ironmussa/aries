@@ -23,7 +23,7 @@ const text = (t: string): Text => ({ content: [{ type: "text", text: t }] });
 const fail = (t: string): Text => ({ content: [{ type: "text", text: t }], isError: true });
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date as YYYY-MM-DD");
-const APP = z.string().min(1).max(128).describe("The game's app_id, for example com.sixtysevenbits.duckvsbread. Use list_apps to see them.");
+const APP = z.string().min(1).max(128).describe("The game's app_id, for example com.example.game. Use list_apps to see them.");
 
 /** A markdown table, with long cells shortened so answers stay readable. */
 export function table(columns: string[], rows: unknown[][], truncated = false): string {

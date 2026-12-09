@@ -19,13 +19,13 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `revenue_daily` | Ad and purchase revenue (USD), ARPDAU, payer conversion; `*_server` columns for server-validated purchases only |
 | `event_loss_daily` | Share of events lost, from gaps in `seq` |
 | `item_changes_daily` | Items gained and consumed |
-| `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second gunner equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
+| `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second weapon equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
 | `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
 | `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
-| `encounter_pacing_daily` | Per encounter and segment (such as equipped gunners): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
+| `encounter_pacing_daily` | Per encounter and segment (such as equipped weapons): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
 | `acquisition_cohorts` | Installs, D1/D7/D30 retention and D7/D30 revenue by acquisition source, network, campaign and creative |
 | `cohort_revenue` | Realized ad and purchase revenue per install through D1–D30, and payer conversion, by install cohort; empty until the day has ended |
-| `campaign_funnel` | Live events (for example Crystal Rush): players per step (shown, opened, run, goal), share of the previous step and of active players, rewards paid |
+| `campaign_funnel` | Live events (for example a weekly event): players per step (shown, opened, run, goal), share of the previous step and of active players, rewards paid |
 | `economy_flows_daily` | Virtual currency earned and spent by currency and reason (sources and sinks) |
 
 Every model's description in [`models/core/schema.yml`](models/core/schema.yml) states its formula, and `meta.metrics` exposes the aggregations to Lightdash. Every table has a `refreshed_at` column.
@@ -48,8 +48,8 @@ A journey funnel answers "how many new players reach X in their first session, a
 
 ```
 app_id,funnel_id,step_index,step_name,event_name,property,operator,value,follow_on
-com.game,opening_loop,4,second_gunner,custom.item_equip,item_kind,eq,guns,false
-com.game,opening_loop,4,second_gunner,custom.item_equip,equipped_count,gte,2,false
+com.game,opening_loop,4,second_weapon,custom.item_equip,item_kind,eq,guns,false
+com.game,opening_loop,4,second_weapon,custom.item_equip,equipped_count,gte,2,false
 ```
 
 - A step matches an event named `event_name` when **all** of its rows' conditions hold.
@@ -61,7 +61,7 @@ com.game,opening_loop,4,second_gunner,custom.item_equip,equipped_count,gte,2,fal
 
 Seeds are recreated on every refresh (`dbt seed --full-refresh`, in `docker/run.sh` and CI), so a new setting column never meets a table created by an older version.
 
-Like catalogs, funnels belong to each game. A deployment passes its own with `ARIES_JOURNEY_FILE`, or with `ARIES_JOURNEY_CSV` holding the CSV itself, using the same header. Before every refresh, each funnel there replaces the seed's rows of the same `(app_id, funnel_id)`. A funnel with an invalid row is skipped with a warning, and the seed keeps its previous version. The Duck vs Bread funnel is in [`docs/reference/duck-vs-bread-journey.csv`](../docs/reference/duck-vs-bread-journey.csv), its game settings in [`docs/reference/duck-vs-bread-game-config.csv`](../docs/reference/duck-vs-bread-game-config.csv), and its live-event steps in [`docs/reference/duck-vs-bread-campaign.csv`](../docs/reference/duck-vs-bread-campaign.csv).
+Like catalogs, funnels belong to each game. A deployment passes its own with `ARIES_JOURNEY_FILE`, or with `ARIES_JOURNEY_CSV` holding the CSV itself, using the same header. Before every refresh, each funnel there replaces the seed's rows of the same `(app_id, funnel_id)`. A funnel with an invalid row is skipped with a warning, and the seed keeps its previous version. Each game keeps its funnels, settings and live-event steps in its own repository, and its deployment passes them as `ARIES_JOURNEY_CSV`, `ARIES_GAME_CONFIG_CSV` and `ARIES_CAMPAIGN_CSV`.
 
 Two more dashboards use the same configuration: *Player value* (revenue per install by cohort, ads versus purchases, payer conversion, ad revenue per active player) and *Live events* (reach and participation per campaign).
 
@@ -69,9 +69,9 @@ The dashboard *Opening loop and retention* shows:
 - the funnel;
 - the first-session goal rate by cohort;
 - retention by how far players got;
-- encounter pacing, also by equipped gunners;
+- encounter pacing, also by equipped weapons;
 - the currency economy;
-- the second-gunner rate by campaign and creative.
+- the first-session goal rate by campaign and creative.
 
 The metrics job uploads dashboards only when it creates the Lightdash project, so edits made in Lightdash are never overwritten. An existing project gets the new dashboard once you run `lightdash upload --project <uuid>` from `metrics/`.
 

@@ -7,14 +7,14 @@ import merge_game_config as m  # noqa: E402
 
 HEADER = ",".join(m.FIELDS) + "\n"
 SEED = HEADER + "com.example.idle,5,stage,,,\n"
-DVB = HEADER + 'com.sixtysevenbits.duckvsbread,5,level,equipped_count,"entry_type=sweep;resumed=true",campaign_id\n'
+DVB = HEADER + 'com.example.game,5,level,equipped_count,"entry_type=sweep;resumed=true",campaign_id\n'
 
 
 def test_adds_a_game_and_keeps_the_seed():
     out, added, skipped = m.merge(SEED, DVB)
     assert (added, skipped) == (1, 0)
     assert "com.example.idle,5,stage,,," in out
-    assert 'com.sixtysevenbits.duckvsbread,5,level,equipped_count,entry_type=sweep;resumed=true,campaign_id' in out
+    assert 'com.example.game,5,level,equipped_count,entry_type=sweep;resumed=true,campaign_id' in out
 
 
 def test_replaces_by_app_id():
@@ -33,7 +33,8 @@ def test_merged_seed_loads_as_csv():
     import csv, io
     out, _, _ = m.merge(SEED, DVB)
     rows = list(csv.DictReader(io.StringIO(out)))
-    assert rows[1]["pacing_exclude"] == "entry_type=sweep;resumed=true"
+    by_app = {r["app_id"]: r for r in rows}
+    assert by_app["com.example.game"]["pacing_exclude"] == "entry_type=sweep;resumed=true"
 
 
 def test_wrong_header_changes_nothing():
