@@ -88,7 +88,14 @@ The game's settings ([`duck-vs-bread-game-config.csv`](duck-vs-bread-game-config
 - `segment_key` is `equipped_count`: pacing is split by equipped gunners.
 - `pacing_exclude` is `entry_type=sweep;resumed=true`: instant sweeps and resumed rounds are left out of pacing, as the game's measurement contract asks, and counted as excluded attempts.
 
-Live events (Crystal Rush) arrive as `custom.campaign_shown`, `custom.campaign_open` and `custom.crystal_rush_goal_complete`, with `campaign_id`. They are the inputs of the LiveOps view (reach, entry, goal completion).
+Live events (Crystal Rush) arrive as `custom.campaign_shown`, `custom.campaign_open` and `custom.crystal_rush_goal_complete`, with `campaign_id`. Mine attempts during the event carry `campaign_id` and `campaign_week`. The steps in [`duck-vs-bread-campaign.csv`](duck-vs-bread-campaign.csv) (passed as `ARIES_CAMPAIGN_CSV`) turn them into `campaign_funnel`:
+- shown;
+- opened;
+- Mine run started;
+- Mine run completed;
+- goal completed, with the Diamonds paid.
+
+Not yet measurable: reward claims (no event), and eligibility (players who could see the event; reach uses active players instead).
 
 ## Known gaps
 

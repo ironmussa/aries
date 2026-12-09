@@ -227,6 +227,9 @@ def journey(events: list):
     def currency(inst, s, currency_id, direction, amount, balance, reason):
         inst.emit("currency_change", at(s), {"currency_id": currency_id, "direction": direction, "amount": amount, "balance_after": balance, "reason": reason})
 
+    def campaign(inst, s, name, **props):
+        inst.emit(f"custom.{name}", at(s), {"campaign_id": "crystal_rush_t1", "activity_mode": "mine", **props})
+
     p = {n: Install(f"inst-P{n}", events, JOURNEY_APP) for n in range(1, 7)}
 
     # P1 completes the loop in order, then merges (follow-on). Returns on D1 and D3.
@@ -239,6 +242,11 @@ def journey(events: list):
     currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
     equip(p[1], 300, 2)
     merge(p[1], 400)
+    # A live event (Crystal Rush) the same day: P1 sees it, opens it, finishes a run and its goal.
+    campaign(p[1], 410, "campaign_shown", remaining_seconds=86400)
+    campaign(p[1], 415, "campaign_open", remaining_seconds=86395)
+    pick(p[1], 420, 470, level="mine_1_1", mode="mine", gunners=2, campaign_id="crystal_rush_t1", campaign_week=1)
+    campaign(p[1], 475, "crystal_rush_goal_complete", campaign_week=1, value=10)
     p[1].session_end(at(500), 500)
     # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
     p[1].session_start(at(0, day=1))
@@ -255,6 +263,10 @@ def journey(events: list):
     currency(p[2], 265, "gold", "gain", 50, 50, "combat")
     currency(p[2], 266, "gems", "gain", 5, 5, "pick_clear")
     equip(p[2], 300, 1)
+    # P2 opens the event and starts a run that never ends.
+    campaign(p[2], 310, "campaign_shown", remaining_seconds=86000)
+    campaign(p[2], 315, "campaign_open", remaining_seconds=85995)
+    pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="crystal_rush_t1", campaign_week=1)
     p[2].session_end(at(400), 400)
 
     # P3 equips a second gunner and merges before entering Pick (out of order), then the app is
@@ -264,6 +276,7 @@ def journey(events: list):
     equip(p[3], 30, 2)
     merge(p[3], 40)
     pick(p[3], 60)
+    campaign(p[3], 70, "campaign_shown", remaining_seconds=86300)  # sees the event only
 
     # P4 reaches game ready, then plays Pick only in its second session, on D1.
     p[4].session_start(at(0), first_open=True)

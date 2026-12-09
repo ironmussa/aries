@@ -1,0 +1,40 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Realized revenue (ads plus purchases, USD) per new install from the install day
+  through day n (columns), by install cohort (rows). A cohort shows a value only once
+  day n has ended, so comparable cohorts can be read side by side.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - cohort_revenue_cohort_date
+    - cohort_revenue_day_n
+  exploreName: cohort_revenue
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - cohort_revenue_value_revenue_per_install
+  sorts:
+    - descending: false
+      fieldId: cohort_revenue_cohort_date
+  tableCalculations: []
+  timezone: project_timezone
+name: Revenue per install by cohort
+pivotConfig:
+  columns:
+    - cohort_revenue_day_n
+slug: revenue-per-install-by-cohort
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - cohort_revenue_cohort_date
+    - cohort_revenue_day_n
+    - cohort_revenue_value_revenue_per_install
+tableName: cohort_revenue
+verification: null
+version: 1

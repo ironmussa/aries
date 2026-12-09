@@ -1,0 +1,46 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: revenue_daily_activity_date_day
+            yRef:
+              field: revenue_daily_ad_arpdau_rate
+          type: line
+    layout:
+      flipAxes: false
+      showIncompletePeriod: true
+      xField: revenue_daily_activity_date_day
+      yField:
+        - revenue_daily_ad_arpdau_rate
+  type: cartesian
+contentType: chart
+description: >-
+  Paid ad-impression revenue / daily active players, per day (USD).
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - revenue_daily_activity_date_day
+  exploreName: revenue_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - revenue_daily_ad_arpdau_rate
+  sorts:
+    - descending: false
+      fieldId: revenue_daily_activity_date_day
+  tableCalculations: []
+  timezone: project_timezone
+name: Ad revenue per daily active player
+slug: ad-revenue-per-dau
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - revenue_daily_activity_date_day
+    - revenue_daily_ad_arpdau_rate
+tableName: revenue_daily
+verification: null
+version: 1

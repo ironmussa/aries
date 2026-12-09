@@ -289,6 +289,7 @@ models:
         meta:
           metrics:
             arpdau_rate: {type: number, label: ARPDAU (USD), format: usd, sql: "(${revenue_ads} + ${revenue_purchases}) / NULLIF(${revenue_dau}, 0)"}
+            ad_arpdau_rate: {type: number, label: Ad revenue per daily active player (USD), format: usd, sql: "${revenue_ads} / NULLIF(${revenue_dau}, 0)", description: "Paid ad-impression revenue / daily active players."}
       - name: arpdau_server
       - name: payers
         meta:
@@ -668,4 +669,78 @@ models:
           metrics:
             acquired_goal: {type: sum, label: Reached the goal in the first session}
             acquired_goal_rate: {type: number, label: First-session goal rate, format: percent, sql: "${acquired_goal} / NULLIF(${acquired_cohort}, 0)", description: "For Duck vs Bread: the first-session second-gunner rate of the installs from this source, campaign or creative."}
+      - name: refreshed_at
+
+  - name: cohort_revenue
+    description: "Realized revenue per install cohort through day n (1, 3, 7, 14, 30): ad and purchase revenue in USD from the install day (day 0) to day n, by the cohort's installs. revenue_per_install = (ad + purchase revenue) / original cohort size. payers = unique installs with a validated purchase (server or local) in the window; payers_server counts server-validated purchases only. Every value is empty until day n has ended."
+    columns:
+      - name: app_id
+      - name: cohort_date
+        meta: {dimension: {type: date}}
+      - name: day_n
+      - name: cohort_size
+        meta:
+          metrics:
+            value_cohort: {type: sum, label: Cohort installs}
+            value_cohort_finished: {type: sum, label: Cohort installs (finished days), hidden: true, filters: [{revenue_per_install: "!null"}]}
+      - name: ad_revenue
+        meta:
+          metrics:
+            value_ad_revenue: {type: sum, label: Ad revenue (USD), format: usd}
+            value_ad_per_install: {type: number, label: Ad revenue per install (USD), format: usd, sql: "${value_ad_revenue} / NULLIF(${value_cohort_finished}, 0)"}
+      - name: purchase_revenue
+        meta:
+          metrics:
+            value_purchase_revenue: {type: sum, label: Purchase revenue (USD), format: usd}
+            value_purchase_per_install: {type: number, label: Purchase revenue per install (USD), format: usd, sql: "${value_purchase_revenue} / NULLIF(${value_cohort_finished}, 0)"}
+      - name: purchase_revenue_server
+      - name: payers
+        meta:
+          metrics:
+            value_payers: {type: sum, label: Payers}
+            value_payer_conversion: {type: number, label: Payer conversion, format: percent, sql: "${value_payers} / NULLIF(${value_cohort_finished}, 0)", description: "Unique paying installs / original cohort. Local validation counts until purchases are server-validated; compare with payers_server."}
+      - name: payers_server
+      - name: revenue_per_install
+        meta:
+          metrics:
+            value_revenue_per_install: {type: number, label: Revenue per install (USD), format: usd, sql: "(${value_ad_revenue} + ${value_purchase_revenue}) / NULLIF(${value_cohort_finished}, 0)", description: "Realized revenue per new install through day n, over cohorts whose day n has ended. Pivot by day_n for D7 and D30."}
+      - name: refreshed_at
+
+  - name: campaign_funnel
+    description: "Live-event reach and participation per campaign and step (seeds/campaign_steps.csv): distinct installs with a matching event carrying the campaign id, share of the previous step (step 1: of active players), and the summed amount_property (for example Diamonds paid by goals). active_players = installs active on any day the campaign had a recorded event; it approximates eligible players, which the events do not record. Steps are counted independently, not as an ordered funnel."
+    columns:
+      - name: app_id
+      - name: campaign_id
+      - name: first_date
+        meta: {dimension: {type: date}}
+      - name: last_date
+        meta: {dimension: {type: date}}
+      - name: step_index
+      - name: step_name
+      - name: players
+        meta:
+          metrics:
+            campaign_players: {type: sum, label: Players}
+      - name: events
+      - name: amount
+        meta:
+          metrics:
+            campaign_amount: {type: sum, label: Amount paid (for example Diamonds)}
+            campaign_amount_per_player: {type: number, label: Amount per player, sql: "${campaign_amount} / NULLIF(${campaign_players}, 0)"}
+      - name: previous_players
+        meta:
+          metrics:
+            campaign_previous: {type: sum, label: Players at the previous step}
+      - name: step_conversion
+        meta:
+          metrics:
+            campaign_step_conversion: {type: number, label: Share of previous step, format: percent, sql: "${campaign_players} / NULLIF(${campaign_previous}, 0)"}
+      - name: active_players
+        meta:
+          metrics:
+            campaign_active: {type: sum, label: Active players during the event}
+      - name: reach
+        meta:
+          metrics:
+            campaign_reach: {type: number, label: Share of active players, format: percent, sql: "${campaign_players} / NULLIF(${campaign_active}, 0)"}
       - name: refreshed_at

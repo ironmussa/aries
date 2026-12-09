@@ -1,0 +1,60 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: campaign_funnel_campaign_step_conversion
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per live event (campaign) and step: players, share of the previous step (step 1: of
+  players active during the event), share of all active players, and the amount paid
+  (for example Diamonds from Crystal Rush goals). Separates a rollout or visibility
+  problem (low reach) from entry (opened, started) and balance (completed, goals).
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - campaign_funnel_campaign_id
+    - campaign_funnel_step_index
+    - campaign_funnel_step_name
+  exploreName: campaign_funnel
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - campaign_funnel_campaign_players
+    - campaign_funnel_campaign_step_conversion
+    - campaign_funnel_campaign_reach
+    - campaign_funnel_campaign_amount
+    - campaign_funnel_campaign_amount_per_player
+  sorts:
+    - descending: false
+      fieldId: campaign_funnel_campaign_id
+    - descending: false
+      fieldId: campaign_funnel_step_index
+  tableCalculations: []
+  timezone: project_timezone
+name: Live event reach and participation
+slug: live-event-funnel
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - campaign_funnel_campaign_id
+    - campaign_funnel_step_index
+    - campaign_funnel_step_name
+    - campaign_funnel_campaign_players
+    - campaign_funnel_campaign_step_conversion
+    - campaign_funnel_campaign_reach
+    - campaign_funnel_campaign_amount
+    - campaign_funnel_campaign_amount_per_player
+tableName: campaign_funnel
+verification: null
+version: 1
