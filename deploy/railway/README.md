@@ -67,6 +67,7 @@ Reference other services through Railway's private domains (`<service>.railway.i
 | `LIGHTDASH_CLICKHOUSE_USER` / `LIGHTDASH_CLICKHOUSE_PASSWORD` | `lightdash` and its password |
 | `ARIES_CATALOG_CSV` | Optional: the game's display-name catalog, as CSV (see `metrics/README.md`) |
 | `ARIES_JOURNEY_CSV` | Optional: the game's journey funnels, as CSV (see "Journey funnels" in `metrics/README.md`) |
+| `ARIES_CAMPAIGN_CSV` | Optional: the game's live-event steps, as CSV (see `campaign_steps.csv` in `metrics/README.md`) |
 | `ARIES_GAME_CONFIG_CSV` | Optional: the game's metric settings (stall threshold, encounter key, pacing segment and exclusions), as CSV (see `game_config.csv` in `metrics/README.md`) |
 
 **lightdash**: the same variables as in `docker-compose.yml`, with `SITE_URL` set to its public HTTPS domain, `SECURE_COOKIES=true`, `TRUST_PROXY=true` and `RUDDERSTACK_ANALYTICS_DISABLED=true`.

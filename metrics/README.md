@@ -22,6 +22,8 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
 | `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
 | `encounter_pacing_daily` | Per encounter and segment (such as equipped gunners): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
+| `cohort_revenue` | Realized ad and purchase revenue per install through D1–D30, and payer conversion, by install cohort; empty until the day has ended |
+| `campaign_funnel` | Live events (for example Crystal Rush): players per step (shown, opened, run, goal), share of the previous step and of active players, rewards paid |
 | `economy_flows_daily` | Virtual currency earned and spent by currency and reason (sources and sinks) |
 
 Every model's description in [`models/core/schema.yml`](models/core/schema.yml) states its formula, and `meta.metrics` exposes the aggregations to Lightdash. Every table has a `refreshed_at` column.
@@ -33,8 +35,9 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `catalog.csv` | Display names for codes (`item`, `currency`, `placement`, `product`, `offer`). Renaming an entry never splits history. |
 
 **Game catalogs belong to each game.** A deployment adds its game's display names without changing this repository: set `ARIES_CATALOG_FILE`, or `ARIES_CATALOG_CSV` with the CSV itself (easier on platforms such as Railway). Either one uses the header `app_id,kind,code,display_name`. Before every refresh, the metrics job merges those rows into `catalog.csv`, replacing rows with the same `(app_id, kind, code)`. Invalid rows are skipped with a warning and never stop the refresh. Games should generate this file from their own content so it cannot drift.
-| `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
+| `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
+| `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels, and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1) |
 
 ## Journey funnels
@@ -56,7 +59,9 @@ com.game,opening_loop,4,second_gunner,custom.item_equip,equipped_count,gte,2,fal
 
 Seeds are recreated on every refresh (`dbt seed --full-refresh`, in `docker/run.sh` and CI), so a new setting column never meets a table created by an older version.
 
-Like catalogs, funnels belong to each game. A deployment passes its own with `ARIES_JOURNEY_FILE`, or with `ARIES_JOURNEY_CSV` holding the CSV itself, using the same header. Before every refresh, each funnel there replaces the seed's rows of the same `(app_id, funnel_id)`. A funnel with an invalid row is skipped with a warning, and the seed keeps its previous version. The Duck vs Bread funnel is in [`docs/reference/duck-vs-bread-journey.csv`](../docs/reference/duck-vs-bread-journey.csv), and its game settings in [`docs/reference/duck-vs-bread-game-config.csv`](../docs/reference/duck-vs-bread-game-config.csv).
+Like catalogs, funnels belong to each game. A deployment passes its own with `ARIES_JOURNEY_FILE`, or with `ARIES_JOURNEY_CSV` holding the CSV itself, using the same header. Before every refresh, each funnel there replaces the seed's rows of the same `(app_id, funnel_id)`. A funnel with an invalid row is skipped with a warning, and the seed keeps its previous version. The Duck vs Bread funnel is in [`docs/reference/duck-vs-bread-journey.csv`](../docs/reference/duck-vs-bread-journey.csv), its game settings in [`docs/reference/duck-vs-bread-game-config.csv`](../docs/reference/duck-vs-bread-game-config.csv), and its live-event steps in [`docs/reference/duck-vs-bread-campaign.csv`](../docs/reference/duck-vs-bread-campaign.csv).
+
+Two more dashboards use the same configuration: *Player value* (revenue per install by cohort, ads versus purchases, payer conversion, ad revenue per active player) and *Live events* (reach and participation per campaign).
 
 The dashboard *Opening loop and retention* shows:
 - the funnel;

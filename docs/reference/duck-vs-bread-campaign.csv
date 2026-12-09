@@ -1,0 +1,7 @@
+app_id,step_index,step_name,event_name,property,operator,value,amount_property
+com.sixtysevenbits.duckvsbread,1,shown,custom.campaign_shown,,,,
+com.sixtysevenbits.duckvsbread,2,opened,custom.campaign_open,,,,
+com.sixtysevenbits.duckvsbread,3,run_started,attempt_start,mode,eq,mine,
+com.sixtysevenbits.duckvsbread,4,run_completed,attempt_end,mode,eq,mine,
+com.sixtysevenbits.duckvsbread,4,run_completed,attempt_end,result,eq,win,
+com.sixtysevenbits.duckvsbread,5,goal_completed,custom.crystal_rush_goal_complete,,,,value

@@ -1,0 +1,26 @@
+contentType: dashboard
+description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign (for example Crystal Rush), and the rewards paid.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Live events
+ownerEmail: admin@example.com
+slug: live-events
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+  - h: 10
+    properties:
+      chartName: Live event reach and participation
+      chartSlug: live-event-funnel
+      hideTitle: false
+      title: Live event reach and participation
+    tabSlug: null
+    tileSlug: live-event-funnel
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 0
+verification: null
+version: 1

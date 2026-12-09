@@ -1,0 +1,7 @@
+app_id,step_index,step_name,event_name,property,operator,value,amount_property
+com.example.journey,1,shown,custom.campaign_shown,,,,
+com.example.journey,2,opened,custom.campaign_open,,,,
+com.example.journey,3,run_started,attempt_start,mode,eq,mine,
+com.example.journey,4,run_completed,attempt_end,mode,eq,mine,
+com.example.journey,4,run_completed,attempt_end,result,eq,win,
+com.example.journey,5,goal_completed,custom.crystal_rush_goal_complete,,,,value

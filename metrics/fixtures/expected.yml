@@ -86,8 +86,8 @@
 # Encounter pacing (encounter_key stage for the first app, level for the second).
 - {model: encounter_pacing_daily, where: {app_id: com.example.idle, activity_date: "2026-11-01"}, expect: {encounter: "3", segment: (all), attempts: 19, players: 3, wins: 4, timeouts: 14, quits: 1, unknown_outcomes: 0, first_attempts: 3, first_attempt_wins: 1, median_clear_seconds: 90.0, median_completion_at_timeout: 0.6, excluded_attempts: 0}}
 # Segment = equipped_count. P2's second try had 2 gunners; P1's D1 sweep and P4's resumed round are excluded.
-- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", segment: "1"}, expect: {encounter: pick_1_1, attempts: 3, players: 3, wins: 1, timeouts: 1, unknown_outcomes: 1, first_attempts: 3, first_attempt_wins: 1, median_clear_seconds: 90.0, median_completion_at_timeout: 0.6, excluded_attempts: 0}}
-- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", segment: "2"}, expect: {encounter: pick_1_1, attempts: 1, wins: 1, first_attempts: 0, median_clear_seconds: 60.0}}
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: pick_1_1, segment: "1"}, expect: {encounter: pick_1_1, attempts: 3, players: 3, wins: 1, timeouts: 1, unknown_outcomes: 1, first_attempts: 3, first_attempt_wins: 1, median_clear_seconds: 90.0, median_completion_at_timeout: 0.6, excluded_attempts: 0}}
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: pick_1_1, segment: "2"}, expect: {encounter: pick_1_1, attempts: 1, wins: 1, first_attempts: 0, median_clear_seconds: 60.0}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: adventure_1_1}, expect: {segment: "2", attempts: 0, first_attempts: 0, median_clear_seconds: null, excluded_attempts: 1}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: pick_1_1}, expect: {attempts: 0, excluded_attempts: 1}}
 
@@ -103,3 +103,18 @@
 - {model: economy_flows_daily, where: {currency_id: gems}, expect: {currency_name: Diamonds, direction: gain, reason: pick_clear, amount: 5.0}}
 # P2's two Pick attempts had 1 and 2 gunners equipped: one encounter (level), not two contexts.
 - {model: attempt_stall, where: {install_id: inst-P2}, expect: {context_key: pick_1_1, attempts: 2, stalled: false}}
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, encounter: mine_1_1, segment: "1"}, expect: {attempts: 1, unknown_outcomes: 1}}
+
+# Realized revenue per install cohort (day 0 to day n; empty until day n has ended).
+- {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-01", day_n: 7}, expect: {cohort_size: 10, ad_revenue: 0.161, purchase_revenue: 8.97, purchase_revenue_server: 4.99, payers: 2, payers_server: 1, revenue_per_install: 0.9131}}
+- {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-01", day_n: 30}, expect: {cohort_size: 10, ad_revenue: null, revenue_per_install: null}}
+- {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-02", day_n: 7}, expect: {cohort_size: 5, revenue_per_install: 0.0, payers: 0}}
+- {model: cohort_revenue, where: {app_id: com.example.journey, day_n: 7}, expect: {cohort_size: 6, revenue_per_install: null}}
+
+# Live event crystal_rush_t1 on 11-05: 6 active installs; P1-P3 see it, P1-P2 open it and start a
+# Mine run, P1 finishes it and its goal (10 Diamonds).
+- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 1}, expect: {step_name: shown, players: 3, active_players: 6, reach: 0.5, previous_players: 6}}
+- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 2}, expect: {step_name: opened, players: 2, step_conversion: 0.6666666666666666}}
+- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 3}, expect: {players: 2, step_conversion: 1.0}}
+- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 4}, expect: {step_name: run_completed, players: 1, step_conversion: 0.5}}
+- {model: campaign_funnel, where: {campaign_id: crystal_rush_t1, step_index: 5}, expect: {step_name: goal_completed, players: 1, amount: 10.0, reach: 0.16666666666666666}}

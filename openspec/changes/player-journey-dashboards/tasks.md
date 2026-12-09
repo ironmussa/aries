@@ -43,8 +43,8 @@
 
 ## 4. Dashboard 2: player value
 
-- [ ] 4.1 `cohort_revenue`: cumulative ad and purchase revenue per install cohort through D7 and D30 / original cohort size. Values stay empty until the day has ended.
-- [ ] 4.2 Payer conversion per cohort (unique payers / cohort), shown once purchases are server-validated (`purchaseValidation: server`).
+- [x] 4.1 `cohort_revenue`: realized ad and purchase revenue per install through D1–D30 / original cohort size, empty until the day has ended; payer conversion (local and server-validated); ad revenue per daily active player in `revenue_daily`. Dashboard *Player value*. Verify: fixture expectations on both engines.
+- [ ] 4.2 Switch the payer-conversion view to server-validated purchases once Duck vs Bread sends `purchaseValidation: server` (the `payers_server` column is ready).
 - [ ] 4.3 Predicted D90 value, once enough mature cohorts exist to report its error against actuals.
 
 ## 5. Dashboard 3: ads and offers
@@ -57,7 +57,7 @@
 ## 6. Dashboard 4: LiveOps and remote config
 
 - [ ] 6.1 Live events: Duck vs Bread already sends `campaign_shown`, `campaign_open` and `crystal_rush_goal_complete` (as `custom.*`, with `campaign_id`). Still missing: a reward-claim event per campaign, and `experiment_exposure` from Remote Config activation.
-- [ ] 6.2 Eligible reach, entry rate, goal completion and claim rate per event; config adoption by active version.
+- [x] 6.2 `campaign_funnel` (seed `campaign_steps`, `ARIES_CAMPAIGN_CSV`): reach (share of active players), entry, runs, goal completion and rewards paid per campaign; dashboard *Live events*. Claim rate and config adoption remain open: they need a reward-claim event and the active config version.
 
 ## 7. Dashboard 5: acquisition and creatives
 

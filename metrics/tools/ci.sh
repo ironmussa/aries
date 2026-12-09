@@ -42,6 +42,7 @@ echo "== Deployment catalog and journey merge"
 python tools/test_merge_catalog.py
 python tools/test_merge_journey.py
 python tools/test_merge_game_config.py
+python tools/test_merge_campaign.py
 
 echo "== Lightdash charts use existing fields"
 python tools/check_lightdash.py
