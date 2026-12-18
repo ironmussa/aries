@@ -41,7 +41,7 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 **Game catalogs belong to each game.** A deployment adds its game's display names without changing this repository: set `ARIES_CATALOG_FILE`, or `ARIES_CATALOG_CSV` with the CSV itself (easier on platforms such as Railway). Either one uses the header `app_id,kind,code,display_name`. Before every refresh, the metrics job merges those rows into `catalog.csv`, replacing rows with the same `(app_id, kind, code)`. Invalid rows are skipped with a warning and never stop the refresh. Games should generate this file from their own content so it cannot drift.
 | `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>• `ad_grant_event` and `ad_grant_success`: the event a game sends when a rewarded ad's reward is actually given (with a `placement`), and its success condition, such as `success=1`.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
-| `ad_spend.csv` | Paid acquisition spend per day, network, campaign, ad group, creative and country, in the billing currency. Deployments pass theirs with `ARIES_AD_SPEND_CSV` or `ARIES_AD_SPEND_FILE`. `tools/convert_ad_spend.py` converts Meta Ads Manager and Google Ads exports (English or Spanish) into this format. |
+| `ad_spend.csv` | Paid acquisition spend per day, network, campaign, ad group, creative and country, in the billing currency. Deployments read it from the Meta and Google Ads APIs on every refresh (see "Ad spend from the networks"), or pass it with `ARIES_AD_SPEND_CSV` or `ARIES_AD_SPEND_FILE`. The seed's example rows (`com.example.*`) are dropped in deployments. `tools/convert_ad_spend.py` converts Meta Ads Manager and Google Ads exports (English or Spanish) into this format. |
 | `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels, and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1). Before every run the job refreshes it with the ECB's reference rates (about 30 currencies, last 400 days), plus the deployment's own rates for other currencies from `ARIES_EXCHANGE_RATES_CSV` or `ARIES_EXCHANGE_RATES_FILE` (`rate_date,currency,usd_rate`). A purchase uses the latest rate on or before its day. Without network the previous rates are kept. |
 
@@ -77,6 +77,34 @@ The dashboard *Opening loop and retention* shows:
 - the first-session goal rate by campaign and creative.
 
 The metrics job uploads dashboards only when it creates the Lightdash project, so edits made in Lightdash are never overwritten. An existing project gets the new dashboard once you run `lightdash upload --project <uuid>` from `metrics/`.
+
+## Ad spend from the networks
+
+On every refresh `docker/fetch_ad_spend.py` reads the spend of each configured ad account from
+`ARIES_AD_SPEND_SINCE` (default: 180 days ago) to today, by day, campaign, ad group, ad and
+country, and replaces that window in the `ad_spend` seed, so restated spend is picked up. An
+account whose API call fails keeps its previous rows and the refresh goes on. A CSV in
+`ARIES_AD_SPEND_CSV` is merged after it.
+
+| Variable | |
+|---|---|
+| `ARIES_AD_SPEND_APP_ID` | The game's app_id in Aries, for accounts listed without one |
+| `ARIES_AD_SPEND_SINCE` | First day to read, `YYYY-MM-DD` |
+| `ARIES_META_ACCESS_TOKEN` | Meta: a system user token (Business settings → System users) with `ads_read` on the ad accounts |
+| `ARIES_META_AD_ACCOUNTS` | Meta: ad account ids, comma-separated, each optionally `=app_id` (`act_123,act_456=com.other.game`) |
+| `ARIES_META_NETWORK` | Meta: the network name installs are attributed to (default `facebook`) |
+| `ARIES_GOOGLE_ADS_DEVELOPER_TOKEN` | Google Ads: the API developer token (API Center of a manager account) |
+| `ARIES_GOOGLE_ADS_CLIENT_ID`, `ARIES_GOOGLE_ADS_CLIENT_SECRET`, `ARIES_GOOGLE_ADS_REFRESH_TOKEN` | Google Ads: OAuth client and the refresh token of a user with access to the accounts |
+| `ARIES_GOOGLE_ADS_CUSTOMER_IDS` | Google Ads: customer ids, comma-separated, each optionally `=app_id` |
+| `ARIES_GOOGLE_ADS_LOGIN_CUSTOMER_ID` | Google Ads: the manager account id, when access goes through one |
+| `ARIES_GOOGLE_ADS_NETWORK` | Google Ads: the network name installs are attributed to (default `google`) |
+| `ARIES_META_API_VERSION`, `ARIES_GOOGLE_ADS_API_VERSION` | API versions (defaults `v26.0`, `v26`); raise them before the networks retire them |
+
+Meta reports installs as the `mobile_app_install` action. Google Ads has no ad-level creative for
+App campaigns, so its rows have creative `(none)`, and its installs are the account's
+conversions: keep installs as the only primary conversion of App campaigns. Spend that Google's
+user-location report does not place in a country is kept with an empty country, so totals match
+the account. Per-campaign ROAS needs the campaign names to match the ones in `install_attribution`.
 
 ## Running
 
