@@ -35,6 +35,7 @@ Every variable not listed keeps its default.
 | Setting | Value |
 |---|---|
 | Source | Image `clickhouse/clickhouse-server:25.8` |
+| Start command | `/bin/sh -c "echo $ARIES_CLICKHOUSE_CONFIG \| base64 -d > /etc/clickhouse-server/config.d/system-logs.xml && exec /entrypoint.sh"` |
 | Volume | `/var/lib/clickhouse` (turn on scheduled backups after deploying) |
 
 | Variable | Value |
@@ -44,6 +45,9 @@ Every variable not listed keeps its default.
 | `ARIES_COLLECTOR_CLICKHOUSE_PASSWORD` | `${{ secret(32) }}` |
 | `ARIES_DBT_CLICKHOUSE_PASSWORD` | `${{ secret(32) }}` |
 | `ARIES_LIGHTDASH_CLICKHOUSE_PASSWORD` | `${{ secret(32) }}` |
+| `ARIES_CLICKHOUSE_CONFIG` | `base64 -w0 deploy/clickhouse/system-logs.xml` (the file, base64-encoded) |
+
+`ARIES_CLICKHOUSE_CONFIG` and the start command install [`system-logs.xml`](../clickhouse/system-logs.xml), which turns off most of ClickHouse's diagnostic log tables and keeps 7 days of the rest. Without it they fill a 5 GB volume in about a month (see the [lessons](README.md#lessons-from-the-first-deployment)).
 
 The three component passwords live on `clickhouse` so that one place owns them; the other services reference them.
 

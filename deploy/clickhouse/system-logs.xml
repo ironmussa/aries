@@ -1,0 +1,34 @@
+<!--
+  Keeps ClickHouse's own diagnostic logs from filling the data volume. With the defaults, the
+  system log tables grow by about 150 MB a day on an idle server (asynchronous_metric_log alone
+  reached 2 GB in a month) and filled a 5 GB Railway volume, so the collector could no longer
+  store events. The tables below are turned off; query_log and part_log, which help when a
+  query or a merge misbehaves, keep 7 days. The server log only records warnings.
+  Installed as /etc/clickhouse-server/config.d/system-logs.xml.
+-->
+<clickhouse>
+    <logger>
+        <level>warning</level>
+        <size>100M</size>
+        <count>3</count>
+    </logger>
+
+    <asynchronous_metric_log remove="1"/>
+    <metric_log remove="1"/>
+    <query_metric_log remove="1"/>
+    <trace_log remove="1"/>
+    <text_log remove="1"/>
+    <processors_profile_log remove="1"/>
+    <query_thread_log remove="1"/>
+    <query_views_log remove="1"/>
+    <asynchronous_insert_log remove="1"/>
+    <latency_log remove="1"/>
+    <error_log remove="1"/>
+
+    <query_log>
+        <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    </query_log>
+    <part_log>
+        <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    </part_log>
+</clickhouse>

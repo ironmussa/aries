@@ -21,6 +21,7 @@ Run it from the repository root with the service's root directory set to `collec
 - **The metrics job's first run** must be `setup`: set the start command to `/app/docker/run.sh setup` (or `ARIES_JOB_MODE=setup`), read `LIGHTDASH_PROJECT_UUID=` from its logs, then switch to `once` with the hourly cron. Every Lightdash CLI call is bounded by `LIGHTDASH_TIMEOUT_SECONDS` (default 600).
 - **Private network:** `*.railway.internal` resolves to IPv6. ClickHouse, Postgres and Lightdash listen on it as is; SeaweedFS needs `-ip.bind=::`. Start commands replace the image entrypoint, so SeaweedFS starts with `/entrypoint.sh server ...`.
 - **Size SeaweedFS volumes for the disk.** Each volume file takes its full size on disk when it is created, and every bucket gets seven. With the default sizes a 5 GB Railway volume fills up, and SeaweedFS then crash-loops with `no space left on device`. Start it with `-volume.max=40 -master.volumeSizeLimitMB=64`. If the disk is already full, wipe `/data` once (a start command of `rm -rf /data/*`), restore the real start command and create the buckets again; Lightdash only keeps cached results there.
+- **Limit ClickHouse's own logs.** With the default configuration its system log tables (`asynchronous_metric_log`, `text_log`, `trace_log`, `metric_log`...) grew by about 150 MB a day and filled the 5 GB volume in a month, while the events took 14 MB. The collector then failed every insert with `NOT_ENOUGH_SPACE`. Install [`system-logs.xml`](../clickhouse/system-logs.xml) with the start command in [template.md](template.md). If the disk is already full, `TRUNCATE TABLE system.<table>` frees the space at once.
 - **Project tokens cannot delete services.** Remove one-off helper services from the dashboard.
 - **Create the Lightdash admin right after the first deploy**: until then, anyone who finds the URL can register the first account.
 
@@ -32,7 +33,7 @@ Use the **Pro** plan: Hobby volumes stop at 5 GB, which is too small for events.
 
 | Service | Source | Public | Volume | Notes |
 |---|---|---|---|---|
-| `clickhouse` | Image `clickhouse/clickhouse-server:25.8` | no | `/var/lib/clickhouse` | Turn on **scheduled volume backups** from day one |
+| `clickhouse` | Image `clickhouse/clickhouse-server:25.8` | no | `/var/lib/clickhouse` | Turn on **scheduled volume backups** from day one. Start command and `ARIES_CLICKHOUSE_CONFIG` as in [template.md](template.md), to limit its own logs |
 | `collector` | Repo, root directory `collector` | yes (HTTPS) | — | Uses [`collector/railway.toml`](../../collector/railway.toml): Dockerfile build, health check on `/readyz` |
 | `metrics` | Repo, root directory `metrics` | no | — | Uses [`metrics/railway.toml`](../../metrics/railway.toml): runs `run.sh once` every hour at :17 as a cron job |
 | `lightdash` | Image `lightdash/lightdash:3.350.1` | yes (HTTPS) | — | |
