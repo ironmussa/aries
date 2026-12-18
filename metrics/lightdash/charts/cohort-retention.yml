@@ -14,13 +14,14 @@ chartConfig:
   type: table
 contentType: chart
 description: >-
-  Retention by install cohort (rows) and days since install (columns). Darker is
-  better.
+  Retention by install cohort (rows, with the cohort's installs) and days since
+  install (columns). Darker is better. Empty cells are days that have not ended yet.
 metricQuery:
   additionalMetrics: []
   customDimensions: []
   dimensions:
     - retention_cohort_date
+    - retention_cohort_size
     - retention_day_n
   exploreName: retention
   filters: {}
@@ -42,6 +43,7 @@ spaceSlug: aries-starter-dashboards
 tableConfig:
   columnOrder:
     - retention_cohort_date
+    - retention_cohort_size
     - retention_day_n
     - retention_retention_rate
 tableName: retention
