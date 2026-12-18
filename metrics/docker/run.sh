@@ -85,6 +85,8 @@ refresh() {
   python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
   python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
   python3 /app/docker/merge_campaign.py /app/seeds/campaign_steps.csv || true
+  # Ad spend from the Meta and Google Ads APIs (ARIES_META_*, ARIES_GOOGLE_ADS_*), then any CSV.
+  python3 /app/docker/fetch_ad_spend.py /app/seeds/ad_spend.csv || true
   python3 /app/docker/merge_ad_spend.py /app/seeds/ad_spend.csv || true
   # Daily USD rates: ECB reference rates plus the deployment's own (ARIES_EXCHANGE_RATES_CSV).
   python3 /app/docker/fetch_exchange_rates.py /app/seeds/exchange_rates.csv || true
@@ -133,6 +135,7 @@ case "$MODE" in
     python3 /app/docker/merge_journey.py /app/seeds/journey_steps.csv || true
     python3 /app/docker/merge_game_config.py /app/seeds/game_config.csv || true
     python3 /app/docker/merge_campaign.py /app/seeds/campaign_steps.csv || true
+    python3 /app/docker/fetch_ad_spend.py /app/seeds/ad_spend.csv || true
     python3 /app/docker/merge_ad_spend.py /app/seeds/ad_spend.csv || true
     python3 /app/docker/fetch_exchange_rates.py /app/seeds/exchange_rates.csv || true
     dbt seed --full-refresh --profiles-dir . --target "$ARIES_DBT_TARGET"
