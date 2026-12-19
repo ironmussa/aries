@@ -68,6 +68,7 @@ models:
               type: number
               label: Retention
               format: percent
+              round: 1
               description: "Retained installs / cohort installs, over the selected cohorts. Filter or pivot by day_n to read D1, D7 and so on."
               sql: "${retained} / NULLIF(${cohort_installs}, 0)"
       - name: refreshed_at
@@ -349,6 +350,7 @@ models:
               type: number
               label: Retention
               format: percent
+              round: 1
               description: "Retained installs / cohort installs for the selected attribution and cohorts. Filter or pivot by day_n."
               sql: "${attributed_retained} / NULLIF(${attributed_cohort_installs}, 0)"
       - name: refreshed_at
