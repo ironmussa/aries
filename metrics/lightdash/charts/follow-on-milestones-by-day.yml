@@ -1,0 +1,81 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: journey_follow_on_follow_on_rate_first_session
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: journey_follow_on_follow_on_rate_d0
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: journey_follow_on_follow_on_rate_d1
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Follow-on milestones of the opening loop (such as the first merge) reached in the first
+  session, by the end of the install day (D0) and by the end of the next day (D1), in any
+  session. Shares of new installs with an observed first session; D0 and D1 leave out cohorts
+  whose day has not ended. A milestone far above its first-session share by D1 usually comes
+  after the first session.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - journey_follow_on_funnel_id
+    - journey_follow_on_step_index
+    - journey_follow_on_step_name
+  exploreName: journey_follow_on
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - journey_follow_on_follow_on_cohort
+    - journey_follow_on_follow_on_rate_first_session
+    - journey_follow_on_follow_on_rate_d0
+    - journey_follow_on_follow_on_rate_d1
+    - journey_follow_on_follow_on_reached_d1
+    - journey_follow_on_follow_on_median_from_first_open
+  sorts:
+    - descending: false
+      fieldId: journey_follow_on_funnel_id
+    - descending: false
+      fieldId: journey_follow_on_step_index
+  tableCalculations: []
+  timezone: project_timezone
+name: "Follow-on milestones: first session, D0 and D1"
+slug: follow-on-milestones-by-day
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - journey_follow_on_funnel_id
+    - journey_follow_on_step_index
+    - journey_follow_on_step_name
+    - journey_follow_on_follow_on_cohort
+    - journey_follow_on_follow_on_rate_first_session
+    - journey_follow_on_follow_on_rate_d0
+    - journey_follow_on_follow_on_rate_d1
+    - journey_follow_on_follow_on_reached_d1
+    - journey_follow_on_follow_on_median_from_first_open
+tableName: journey_follow_on
+verification: null
+version: 1

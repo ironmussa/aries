@@ -220,9 +220,9 @@ def journey(events: list):
     def equip(inst, s, count):
         inst.emit("custom.item_equip", at(s), {"item_kind": "guns", "item_id": "3", "slot": count - 1, "equipped_count": count})
 
-    def merge(inst, s):
+    def merge(inst, s, day=0):
         for item, direction in [("guns:2", "consume"), ("guns:2", "consume"), ("guns:3", "gain")]:
-            inst.emit("item_change", at(s), {"item_id": item, "item_type": "guns", "direction": direction, "quantity": 1, "reason": "merge", "transaction_id": f"{inst.id}-m{s}"})
+            inst.emit("item_change", at(s, day), {"item_id": item, "item_type": "guns", "direction": direction, "quantity": 1, "reason": "merge", "transaction_id": f"{inst.id}-m{day}-{s}"})
 
     def currency(inst, s, currency_id, direction, amount, balance, reason):
         inst.emit("currency_change", at(s), {"currency_id": currency_id, "direction": direction, "amount": amount, "balance_after": balance, "reason": reason})
@@ -286,6 +286,10 @@ def journey(events: list):
     p[2].emit("custom.reward_claim", at(332), {"placement": "double_reward", "success": 0})  # a failed grant: not counted
     p[2].emit("offer_shown", at(335), {"offer_id": "panel-shop", "product_ids": ["gems_990_brl", "vip_pass"], "trigger": "player"})  # sees it, buys nothing
     p[2].session_end(at(400), 400)
+    # P2 merges for the first time on D2: too late for the follow-on milestone by D1.
+    p[2].session_start(at(0, day=2))
+    merge(p[2], 30, day=2)
+    p[2].session_end(at(60, day=2), 60)
 
     # P3 equips a second weapon and merges before entering Pick (out of order), then the app is
     # killed mid-Pick: the attempt has no end (unknown outcome) and the session no end.
@@ -304,6 +308,7 @@ def journey(events: list):
     p[4].session_end(at(60), 60)
     p[4].session_start(at(0, day=1))
     pick(p[4], 10, 55, day=1, resumed=True)  # resumed after a restart: excluded from pacing
+    merge(p[4], 60, day=1)  # its first merge, after the first session: counts by D1, not in it
     p[4].session_end(at(100, day=1), 100)
 
     # P5 never reaches game ready.
