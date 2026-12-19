@@ -33,6 +33,8 @@ seeds:
       +column_types: {day_n: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
     numbers:
       +column_types: {n: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
+    playtime_minutes:
+      +column_types: {minutes: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}"}
     game_config:
       +column_types: {app_id: "{{ 'String' if target.type == 'clickhouse' else 'VARCHAR' }}", stall_attempts: "{{ 'Int32' if target.type == 'clickhouse' else 'INTEGER' }}", encounter_key: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}", segment_key: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}", pacing_exclude: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}", campaign_key: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}", ad_grant_event: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}", ad_grant_success: "{{ 'Nullable(String)' if target.type == 'clickhouse' else 'VARCHAR' }}"}
     exchange_rates:

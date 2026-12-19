@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones by D1, retention by how far players got, encounter pacing (also by equipped weapons), the currency economy, and the first-session goal rate by campaign and creative.
+description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones by D1, play time reached, retention by how far players got, encounter pacing (also by equipped weapons) and recovery after failure, the currency economy, and the first-session goal rate by campaign and creative.
 filters:
   dimensions: []
   metrics: []
@@ -130,5 +130,29 @@ tiles:
     w: 36
     x: 0
     "y": 54
+  - h: 9
+    properties:
+      chartName: Play time reached by new installs
+      chartSlug: playtime-reach
+      hideTitle: false
+      title: "Play time reached: first session, D0 and D1"
+    tabSlug: null
+    tileSlug: playtime-reach
+    type: saved_chart
+    w: 16
+    x: 0
+    "y": 60
+  - h: 9
+    properties:
+      chartName: Recovery after failing an encounter
+      chartSlug: encounter-recovery
+      hideTitle: false
+      title: Recovery after failing an encounter
+    tabSlug: null
+    tileSlug: encounter-recovery
+    type: saved_chart
+    w: 20
+    x: 16
+    "y": 60
 verification: null
 version: 1

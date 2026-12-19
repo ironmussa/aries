@@ -1,0 +1,66 @@
+chartConfig:
+  config:
+    eChartsConfig:
+      series:
+        - encode:
+            xRef:
+              field: playtime_reach_minutes
+            yRef:
+              field: playtime_reach_playtime_rate_first_session
+          type: line
+        - encode:
+            xRef:
+              field: playtime_reach_minutes
+            yRef:
+              field: playtime_reach_playtime_rate_d0
+          type: line
+        - encode:
+            xRef:
+              field: playtime_reach_minutes
+            yRef:
+              field: playtime_reach_playtime_rate_d1
+          type: line
+    layout:
+      flipAxes: false
+      xField: playtime_reach_minutes
+      yField:
+        - playtime_reach_playtime_rate_first_session
+        - playtime_reach_playtime_rate_d0
+        - playtime_reach_playtime_rate_d1
+  type: cartesian
+contentType: chart
+description: >-
+  Share of new installs whose foreground play reached N minutes: in the first session, by the
+  end of the install day (D0) and by the end of the next day (D1), over all their sessions.
+  A session the app never closed counts from its start to its last event. D0 and D1 leave out
+  cohorts whose day has not ended.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - playtime_reach_minutes
+  exploreName: playtime_reach
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - playtime_reach_playtime_rate_first_session
+    - playtime_reach_playtime_rate_d0
+    - playtime_reach_playtime_rate_d1
+  sorts:
+    - descending: false
+      fieldId: playtime_reach_minutes
+  tableCalculations: []
+  timezone: project_timezone
+name: Play time reached by new installs
+slug: playtime-reach
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - playtime_reach_minutes
+    - playtime_reach_playtime_rate_first_session
+    - playtime_reach_playtime_rate_d0
+    - playtime_reach_playtime_rate_d1
+tableName: playtime_reach
+verification: null
+version: 1

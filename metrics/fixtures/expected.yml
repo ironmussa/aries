@@ -99,6 +99,18 @@
 - {model: journey_by_attribution, where: {app_id: com.example.journey, attribution_source: unknown}, expect: {cohort_size: 3, goal_reached: 0}}
 - {model: journey_by_attribution, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: unknown}, expect: {cohort_size: 6}}
 
+# Recovery after failure: on stage 3, I1 and I2 fail first and never win (7 and 6 retries); I3 only wins.
+# On pick_1_1, P2 times out, then wins on its next try 100 s later (start to start).
+- {model: encounter_recovery, where: {app_id: com.example.idle, encounter: "3"}, expect: {failure_date: "2026-11-01", failed_installs: 2, retried_installs: 2, recovered_installs: 0, recovery_rate: 0.0, median_attempts_to_recover: null, median_retries_without_recovery: 6.5}}
+- {model: encounter_recovery, where: {app_id: com.example.journey, encounter: pick_1_1}, expect: {failed_installs: 1, recovered_installs: 1, recovery_rate: 1.0, median_attempts_to_recover: 2.0, median_minutes_to_recover: 1.6666666666666667}}
+
+# Play time (foreground seconds per session; P3's session has no end: 76 s from start to its last event).
+# First session: P1 500 s, P2 400, P3 76, P4 60, P5 15. By D1 add P1's 45 s and P4's 100 s; P2's D2 session is later.
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 1}, expect: {cohort_size: 5, reached_first_session: 4, reached_d0: 4, reached_d1: 4, rate_first_session: 0.8}}
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 2}, expect: {reached_first_session: 2, reached_d0: 2, reached_d1: 3, rate_d1: 0.6, median_first_session_minutes: 1.2666666666666666, median_d1_minutes: 2.6666666666666665}}
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 10}, expect: {reached_first_session: 0, reached_d1: 0}}
+- {model: playtime_sessions, where: {install_id: inst-P3}, expect: {first_session: 1, day_n: 0, seconds: 76.0, estimated: 1}}
+
 # Economy flows on 11-05.
 - {model: economy_flows_daily, where: {currency_id: gold, direction: gain}, expect: {reason: combat, amount: 150.0, changes: 2, players: 2}}
 - {model: economy_flows_daily, where: {currency_id: gold, direction: spend}, expect: {reason: run_upgrade, amount: 60.0}}

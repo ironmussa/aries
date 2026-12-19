@@ -22,8 +22,10 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `item_changes_daily` | Items gained and consumed |
 | `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second weapon equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
 | `journey_follow_on` | Follow-on milestones (such as the first merge) reached in the first session, by the end of D0 and by the end of D1 in any session: for milestones that usually come after the first session |
+| `playtime_reach` | Share of new installs whose foreground play reached 1, 2, 3, 5, 10 … 60 minutes in the first session, by D0 and by D1, and the median play time per cohort (`playtime_sessions` per session) |
 | `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
 | `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
+| `encounter_recovery` | Per encounter: installs that failed before ever winning, how many tried again and won afterwards, median attempts and minutes to recover, and retries before giving up |
 | `encounter_pacing_daily` | Per encounter and segment (such as equipped weapons): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
 | `acquisition_cohorts` | Installs, D1/D7/D30 retention and D7/D30 revenue by acquisition source, network, campaign and creative |
 | `acquisition_spend_daily`, `acquisition_blended_daily` | Paid acquisition from the ad networks' spend exports: spend, network-reported installs, CPI, IPM and ROAS D7/D30 by network, campaign and creative where names match the attribution, and blended (all spend against all installs) |
