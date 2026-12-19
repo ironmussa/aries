@@ -2,6 +2,8 @@ version: 2
 seeds:
   - name: retention_days
     description: Days after install for which retention is computed.
+  - name: playtime_minutes
+    description: Minutes of foreground play for which playtime_reach counts the installs that reached them.
   - name: numbers
     description: Integers 1 to 50, used to expand counts (for example ad fatigue by impression count).
   - name: game_config

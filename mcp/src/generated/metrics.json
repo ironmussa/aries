@@ -1402,6 +1402,298 @@
       ]
     },
     {
+      "name": "encounter_attempts",
+      "description": "One row per attempt with its encounter, segment, result (unknown when the start has no end) and excluded (1 when it matches game_config.pacing_exclude). Input of encounter_pacing_daily and encounter_recovery.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "event_date"
+        },
+        {
+          "name": "client_ts"
+        },
+        {
+          "name": "seq"
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "segment"
+        },
+        {
+          "name": "excluded"
+        },
+        {
+          "name": "result"
+        },
+        {
+          "name": "duration_ms"
+        },
+        {
+          "name": "completion"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "encounter_recovery",
+      "description": "What players do after failing an encounter, by the UTC day of their first failure there. failed_installs = installs whose first failure (fail or timeout) at the encounter came before any win there. retried_installs tried again; recovered_installs won afterwards. Recovery rate = recovered / failed. Attempts to recover count from the failed attempt to the win, both included; minutes to recover go from the start of the failed attempt to the start of the winning one. Retries without recovery are the later attempts of installs that never won. Attempts excluded from pacing are ignored; unknown outcomes count as tries.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "failure_date",
+          "description": "UTC day of the install's first failure at the encounter."
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "failed_installs",
+          "metrics": [
+            {
+              "name": "recovery_failed",
+              "type": "sum",
+              "label": "Installs that failed before winning"
+            }
+          ]
+        },
+        {
+          "name": "retried_installs",
+          "metrics": [
+            {
+              "name": "recovery_retried",
+              "type": "sum",
+              "label": "Installs that tried again"
+            },
+            {
+              "name": "recovery_retry_rate",
+              "type": "number",
+              "label": "Retry rate",
+              "sql": "${recovery_retried} / NULLIF(${recovery_failed}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "recovered_installs",
+          "metrics": [
+            {
+              "name": "recovery_recovered",
+              "type": "sum",
+              "label": "Installs that won after failing"
+            }
+          ]
+        },
+        {
+          "name": "recovery_rate",
+          "description": "recovered_installs / failed_installs.",
+          "metrics": [
+            {
+              "name": "recovery_rate_metric",
+              "type": "number",
+              "label": "Recovery rate",
+              "sql": "${recovery_recovered} / NULLIF(${recovery_failed}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_attempts_to_recover",
+          "metrics": [
+            {
+              "name": "recovery_median_attempts",
+              "type": "average",
+              "label": "Median attempts to recover",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "median_minutes_to_recover",
+          "metrics": [
+            {
+              "name": "recovery_median_minutes",
+              "type": "average",
+              "label": "Median minutes to recover",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "median_retries_without_recovery",
+          "description": "Median later attempts of the installs that never won (how many tries they tolerated).",
+          "metrics": [
+            {
+              "name": "recovery_median_retries_unrecovered",
+              "type": "average",
+              "label": "Median retries before giving up",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "playtime_sessions",
+      "description": "One row per session of an install with an observed first open: foreground seconds (session_end.duration_ms, also when recovered) and day_n (UTC server days after install). A session with no session_end counts from its session_start to its last event (estimated = 1): a lower bound that may include short background periods. Input of playtime_reach.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "session_id"
+        },
+        {
+          "name": "first_session"
+        },
+        {
+          "name": "day_n"
+        },
+        {
+          "name": "seconds"
+        },
+        {
+          "name": "estimated"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "playtime_reach",
+      "description": "For each install cohort and N in seeds/playtime_minutes.csv (1, 2, 3, 5, 10, 15, 20, 30, 45, 60): new installs whose foreground play reached N minutes in the first-open session, by the end of D0 and by the end of D1 (all sessions, UTC days) / new installs with an observed first open. Also the cohort's median play time in the first session, D0 and by D1 (installs with no time count as 0). D0 and D1 columns are empty until the day has ended. Play time is from playtime_sessions.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day of the cohort."
+        },
+        {
+          "name": "minutes",
+          "description": "Play-time threshold N, in minutes. Sort by it."
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "playtime_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "reached_first_session",
+          "metrics": [
+            {
+              "name": "playtime_reached_first_session",
+              "type": "sum",
+              "label": "Reached N minutes in the first session"
+            }
+          ]
+        },
+        {
+          "name": "reached_d0",
+          "metrics": [
+            {
+              "name": "playtime_reached_d0",
+              "type": "sum",
+              "label": "Reached N minutes by end of D0"
+            },
+            {
+              "name": "playtime_cohort_d0",
+              "type": "sum",
+              "label": "Cohort installs (D0 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d0 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "reached_d1",
+          "metrics": [
+            {
+              "name": "playtime_reached_d1",
+              "type": "sum",
+              "label": "Reached N minutes by end of D1"
+            },
+            {
+              "name": "playtime_cohort_d1",
+              "type": "sum",
+              "label": "Cohort installs (D1 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d1 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "rate_first_session",
+          "metrics": [
+            {
+              "name": "playtime_rate_first_session",
+              "type": "number",
+              "label": "Share reaching N min in the first session",
+              "sql": "${playtime_reached_first_session} / NULLIF(${playtime_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d0",
+          "metrics": [
+            {
+              "name": "playtime_rate_d0",
+              "type": "number",
+              "label": "Share reaching N min by end of D0",
+              "description": "Cohorts whose day 0 has not ended are left out.",
+              "sql": "${playtime_reached_d0} / NULLIF(${playtime_cohort_d0}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d1",
+          "metrics": [
+            {
+              "name": "playtime_rate_d1",
+              "type": "number",
+              "label": "Share reaching N min by end of D1",
+              "description": "Cohorts whose day 1 has not ended are left out.",
+              "sql": "${playtime_reached_d1} / NULLIF(${playtime_cohort_d1}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_first_session_minutes"
+        },
+        {
+          "name": "median_d0_minutes"
+        },
+        {
+          "name": "median_d1_minutes"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
       "name": "encounter_pacing_daily",
       "description": "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (for example level), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts.",
       "columns": [
