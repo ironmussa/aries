@@ -449,13 +449,17 @@ models:
             live_rejected_count: {type: sum, label: Events rejected}
 
   - name: journey_step_events
-    description: "Events of each install's first-open session that match a journey step (seeds/journey_steps.csv), plus the first-open session_start as step 0. Input of journey_progress."
+    description: "Events of each install's first-open session that match a journey step (seeds/journey_steps.csv), plus the first-open session_start as step 0. Follow-on steps also match events of later sessions up to the end of day 1 (first_session = 0). Input of journey_progress (first session only) and journey_follow_on."
     columns:
       - name: app_id
       - name: install_id
       - name: funnel_id
       - name: step_index
       - name: follow_on
+      - name: first_session
+        description: 1 when the event is in the install's first-open session.
+      - name: day_n
+        description: UTC server days between the first open and the event (0 is the install day).
       - name: seq
       - name: client_ts
       - name: refreshed_at
@@ -534,6 +538,59 @@ models:
         meta:
           metrics:
             journey_median_from_first_open: {type: average, label: Median seconds from first open, description: "Average of the cohort-day medians."}
+      - name: refreshed_at
+
+  - name: journey_follow_on
+    description: "For each install cohort, funnel and follow-on step (a milestone in any order, such as the first merge): installs that reached it in their first-open session, by the end of day 0 and by the end of day 1 (UTC server days, any session) / installs with an observed first-open session (journey_funnel's cohort). For milestones that usually come after the first session. reached_d0 and reached_d1 are empty until that day has ended."
+    columns:
+      - name: app_id
+      - name: cohort_date
+        description: UTC install day of the cohort.
+        meta: {dimension: {type: date}}
+      - name: funnel_id
+      - name: step_index
+      - name: step_name
+      - name: cohort_size
+        description: New installs with an observed first-open session.
+        meta:
+          metrics:
+            follow_on_cohort: {type: sum, label: Cohort installs}
+      - name: reached_first_session
+        meta:
+          metrics:
+            follow_on_reached_first_session: {type: sum, label: Reached in the first session}
+      - name: reached_d0
+        description: Reached by the end of the install day (any session). Empty until that day has ended.
+        meta:
+          metrics:
+            follow_on_reached_d0: {type: sum, label: Reached by end of D0}
+            follow_on_cohort_d0: {type: sum, label: Cohort installs (D0 ended), sql: "CASE WHEN ${TABLE}.reached_d0 IS NOT NULL THEN ${TABLE}.cohort_size END", hidden: true}
+      - name: reached_d1
+        description: Reached by the end of the day after the install day (any session). Empty until that day has ended.
+        meta:
+          metrics:
+            follow_on_reached_d1: {type: sum, label: Reached by end of D1}
+            follow_on_cohort_d1: {type: sum, label: Cohort installs (D1 ended), sql: "CASE WHEN ${TABLE}.reached_d1 IS NOT NULL THEN ${TABLE}.cohort_size END", hidden: true}
+      - name: rate_first_session
+        description: reached_first_session / cohort_size.
+        meta:
+          metrics:
+            follow_on_rate_first_session: {type: number, label: Share reached in the first session, format: percent, sql: "${follow_on_reached_first_session} / NULLIF(${follow_on_cohort}, 0)"}
+      - name: rate_d0
+        description: reached_d0 / cohort_size.
+        meta:
+          metrics:
+            follow_on_rate_d0: {type: number, label: Share reached by end of D0, format: percent, sql: "${follow_on_reached_d0} / NULLIF(${follow_on_cohort_d0}, 0)", description: "Cohorts whose day 0 has not ended are left out."}
+      - name: rate_d1
+        description: reached_d1 / cohort_size.
+        meta:
+          metrics:
+            follow_on_rate_d1: {type: number, label: Share reached by end of D1, format: percent, sql: "${follow_on_reached_d1} / NULLIF(${follow_on_cohort_d1}, 0)", description: "Cohorts whose day 1 has not ended are left out."}
+      - name: median_seconds_from_first_open_d1
+        description: Median seconds from the first open to the earliest match, over installs that reached the step by the end of day 1.
+        meta:
+          metrics:
+            follow_on_median_from_first_open: {type: average, label: Median seconds from first open (by D1), description: "Average of the cohort-day medians."}
       - name: refreshed_at
 
   - name: journey_retention

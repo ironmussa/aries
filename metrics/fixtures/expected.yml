@@ -78,6 +78,8 @@
 # Cohort 11-01 of the first app: I1's attempts carry its second session's id, so only I2 and I3 count.
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 1}, expect: {installs_reached: 2, cohort_size: 10}}
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 3}, expect: {installs_reached: 0, dropped_installs: 1, conversion: 0.0}}
+# First merge by day: P1 and P3 merge in their first session, P4 in its D1 session, P2 only on D2.
+- {model: journey_follow_on, where: {app_id: com.example.journey, step_index: 5}, expect: {step_name: first_merge, cohort_size: 5, reached_first_session: 2, reached_d0: 2, reached_d1: 3, rate_first_session: 0.4, rate_d0: 0.4, rate_d1: 0.6, median_seconds_from_first_open_d1: 400.0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 1}, expect: {furthest_step_name: second_weapon, cohort_size: 1, retention: 1.0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 1, day_n: 1}, expect: {retained_installs: 1}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 3, day_n: 1}, expect: {retained_installs: 0}}
