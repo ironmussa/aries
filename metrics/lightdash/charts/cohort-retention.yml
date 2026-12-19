@@ -32,6 +32,8 @@ metricQuery:
   sorts:
     - descending: false
       fieldId: retention_cohort_date
+    - descending: false
+      fieldId: retention_day_n
   tableCalculations: []
   timezone: project_timezone
 name: Cohort retention
