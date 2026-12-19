@@ -35,6 +35,8 @@ metricQuery:
   sorts:
     - descending: true
       fieldId: retention_by_attribution_attributed_cohort_installs
+    - descending: false
+      fieldId: retention_by_attribution_day_n
   tableCalculations: []
   timezone: project_timezone
 name: Installs and retention by campaign

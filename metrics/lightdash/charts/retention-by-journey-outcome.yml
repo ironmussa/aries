@@ -34,6 +34,8 @@ metricQuery:
   sorts:
     - descending: false
       fieldId: journey_retention_furthest_step_index
+    - descending: false
+      fieldId: journey_retention_day_n
   tableCalculations: []
   timezone: project_timezone
 name: Retention by how far players got
