@@ -8,3 +8,7 @@ coverage/
 /bridge/capacitor/android/build/
 /bridge/capacitor/android/.gradle/
 /bridge/capacitor/android/local.properties
+
+# .NET test builds for the Unity SDK
+/sdk/unity/DotNetTests/bin/
+/sdk/unity/DotNetTests/obj/

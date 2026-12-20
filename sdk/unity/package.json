@@ -1,0 +1,19 @@
+{
+  "name": "com.aries.sdk",
+  "version": "0.1.0",
+  "displayName": "Aries Telemetry SDK",
+  "description": "Aries v0.1 game telemetry SDK for Unity. Zero external dependencies, offline queue, gzip batch delivery, and full producer conformance.",
+  "unity": "2021.3",
+  "license": "Apache-2.0",
+  "keywords": [
+    "analytics",
+    "telemetry",
+    "aries",
+    "metrics",
+    "game-analytics"
+  ],
+  "author": {
+    "name": "Aries"
+  },
+  "samples": []
+}
