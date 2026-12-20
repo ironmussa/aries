@@ -180,3 +180,12 @@
 # Technical health (tech module): boot loads of P1, P2, P6 on 1.4.2 and P3 on 1.5.0; a smooth window (P1) and a stuttering one (P3).
 - {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.4.2"}, expect: {activity_date: "2026-11-05", boot_loads: 3, median_boot_ms: 1500.0, p90_boot_ms: 1500.0, performance_windows: 1, median_fps: 58.0, stutter_windows: 0}}
 - {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {boot_loads: 1, performance_windows: 1, median_fps: 40.0, median_fps_p5: 12.0, stutter_windows: 1}}
+# First-session diagnostics, cohort 11-05 (P1-P5): P5 opens from Germany on a low-end phone and leaves in 15 s;
+# P4 opens without analytics consent (its session_start is exempt) and grants it later.
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, country: DE}, expect: {install_date: "2026-11-05", device_model: SM-A055F, os_version: "14", consent_at_open: true, first_session_length: 1 under 20 s, furthest_step: 0, returned: false, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, consent_at_open: false}, expect: {ever_consented: true, first_session_length: 3 1-5 min, furthest_step: 1, returned: true, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {device_model: SM-A556E, first_session_length: 3 1-5 min, furthest_step: 2, returned: false}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {first_session_length: 4 5 min or more, returned: true, installs: 1}}
+# Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
+- {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
+- {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}

@@ -1,0 +1,40 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: Events the collector rejected in the last 30 days, by event, version, reason and
+  validation detail. A jump after a release means the game sends an event the spec does not
+  accept.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - rejections_daily_event_name
+  - rejections_daily_app_version
+  - rejections_daily_reason
+  - rejections_daily_detail
+  exploreName: rejections_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - rejections_daily_rejected_events
+  sorts:
+  - descending: true
+    fieldId: rejections_daily_rejected_events
+  tableCalculations: []
+  timezone: project_timezone
+name: Rejected events
+slug: rejected-events
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - rejections_daily_event_name
+  - rejections_daily_app_version
+  - rejections_daily_reason
+  - rejections_daily_detail
+  - rejections_daily_rejected_events
+tableName: rejections_daily
+verification: null
+version: 1

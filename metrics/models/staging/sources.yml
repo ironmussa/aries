@@ -8,5 +8,7 @@ sources:
         description: One row per accepted event (aries.events).
       - name: live_event_counts
         description: Events per minute, app, app version and event name, updated by ClickHouse on every insert (collector migration 0003). ClickHouse only.
+      - name: rejected_events
+        description: Events the collector rejected, with the reason, the validation detail and the raw body, kept 30 days (collector migration 0002). Read by rejections_daily, ClickHouse only.
       - name: live_rejection_counts
         description: Rejected events per minute, app and reason, updated on every insert. ClickHouse only.

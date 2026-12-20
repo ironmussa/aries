@@ -1,6 +1,7 @@
 contentType: dashboard
 description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty
-  by app version, start-up errors, and boot time and frame rate.
+  by app version, start-up errors, first-session diagnostics (length, consent, progress), rejected
+  events, and boot time and frame rate.
 filters:
   dimensions: []
   metrics: []
@@ -71,5 +72,29 @@ tiles:
   w: 36
   x: 0
   y: 36
+- h: 9
+  properties:
+    chartName: 'First session: length, consent and progress'
+    chartSlug: first-session-diagnostics
+    hideTitle: false
+    title: 'First session: length, consent and progress'
+  tabSlug: null
+  tileSlug: first-session-diagnostics
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 45
+- h: 9
+  properties:
+    chartName: Rejected events
+    chartSlug: rejected-events
+    hideTitle: false
+    title: Rejected events
+  tabSlug: null
+  tileSlug: rejected-events
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 54
 verification: null
 version: 1

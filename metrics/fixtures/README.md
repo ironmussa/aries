@@ -33,5 +33,7 @@
 | Two segment keys (scenario) | Pick contexts carry `power_level` (3; 4 for P2's second try); the scenario sets `segment_key` to `power_level;equipped_count` | `pick_1_1` on 11-05: `3 / 1` 3 attempts, `4 / 2` 1 |
 | Start-up errors | P5's start-up times out loading assets 12 s into its first session (`boot.assets.timeout`); P2 reports `uncaught_error` later | Each 1 error, 1 player, 1 in the first session; the boot code splits into stage `assets`, reason `timeout` |
 | Technical health | Boot loads of P1, P2, P6 (1.4.2) and P3 (1.5.0), 1.5 s each; P1 samples 58 fps (p5 31), P3 40 fps (p5 12) | 1.4.2: 3 loads, median and p90 1500 ms, no stutter; 1.5.0: 1 stutter window of 1 |
+| First-session diagnostics | P5 opens from Germany on a low-end phone (SM-A055F); P4's first-open `session_start` has no analytics consent, granted later; the rest open from Colombia on a SM-A556E | P5: under 20 s, step 0, did not return; P4: no consent at open, consented later, 1-5 min, step 1, returned |
+| Rejected events (`rejected.jsonl`, ClickHouse only; loaded as received now, since the table keeps 30 days) | Two `install_attribution` with an over-long referrer and one body that is not JSON | `install_attribution` 2 (schema_violation, with the detail); `(unparsable)` 1 |
 
 `events_broken.jsonl` adds an `attempt_end` without `attempt_start` and an event without `server_ts`, to check that data-quality tests report them.

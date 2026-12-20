@@ -27,10 +27,12 @@ def ms(dt: datetime) -> int:
 class Install:
     """Produces the events of one install, with a continuous seq unless told to skip."""
 
-    def __init__(self, install_id: str, events: list, app: str = APP, version: str = "1.4.2"):
+    def __init__(self, install_id: str, events: list, app: str = APP, version: str = "1.4.2", country: str = "CO", device: dict | None = None):
         self.id = install_id
         self.app = app
         self.version = version
+        self.country = country
+        self.device = device or {}
         self.events = events
         self.seq = 0
         self.session_id = None
@@ -51,18 +53,18 @@ class Install:
             "time": {"client_ts": ms(at), "server_ts": ms(at) + 1000},
             "identity": identity,
             "app": {"app_id": self.app, "app_version": self.version, "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
-            "device": {"platform": "android", "runtime": "webview"},
+            "device": {"platform": "android", "runtime": "webview", **self.device},
             "privacy": {"audience": "general", "consent": {"analytics": consent, "ads": False}},
-            "geo": {"country": "CO"},
+            "geo": {"country": self.country},
             "state": {"spend_tier": "none"},
             "properties": props,
         }
         self.events.append(event)
         return event
 
-    def session_start(self, at, first_open=False):
+    def session_start(self, at, first_open=False, consent=True):
         self.session_id = f"{self.id}-s{at.strftime('%m%d%H%M')}"
-        self.emit("session_start", at, {"first_open": first_open})
+        self.emit("session_start", at, {"first_open": first_open}, consent=consent)
 
     def session_end(self, at, duration_s, recovered=False):
         props = {"duration_ms": duration_s * 1000}
@@ -243,8 +245,12 @@ def journey(events: list):
             # The game confirms it gave the reward (game_config.ad_grant_event).
             inst.emit("custom.reward_claim", at(s + 2), {"placement": place, "success": 1})
 
-    # P3 installed the next release (1.5.0), for the comparisons by version.
-    p = {n: Install(f"inst-P{n}", events, JOURNEY_APP, version="1.5.0" if n == 3 else "1.4.2") for n in range(1, 7)}
+    # P3 installed the next release (1.5.0), for the comparisons by version. P5 plays from Germany
+    # on a low-end phone; the others from Colombia on a mid-range one (first-session diagnostics).
+    phone = {"model": "SM-A556E", "os_version": "15"}
+    low_end = {"model": "SM-A055F", "os_version": "14"}
+    p = {n: Install(f"inst-P{n}", events, JOURNEY_APP, version="1.5.0" if n == 3 else "1.4.2",
+                    country="DE" if n == 5 else "CO", device=low_end if n == 5 else phone) for n in range(1, 7)}
 
     # P1 completes the loop in order, then merges (follow-on). Returns on D1 and D3.
     p[1].session_start(at(0), first_open=True)
@@ -317,7 +323,7 @@ def journey(events: list):
     # P4 reaches game ready, then plays Pick only in its second session, on D1. The game had
     # loaded before P4 granted analytics consent, so readiness arrives as the step's alternative
     # event (custom.ready_after_consent) instead of a measured boot load.
-    p[4].session_start(at(0), first_open=True)
+    p[4].session_start(at(0), first_open=True, consent=False)  # consent-exempt, sent before the prompt
     p[4].emit("custom.ready_after_consent", at(20), {"ready": True})
     p[4].session_end(at(60), 60)
     p[4].session_start(at(0, day=1))

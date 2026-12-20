@@ -12,6 +12,11 @@
 {% macro clickhouse__json_bool(col, key) %}if(JSONHas({{ col }}, '{{ key }}'), JSONExtractBool({{ col }}, '{{ key }}') = 1, NULL){% endmacro %}
 {% macro default__json_bool(col, key) %}CAST(json_extract({{ col }}, '$.{{ key }}') AS BOOLEAN){% endmacro %}
 
+{#- Text at a two-level path, such as device.model in the raw envelope. -#}
+{% macro json_str2(col, a, b) %}{{ return(adapter.dispatch('json_str2', 'aries_metrics')(col, a, b)) }}{% endmacro %}
+{% macro clickhouse__json_str2(col, a, b) %}if(JSONHas({{ col }}, '{{ a }}', '{{ b }}'), JSONExtractString({{ col }}, '{{ a }}', '{{ b }}'), NULL){% endmacro %}
+{% macro default__json_str2(col, a, b) %}json_extract_string({{ col }}, '$.{{ a }}.{{ b }}'){% endmacro %}
+
 {#- Raw JSON text of a nested value, such as properties.context. -#}
 {% macro json_raw(col, key) %}{{ return(adapter.dispatch('json_raw', 'aries_metrics')(col, key)) }}{% endmacro %}
 {% macro clickhouse__json_raw(col, key) %}if(JSONHas({{ col }}, '{{ key }}'), JSONExtractRaw({{ col }}, '{{ key }}'), NULL){% endmacro %}
