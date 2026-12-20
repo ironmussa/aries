@@ -1,7 +1,26 @@
 contentType: dashboard
 description: Dashboard 2. What is a player worth over time? Realized revenue per install by cohort, ads versus purchases, payer conversion and ad revenue per active player.
 filters:
-  dimensions: []
+  dimensions:
+    - disabled: true
+      id: filter-app-id
+      label: Game (app_id)
+      operator: equals
+      required: false
+      target:
+        fieldId: cohort_revenue_app_id
+        tableName: cohort_revenue
+      tileTargets:
+        revenue-per-install-by-cohort:
+          fieldId: cohort_revenue_app_id
+          tableName: cohort_revenue
+        value-by-source:
+          fieldId: cohort_revenue_app_id
+          tableName: cohort_revenue
+        ad-revenue-per-dau:
+          fieldId: revenue_daily_app_id
+          tableName: revenue_daily
+      values: []
   metrics: []
   tableCalculations: []
 name: Player value

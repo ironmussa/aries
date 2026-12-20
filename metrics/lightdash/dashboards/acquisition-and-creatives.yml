@@ -3,7 +3,32 @@ description: Dashboard 5. Which campaigns and creatives bring players who get in
   and stay? Quality per campaign and creative; spend (CPI, ROAS) will join it once ad spend
   is ingested.
 filters:
-  dimensions: []
+  dimensions:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: acquisition_cohorts_app_id
+      tableName: acquisition_cohorts
+    tileTargets:
+      acquisition-quality:
+        fieldId: acquisition_cohorts_app_id
+        tableName: acquisition_cohorts
+      attribution-status:
+        fieldId: attribution_status_app_id
+        tableName: attribution_status
+      blended-acquisition:
+        fieldId: acquisition_blended_daily_app_id
+        tableName: acquisition_blended_daily
+      goal-rate-by-acquisition:
+        fieldId: journey_by_attribution_app_id
+        tableName: journey_by_attribution
+      paid-acquisition-by-campaign:
+        fieldId: acquisition_spend_daily_app_id
+        tableName: acquisition_spend_daily
+    values: []
   metrics: []
   tableCalculations: []
 name: Acquisition and creatives

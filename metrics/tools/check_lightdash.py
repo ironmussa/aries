@@ -58,11 +58,29 @@ def main():
                 print(f"FAIL {path.name}: unknown field {field}")
                 failures += 1
     for path in sorted((ROOT / "lightdash" / "dashboards").glob("*.yml")):
-        for tile in yaml.safe_load(path.read_text())["tiles"]:
+        dash = yaml.safe_load(path.read_text())
+        tile_slugs = set()
+        for tile in dash["tiles"]:
+            tile_slugs.add(tile["tileSlug"])
             slug = tile["properties"].get("chartSlug")
             if slug and slug not in charts:
                 print(f"FAIL {path.name}: tile {tile['tileSlug']} points at missing chart {slug}")
                 failures += 1
+        for rule in (dash.get("filters") or {}).get("dimensions") or []:
+            target = rule.get("target") or {}
+            t_table, t_field = target.get("tableName"), target.get("fieldId")
+            if t_table not in fields or t_field not in fields[t_table]:
+                print(f"FAIL {path.name}: filter {rule.get('id')} unknown target {t_table}.{t_field}")
+                failures += 1
+            for t_slug, t_override in (rule.get("tileTargets") or {}).items():
+                if t_slug not in tile_slugs:
+                    print(f"FAIL {path.name}: filter {rule.get('id')} targets unknown tile {t_slug}")
+                    failures += 1
+                elif isinstance(t_override, dict):
+                    o_table, o_field = t_override.get("tableName"), t_override.get("fieldId")
+                    if o_table not in fields or o_field not in fields[o_table]:
+                        print(f"FAIL {path.name}: filter {rule.get('id')} tile {t_slug} unknown target {o_table}.{o_field}")
+                        failures += 1
     print(f"{'ok  ' if not failures else 'FAIL'} {len(charts)} charts checked against the models")
     sys.exit(1 if failures else 0)
 
