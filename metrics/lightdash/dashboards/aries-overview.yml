@@ -1,7 +1,41 @@
 contentType: dashboard
 description: Live arrivals, retention, onboarding, difficulty walls, ad fatigue, revenue and acquisition.
 filters:
-  dimensions: []
+  dimensions:
+    - disabled: true
+      id: filter-app-id
+      label: Game (app_id)
+      operator: equals
+      required: false
+      target:
+        fieldId: retention_app_id
+        tableName: retention
+      tileTargets:
+        cohort-retention:
+          fieldId: retention_app_id
+          tableName: retention
+        onboarding-funnel:
+          fieldId: onboarding_funnel_app_id
+          tableName: onboarding_funnel
+        difficulty-walls:
+          fieldId: stall_summary_app_id
+          tableName: stall_summary
+        attempts-per-user:
+          fieldId: attempts_daily_app_id
+          tableName: attempts_daily
+        ad-fatigue:
+          fieldId: ad_fatigue_app_id
+          tableName: ad_fatigue
+        revenue:
+          fieldId: revenue_daily_app_id
+          tableName: revenue_daily
+        retention-by-campaign:
+          fieldId: retention_by_attribution_app_id
+          tableName: retention_by_attribution
+        live-events:
+          fieldId: live_events_app_id
+          tableName: live_events
+      values: []
   metrics: []
   tableCalculations: []
 name: Aries overview
