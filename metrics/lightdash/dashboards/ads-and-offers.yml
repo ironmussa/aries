@@ -1,5 +1,7 @@
 contentType: dashboard
-description: Dashboard 3. Do ads and offers work? Per placement, offers, impressions, verified and granted rewards and post-ad exits; ad fatigue; and real-money offer conversion.
+description: Dashboard 3. Do ads and offers work? Per placement, offers, displays, failures
+  and their reasons, impressions, verified and granted rewards and post-ad exits; ad fatigue;
+  and real-money offer conversion.
 filters:
   dimensions: []
   metrics: []
@@ -10,41 +12,53 @@ slug: ads-and-offers
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 9
-    properties:
-      chartName: Ads by placement
-      chartSlug: ads-by-placement
-      hideTitle: false
-      title: Ads by placement
-    tabSlug: null
-    tileSlug: ads-by-placement
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 0
-  - h: 9
-    properties:
-      chartName: Ad fatigue
-      chartSlug: ad-fatigue
-      hideTitle: false
-      title: Next-day churn by ads seen (ad fatigue)
-    tabSlug: null
-    tileSlug: ad-fatigue
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Offer conversion
-      chartSlug: offer-conversion
-      hideTitle: false
-      title: Offer conversion (viewers to buyers)
-    tabSlug: null
-    tileSlug: offer-conversion
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 18
+- h: 9
+  properties:
+    chartName: Ads by placement
+    chartSlug: ads-by-placement
+    hideTitle: false
+    title: Ads by placement
+  tabSlug: null
+  tileSlug: ads-by-placement
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: Ad failures by reason
+    chartSlug: ad-failures
+    hideTitle: false
+    title: Ad failures by reason
+  tabSlug: null
+  tileSlug: ad-failures
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Ad fatigue
+    chartSlug: ad-fatigue
+    hideTitle: false
+    title: Next-day churn by ads seen (ad fatigue)
+  tabSlug: null
+  tileSlug: ad-fatigue
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Offer conversion
+    chartSlug: offer-conversion
+    hideTitle: false
+    title: Offer conversion (viewers to buyers)
+  tabSlug: null
+  tileSlug: offer-conversion
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 27
 verification: null
 version: 1

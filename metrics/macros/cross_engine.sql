@@ -33,6 +33,11 @@
 {% macro clickhouse__median_exact(x) %}quantileExactInclusive(0.5)({{ x }}){% endmacro %}
 {% macro default__median_exact(x) %}quantile_cont({{ x }}, 0.5){% endmacro %}
 
+{#- Exact quantile q (0..1) with interpolation, the same on both engines. -#}
+{% macro quantile_exact(x, q) %}{{ return(adapter.dispatch('quantile_exact', 'aries_metrics')(x, q)) }}{% endmacro %}
+{% macro clickhouse__quantile_exact(x, q) %}quantileExactInclusive({{ q }})({{ x }}){% endmacro %}
+{% macro default__quantile_exact(x, q) %}quantile_cont({{ x }}, {{ q }}){% endmacro %}
+
 {#- Previous value in a window, or the default for the first row. -#}
 {% macro lag_value(x, default, partition_by, order_by) %}{{ return(adapter.dispatch('lag_value', 'aries_metrics')(x, default, partition_by, order_by)) }}{% endmacro %}
 {% macro clickhouse__lag_value(x, default, partition_by, order_by) %}lagInFrame({{ x }}, 1, {{ default }}) OVER (PARTITION BY {{ partition_by }} ORDER BY {{ order_by }} ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING){% endmacro %}

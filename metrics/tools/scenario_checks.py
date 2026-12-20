@@ -1,7 +1,7 @@
 """Scenario checks that need a modified copy of the project (DuckDB only, no server).
 
 1. Renaming a catalog entry moves all history to the new name and leaves no row under the old one.
-2. Changing a game's stall threshold (ARIES_GAME_CONFIG_CSV, merged by docker/merge_game_config.py)
+2. Changing a game's stall threshold (and splitting pacing by two keys) (ARIES_GAME_CONFIG_CSV, merged by docker/merge_game_config.py)
    recomputes stalls from the same events.
 3. A deployment's game catalog (ARIES_CATALOG_CSV, merged by docker/merge_catalog.py) names
    codes the seed does not know.
@@ -37,7 +37,11 @@ def main():
 
         (project / "seeds" / "catalog.csv").write_text((project / "seeds" / "catalog.csv").read_text().replace("Shotgun T4", "Heavy Shotgun"))
         # The stall threshold comes from the deployment (ARIES_GAME_CONFIG_CSV), not from the repository.
-        game_config = "app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success\ncom.example.idle,1,stage,,,,,\n"
+        # The older header (no ad or error events) is still accepted. The journey game splits pacing
+        # by two keys: power level and weapons equipped.
+        game_config = ("app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success\n"
+                       "com.example.idle,1,stage,,,,,\n"
+                       "com.example.journey,5,level,power_level;equipped_count,entry_type=sweep;resumed=true,,,\n")
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": game_config}, check=True, capture_output=True)
         game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"
@@ -74,6 +78,12 @@ def main():
             failures += 1
         else:
             print("ok   deployment journey: first_clear funnel computed, 1 of 10 installs (I3) won in its first session")
+        segments = con.execute("select segment, attempts from aries_metrics.encounter_pacing_daily where encounter = 'pick_1_1' and activity_date = '2026-11-05' order by segment").fetchall()
+        if segments != [("3 / 1", 3), ("4 / 2", 1)]:
+            print(f"FAIL two segment keys: {segments}")
+            failures += 1
+        else:
+            print("ok   two segment keys: pick_1_1 split into power 3 with 1 weapon (3 attempts) and power 4 with 2 (1)")
         con.close()
     sys.exit(1 if failures else 0)
 

@@ -1,0 +1,41 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: 'Rewarded and interstitial requests that showed nothing, or closed without a reward,
+  by placement, reason and the ad network''s error code. Explains the gap between accepted offers
+  and ads displayed: no fill, an ad still loading, an SDK not initialized, a display that failed.
+  Needs game_config.ad_failure_event.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - ad_failures_daily_placement_name
+  - ad_failures_daily_format
+  - ad_failures_daily_failure_reason
+  - ad_failures_daily_error_code
+  exploreName: ad_failures_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - ad_failures_daily_adfail_failures
+  sorts:
+  - descending: true
+    fieldId: ad_failures_daily_adfail_failures
+  tableCalculations: []
+  timezone: project_timezone
+name: Ad failures by reason
+slug: ad-failures
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - ad_failures_daily_placement_name
+  - ad_failures_daily_format
+  - ad_failures_daily_failure_reason
+  - ad_failures_daily_error_code
+  - ad_failures_daily_adfail_failures
+tableName: ad_failures_daily
+verification: null
+version: 1

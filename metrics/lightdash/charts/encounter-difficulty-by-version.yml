@@ -1,0 +1,52 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+    - applyTo: cell
+      color:
+        end: '#2F9E44'
+        start: '#FFFFFF'
+      rule:
+        max: 100
+        min: 0
+      target:
+        fieldId: encounter_by_version_version_first_attempt_win_rate
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: 'Per encounter and version: attempts, win rate and first-attempt win rate (instant
+  sweeps and other pacing exclusions left out). Checks whether a rebalance changed a difficulty
+  wall.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - encounter_by_version_encounter
+  - encounter_by_version_app_version
+  exploreName: encounter_by_version
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - encounter_by_version_version_attempts
+  - encounter_by_version_version_win_rate
+  - encounter_by_version_version_first_attempts
+  - encounter_by_version_version_first_attempt_win_rate
+  sorts:
+  - descending: true
+    fieldId: encounter_by_version_version_attempts
+  tableCalculations: []
+  timezone: project_timezone
+name: Encounter difficulty by app version
+slug: encounter-difficulty-by-version
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - encounter_by_version_encounter
+  - encounter_by_version_app_version
+  - encounter_by_version_version_attempts
+  - encounter_by_version_version_win_rate
+  - encounter_by_version_version_first_attempts
+  - encounter_by_version_version_first_attempt_win_rate
+tableName: encounter_by_version
+verification: null
+version: 1

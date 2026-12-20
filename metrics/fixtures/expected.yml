@@ -165,3 +165,18 @@
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.idle}, expect: {spend_date: "2026-11-01", spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.journey}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}
+# Comparisons by app version: P3 installed 1.5.0, everyone else 1.4.2.
+- {model: installs, where: {install_id: inst-P3}, expect: {app_version: "1.5.0"}}
+- {model: retention_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", day_n: 1}, expect: {cohort_date: "2026-11-05", cohort_size: 5, retained_installs: 2}}
+- {model: retention_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", day_n: 1}, expect: {cohort_size: 1, retained_installs: 0, retention: 0.0}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 1}, expect: {step_name: game_ready, cohort_size: 4, installs_reached: 3}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 2}, expect: {installs_reached: 2}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", step_index: 3}, expect: {step_name: pick_clear, cohort_size: 1, installs_reached: 0}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", encounter: pick_1_1}, expect: {attempts: 3, players: 2, wins: 2, losses: 1, first_attempts: 2, first_attempt_wins: 1, median_clear_seconds: 75.0, excluded_attempts: 1}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", encounter: pick_1_1}, expect: {attempts: 1, wins: 0, unknown_outcomes: 1, first_attempts: 1, first_attempt_wins: 0}}
+# Start-up errors (game_config.error_event): P5 times out loading assets in its first session; P2 reports a later error.
+- {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: boot.assets.timeout}, expect: {activity_date: "2026-11-05", app_version: "1.4.2", stage: assets, reason: timeout, errors: 1, players: 1, first_session_players: 1}}
+- {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: uncaught_error}, expect: {stage: null, reason: null, errors: 1, first_session_players: 1}}
+# Technical health (tech module): boot loads of P1, P2, P6 on 1.4.2 and P3 on 1.5.0; a smooth window (P1) and a stuttering one (P3).
+- {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.4.2"}, expect: {activity_date: "2026-11-05", boot_loads: 3, median_boot_ms: 1500.0, p90_boot_ms: 1500.0, performance_windows: 1, median_fps: 58.0, stutter_windows: 0}}
+- {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {boot_loads: 1, performance_windows: 1, median_fps: 40.0, median_fps_p5: 12.0, stutter_windows: 1}}

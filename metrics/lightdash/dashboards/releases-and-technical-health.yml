@@ -1,0 +1,75 @@
+contentType: dashboard
+description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty
+  by app version, start-up errors, and boot time and frame rate.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: Releases and technical health
+ownerEmail: admin@example.com
+slug: releases-and-technical-health
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+- h: 9
+  properties:
+    chartName: Retention by app version
+    chartSlug: retention-by-version
+    hideTitle: false
+    title: Retention by app version
+  tabSlug: null
+  tileSlug: retention-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: Opening loop by app version
+    chartSlug: opening-loop-by-version
+    hideTitle: false
+    title: Opening loop by app version
+  tabSlug: null
+  tileSlug: opening-loop-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Encounter difficulty by app version
+    chartSlug: encounter-difficulty-by-version
+    hideTitle: false
+    title: Encounter difficulty by app version
+  tabSlug: null
+  tileSlug: encounter-difficulty-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Start-up errors
+    chartSlug: startup-errors
+    hideTitle: false
+    title: Start-up errors
+  tabSlug: null
+  tileSlug: startup-errors
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Technical health by version
+    chartSlug: technical-health
+    hideTitle: false
+    title: Boot time and frame rate by version
+  tabSlug: null
+  tileSlug: technical-health
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 36
+verification: null
+version: 1

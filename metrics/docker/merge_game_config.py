@@ -3,8 +3,8 @@
 A deployment passes its game's row with one of:
   ARIES_GAME_CONFIG_FILE  path to a CSV file
   ARIES_GAME_CONFIG_CSV   the CSV itself
-with the header of seeds/game_config.csv (or the older header without ad_show_event and
-ad_failure_event). A row replaces the seed row with the same app_id.
+with the header of seeds/game_config.csv, or an older one that stops after ad_grant_success or
+ad_failure_event. A row replaces the seed row with the same app_id.
 Invalid rows are skipped with a warning; nothing is fatal, so a bad setting can never stop
 the metrics refresh.
 
@@ -18,9 +18,10 @@ import re
 import sys
 
 FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude", "campaign_key", "ad_grant_event", "ad_grant_success",
-          "ad_show_event", "ad_failure_event"]
+          "ad_show_event", "ad_failure_event", "error_event"]
 # Headers older deployments still pass: the columns added later are left empty.
 LEGACY_FIELDS = FIELDS[:8]
+ACCEPTED_HEADERS = (FIELDS, FIELDS[:10], LEGACY_FIELDS)
 EVENT = re.compile(r"^[a-z][a-z0-9_.]{0,127}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 PAIR = re.compile(r"^[a-z][a-z0-9_]{0,63}=[^;=,\n]{1,64}$")
@@ -39,10 +40,13 @@ def row_error(row):
         return "app_id"
     if not row["stall_attempts"].isdigit() or not 1 <= int(row["stall_attempts"]) <= 50:
         return "stall_attempts must be an integer from 1 to 50"
-    for key in ("encounter_key", "segment_key", "campaign_key"):
+    for key in ("encounter_key", "campaign_key"):
         if row[key] and not KEY.match(row[key]):
             return f"{key} must be snake_case"
-    for key in ("ad_grant_event", "ad_show_event", "ad_failure_event"):
+    segments = row["segment_key"].split(";") if row["segment_key"] else []
+    if len(segments) > 2 or not all(KEY.match(k) for k in segments):
+        return "segment_key must be one or two snake_case keys separated by ;"
+    for key in ("ad_grant_event", "ad_show_event", "ad_failure_event", "error_event"):
         if row[key] and not EVENT.match(row[key]):
             return f"{key} must be an event name"
     if row["ad_grant_success"] and not PAIR.match(row["ad_grant_success"]):
@@ -56,7 +60,7 @@ def row_error(row):
 def merge(seed_text, extra_text):
     """Returns (merged CSV text, rows added or replaced, rows skipped)."""
     reader = csv.DictReader(io.StringIO(extra_text))
-    if reader.fieldnames and [f.strip() for f in reader.fieldnames] not in (FIELDS, LEGACY_FIELDS):
+    if reader.fieldnames and [f.strip() for f in reader.fieldnames] not in ACCEPTED_HEADERS:
         print(f"[game_config] ignored: header must be {','.join(FIELDS)}", file=sys.stderr)
         return seed_text, 0, 0
     rows = {r["app_id"]: r for r in csv.DictReader(io.StringIO(seed_text))}
