@@ -1163,6 +1163,27 @@ models:
             rejected_events: {type: sum, label: Rejected events}
       - name: refreshed_at
 
+  - name: attribution_status
+    description: "Why installs are or are not attributed: the last status the game reported for each install's attribution lookup (game_config.attribution_status_event with a status property: tagged, organic, empty, timeout, unsupported, error…, and an optional has_campaign), per install cohort, app version and the attribution Aries finally assigned. (none) means the game reported nothing: no analytics consent, or a version without the event. lookups counts every report."
+    columns:
+      - name: app_id
+      - name: install_date
+        meta: {dimension: {type: date}}
+      - name: app_version
+      - name: status
+      - name: has_campaign
+      - name: attribution_source
+        description: The attribution Aries assigned (installs.attribution_source); unknown is never organic.
+      - name: installs
+        meta:
+          metrics:
+            attrstatus_installs: {type: sum, label: Installs}
+      - name: lookups
+        meta:
+          metrics:
+            attrstatus_lookups: {type: sum, label: Lookups reported}
+      - name: refreshed_at
+
   - name: ad_failures_daily
     description: "Ad requests that showed nothing, or closed without a reward, per placement, format, reason, error code and UTC day (game_config.ad_failure_event, with placement, format or ad_format, failure_reason and an optional error_code). Explains the gap between accepted offers and displays: no fill, an ad still loading, an SDK not initialized, a display that failed. A load failure can repeat across taps, so failures can exceed players."
     columns:

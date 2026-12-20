@@ -257,6 +257,8 @@ def journey(events: list):
     boot(p[1], 5)
     # P1 and P2 come from the same Play campaign with different creatives; the rest are unknown.
     p[1].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_a"})
+    # The game's report of each attribution lookup (game_config.attribution_status_event).
+    p[1].emit("custom.referrer_status", at(3), {"status": "tagged", "has_campaign": True})
     pick(p[1], 60, 150)
     currency(p[1], 160, "gold", "gain", 100, 100, "combat")
     currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
@@ -285,6 +287,7 @@ def journey(events: list):
     p[2].session_start(at(0), first_open=True)
     boot(p[2], 10)
     p[2].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_b"})
+    p[2].emit("custom.referrer_status", at(3), {"status": "tagged", "has_campaign": True})
     pick(p[2], 100, 190, result="timeout", completion=0.6)
     pick(p[2], 200, 260, attempt=2, weapons=2, power=4)
     p[2].emit("custom.game_error", at(270), {"error_code": "uncaught_error"})  # an error after start-up (game_config.error_event)
@@ -325,8 +328,11 @@ def journey(events: list):
     # event (custom.ready_after_consent) instead of a measured boot load.
     p[4].session_start(at(0), first_open=True, consent=False)  # consent-exempt, sent before the prompt
     p[4].emit("custom.ready_after_consent", at(20), {"ready": True})
+    # P4's lookup times out, then on D1 the referrer comes back empty: unknown, never organic.
+    p[4].emit("custom.referrer_status", at(21), {"status": "timeout", "has_campaign": False})
     p[4].session_end(at(60), 60)
     p[4].session_start(at(0, day=1))
+    p[4].emit("custom.referrer_status", at(5, day=1), {"status": "empty", "has_campaign": False})
     pick(p[4], 10, 55, day=1, resumed=True)  # resumed after a restart: excluded from pacing
     merge(p[4], 60, day=1)  # its first merge, after the first session: counts by D1, not in it
     p[4].session_end(at(100, day=1), 100)

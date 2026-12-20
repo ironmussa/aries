@@ -189,3 +189,7 @@
 # Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}
+# Attribution status (game_config.attribution_status_event): P1 and P2 tagged; P4 timed out, then empty on D1; P3, P5, P6 report nothing.
+- {model: attribution_status, where: {app_id: com.example.journey, status: tagged}, expect: {install_date: "2026-11-05", app_version: "1.4.2", has_campaign: true, attribution_source: play_referrer, installs: 2, lookups: 2}}
+- {model: attribution_status, where: {app_id: com.example.journey, status: empty}, expect: {has_campaign: false, attribution_source: unknown, installs: 1, lookups: 2}}
+- {model: attribution_status, where: {app_id: com.example.journey, status: (none), app_version: "1.4.2"}, expect: {attribution_source: unknown, installs: 2, lookups: 0}}

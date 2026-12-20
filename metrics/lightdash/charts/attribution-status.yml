@@ -1,0 +1,43 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: "Installs by the game's last attribution-lookup status (tagged, organic, empty,\
+  \ timeout, unsupported, error\u2026), version and the source Aries assigned. (none) means\
+  \ the game reported nothing (no analytics consent, or an older version). Explains installs\
+  \ left as unknown before trusting campaign ROAS."
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - attribution_status_app_version
+  - attribution_status_status
+  - attribution_status_has_campaign
+  - attribution_status_attribution_source
+  exploreName: attribution_status
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - attribution_status_attrstatus_installs
+  - attribution_status_attrstatus_lookups
+  sorts:
+  - descending: true
+    fieldId: attribution_status_attrstatus_installs
+  tableCalculations: []
+  timezone: project_timezone
+name: Attribution status
+slug: attribution-status
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - attribution_status_app_version
+  - attribution_status_status
+  - attribution_status_has_campaign
+  - attribution_status_attribution_source
+  - attribution_status_attrstatus_installs
+  - attribution_status_attrstatus_lookups
+tableName: attribution_status
+verification: null
+version: 1
