@@ -6,26 +6,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docker"))
 import merge_game_config as m  # noqa: E402
 
 HEADER = ",".join(m.FIELDS) + "\n"
-SEED = HEADER + "com.example.idle,5,stage,,,,,\n"
-DVB = HEADER + 'com.example.game,5,level,equipped_count,"entry_type=sweep;resumed=true",campaign_id,custom.reward_claim,success=1\n'
+LEGACY = ",".join(m.LEGACY_FIELDS) + "\n"
+SEED = HEADER + "com.example.idle,5,stage,,,,,,,\n"
+DVB = HEADER + 'com.example.game,5,level,equipped_count,"entry_type=sweep;resumed=true",campaign_id,custom.reward_claim,success=1,custom.ad_show,custom.ad_failure\n'
 
 
 def test_adds_a_game_and_keeps_the_seed():
     out, added, skipped = m.merge(SEED, DVB)
     assert (added, skipped) == (1, 0)
-    assert "com.example.idle,5,stage,,,,," in out
-    assert 'com.example.game,5,level,equipped_count,entry_type=sweep;resumed=true,campaign_id,custom.reward_claim,success=1' in out
+    assert "com.example.idle,5,stage,,,,,,," in out
+    assert 'com.example.game,5,level,equipped_count,entry_type=sweep;resumed=true,campaign_id,custom.reward_claim,success=1,custom.ad_show,custom.ad_failure' in out
+
+
+def test_accepts_the_header_without_ad_diagnostics():
+    out, added, skipped = m.merge(SEED, LEGACY + "com.example.game,5,level,,,,custom.reward_claim,success=1\n")
+    assert (added, skipped) == (1, 0)
+    assert "com.example.game,5,level,,,,custom.reward_claim,success=1,," in out
 
 
 def test_replaces_by_app_id():
-    out, _, _ = m.merge(SEED, HEADER + "com.example.idle,3,level,,,,,\n")
-    assert "com.example.idle,3,level,,,,," in out and "com.example.idle,5" not in out
+    out, _, _ = m.merge(SEED, HEADER + "com.example.idle,3,level,,,,,,,\n")
+    assert "com.example.idle,3,level,,,,,,," in out and "com.example.idle,5" not in out
 
 
 def test_skips_invalid_rows():
-    bad = HEADER + "com.a,0,level,,,,,\ncom.b,5,Level,,,,,\ncom.c,5,level,,sweep,,,\ncom.d,5,level,,a=b;c,,,\ncom.e,5,level,,,,Bad Event,\n"
+    bad = (HEADER + "com.a,0,level,,,,,,,\ncom.b,5,Level,,,,,,,\ncom.c,5,level,,sweep,,,,,\ncom.d,5,level,,a=b;c,,,,,\n"
+           "com.e,5,level,,,,Bad Event,,,\ncom.f,5,level,,,,,,,ad failure\n")
     out, added, skipped = m.merge(SEED, bad)
-    assert (added, skipped) == (0, 5)
+    assert (added, skipped) == (0, 6)
     assert out.count("\n") == 2
 
 

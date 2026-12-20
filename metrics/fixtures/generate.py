@@ -234,6 +234,8 @@ def journey(events: list):
         place = "double_reward"
         if offered:
             inst.emit("ad_offer", at(s - 5), {"placement": place, "format": "rewarded", "accepted": True})
+        # The ad network confirms the ad on screen (game_config.ad_show_event).
+        inst.emit("custom.ad_show", at(s), {"placement": place, "ad_format": "rewarded"})
         inst.emit("ad_impression", at(s), {"format": "rewarded", "placement": place, "network": "applovin", "revenue": 0.02, "revenue_currency": "USD", "revenue_precision": "estimated"})
         if rewarded:
             inst.emit("ad_reward", at(s + 1), {"placement": place, "verification": "client"})
@@ -282,6 +284,8 @@ def journey(events: list):
     campaign(p[2], 310, "campaign_shown", remaining_seconds=86000)
     campaign(p[2], 315, "campaign_open", remaining_seconds=85995)
     pick(p[2], 320, level="mine_1_1", mode="mine", campaign_id="weekly_event_t1", campaign_week=1)
+    # A first request fails to load (game_config.ad_failure_event, with MAX's error code).
+    p[2].emit("custom.ad_failure", at(324), {"placement": "double_reward", "ad_format": "rewarded", "failure_reason": "load_failed", "error_code": -1009})
     ad(p[2], 330)  # no verified reward; the session ends 70 s later: stayed
     p[2].emit("custom.reward_claim", at(332), {"placement": "double_reward", "success": 0})  # a failed grant: not counted
     p[2].emit("offer_shown", at(335), {"offer_id": "panel-shop", "product_ids": ["gems_990_brl", "vip_pass"], "trigger": "player"})  # sees it, buys nothing
@@ -299,6 +303,8 @@ def journey(events: list):
     merge(p[3], 40)
     pick(p[3], 60)
     campaign(p[3], 70, "campaign_shown", remaining_seconds=86300)  # sees the event only
+    # A tap while the ad is not ready yet, with no error code.
+    p[3].emit("custom.ad_failure", at(73), {"placement": "double_reward", "ad_format": "rewarded", "failure_reason": "not_ready"})
     ad(p[3], 75, offered=False)  # nothing observed after it: unknown follow-up
     p[3].emit("offer_shown", at(76), {"offer_id": "popup-vip_pass", "product_ids": ["vip_pass"], "trigger": "player"})
 

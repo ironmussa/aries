@@ -920,7 +920,7 @@ models:
       - name: refreshed_at
 
   - name: ad_placement_funnel_daily
-    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
+    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), ads displayed and failed requests (game_config.ad_show_event and ad_failure_event, with the breakdown in ad_failures_daily), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
     columns:
       - name: app_id
       - name: activity_date
@@ -933,6 +933,18 @@ models:
         meta:
           metrics:
             ads_offers: {type: sum, label: Offers accepted}
+      - name: displays
+        description: "Ads the ad network confirmed on screen (game_config.ad_show_event), whether or not a paid impression arrived. 0 when the game sends no such event."
+        meta:
+          metrics:
+            ads_displays: {type: sum, label: Ads displayed}
+            ads_display_rate: {type: number, label: Displays / offers accepted, format: percent, sql: "${ads_displays} / NULLIF(${ads_offers}, 0)", description: "Share of accepted rewarded offers that put an ad on screen. The rest failed (see failures) or were lost."}
+            ads_paid_display_rate: {type: number, label: Paid impressions / displays, format: percent, sql: "${ads_impressions} / NULLIF(${ads_displays}, 0)", description: "Below 100% means ads were shown but their paid impression (the revenue callback) never reached Aries."}
+      - name: failures
+        description: "Requests that showed nothing, or closed without a reward (game_config.ad_failure_event). One player can fail several times on one offer. Reasons and error codes are in ad_failures_daily."
+        meta:
+          metrics:
+            ads_failures: {type: sum, label: Ad failures}
       - name: impressions
         meta:
           metrics:
@@ -962,6 +974,31 @@ models:
         meta:
           metrics:
             ads_unknown: {type: sum, label: Unknown follow-up}
+      - name: refreshed_at
+
+  - name: ad_failures_daily
+    description: "Ad requests that showed nothing, or closed without a reward, per placement, format, reason, error code and UTC day (game_config.ad_failure_event, with placement, format or ad_format, failure_reason and an optional error_code). Explains the gap between accepted offers and displays: no fill, an ad still loading, an SDK not initialized, a display that failed. A load failure can repeat across taps, so failures can exceed players."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: placement
+      - name: placement_name
+        description: Display name from the catalog.
+      - name: format
+      - name: failure_reason
+        description: The game's reason code, or unknown when it sent none.
+      - name: error_code
+        description: The ad network's error code (as text), when the game sent one.
+      - name: failures
+        meta:
+          metrics:
+            adfail_failures: {type: sum, label: Failures}
+      - name: players
+        description: Installs with at least one such failure that day (not additive across rows).
+        meta:
+          metrics:
+            adfail_players: {type: sum, label: Players with a failure (sum of rows)}
       - name: refreshed_at
 
   - name: acquisition_cohorts
