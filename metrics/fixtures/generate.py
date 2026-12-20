@@ -27,9 +27,10 @@ def ms(dt: datetime) -> int:
 class Install:
     """Produces the events of one install, with a continuous seq unless told to skip."""
 
-    def __init__(self, install_id: str, events: list, app: str = APP):
+    def __init__(self, install_id: str, events: list, app: str = APP, version: str = "1.4.2"):
         self.id = install_id
         self.app = app
+        self.version = version
         self.events = events
         self.seq = 0
         self.session_id = None
@@ -49,7 +50,7 @@ class Install:
             "seq": self.seq,
             "time": {"client_ts": ms(at), "server_ts": ms(at) + 1000},
             "identity": identity,
-            "app": {"app_id": self.app, "app_version": "1.4.2", "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
+            "app": {"app_id": self.app, "app_version": self.version, "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
             "device": {"platform": "android", "runtime": "webview"},
             "privacy": {"audience": "general", "consent": {"analytics": consent, "ads": False}},
             "geo": {"country": "CO"},
@@ -204,11 +205,11 @@ def journey(events: list):
     def boot(inst, s):
         inst.emit("tech.load", at(s), {"phase": "boot", "duration_ms": 1500})
 
-    def pick(inst, start, end=None, result="win", completion=None, day=0, attempt=1, weapons=1, level="pick_1_1", mode="pick", **extra):
+    def pick(inst, start, end=None, result="win", completion=None, day=0, attempt=1, weapons=1, level="pick_1_1", mode="pick", power=3, **extra):
         # The context also says how many weapons were equipped (the pacing segment), and extra
         # keys such as entry_type or resumed (pacing exclusions); encounters group by level only.
         inst.attempt = f"{inst.id}-{mode}-{day}-{start}"
-        context = {"level": level, "mode": mode, "equipped_count": weapons, **extra}
+        context = {"level": level, "mode": mode, "equipped_count": weapons, "power_level": power, **extra}
         inst.emit("attempt_start", at(start, day), {"context": {**context, "attempt": attempt}})
         if end is not None:
             props = {"result": result, "duration_ms": (end - start) * 1000, "context": context}
@@ -242,7 +243,8 @@ def journey(events: list):
             # The game confirms it gave the reward (game_config.ad_grant_event).
             inst.emit("custom.reward_claim", at(s + 2), {"placement": place, "success": 1})
 
-    p = {n: Install(f"inst-P{n}", events, JOURNEY_APP) for n in range(1, 7)}
+    # P3 installed the next release (1.5.0), for the comparisons by version.
+    p = {n: Install(f"inst-P{n}", events, JOURNEY_APP, version="1.5.0" if n == 3 else "1.4.2") for n in range(1, 7)}
 
     # P1 completes the loop in order, then merges (follow-on). Returns on D1 and D3.
     p[1].session_start(at(0), first_open=True)
@@ -252,6 +254,8 @@ def journey(events: list):
     pick(p[1], 60, 150)
     currency(p[1], 160, "gold", "gain", 100, 100, "combat")
     currency(p[1], 170, "gold", "spend", 60, 40, "run_upgrade")
+    # A minute of frame-rate sampling (tech.performance): smooth.
+    p[1].emit("tech.performance", at(200), {"window_ms": 60000, "fps_p50": 58, "fps_p5": 31})
     equip(p[1], 300, 2)
     merge(p[1], 400)
     # P1 sees the shop offer with that product, then buys it (an offer conversion).
@@ -276,7 +280,8 @@ def journey(events: list):
     boot(p[2], 10)
     p[2].emit("install_attribution", at(2), {"source": "play_referrer", "network": "google", "medium": "cpc", "campaign": "dvb_launch", "creative": "video_b"})
     pick(p[2], 100, 190, result="timeout", completion=0.6)
-    pick(p[2], 200, 260, attempt=2, weapons=2)
+    pick(p[2], 200, 260, attempt=2, weapons=2, power=4)
+    p[2].emit("custom.game_error", at(270), {"error_code": "uncaught_error"})  # an error after start-up (game_config.error_event)
     currency(p[2], 265, "gold", "gain", 50, 50, "combat")
     currency(p[2], 266, "gems", "gain", 5, 5, "pick_clear")
     equip(p[2], 300, 1)
@@ -302,6 +307,7 @@ def journey(events: list):
     equip(p[3], 30, 2)
     merge(p[3], 40)
     pick(p[3], 60)
+    p[3].emit("tech.performance", at(65), {"window_ms": 60000, "fps_p50": 40, "fps_p5": 12})  # visible stutter
     campaign(p[3], 70, "campaign_shown", remaining_seconds=86300)  # sees the event only
     # A tap while the ad is not ready yet, with no error code.
     p[3].emit("custom.ad_failure", at(73), {"placement": "double_reward", "ad_format": "rewarded", "failure_reason": "not_ready"})
@@ -319,8 +325,11 @@ def journey(events: list):
     merge(p[4], 60, day=1)  # its first merge, after the first session: counts by D1, not in it
     p[4].session_end(at(100, day=1), 100)
 
-    # P5 never reaches game ready.
-    p[5].session(4, 15, first_open=True)
+    # P5 never reaches game ready: the start-up times out loading assets 12 s in.
+    start5 = DAY0 + timedelta(days=4)
+    p[5].session_start(start5, first_open=True)
+    p[5].emit("custom.game_error", start5 + timedelta(seconds=12), {"error_code": "boot.assets.timeout", "load_ms": 12000})
+    p[5].session_end(start5 + timedelta(seconds=15), 15)
 
     # P6's first-open event was lost: an inferred install, outside the funnel cohort.
     p6 = p[6]
