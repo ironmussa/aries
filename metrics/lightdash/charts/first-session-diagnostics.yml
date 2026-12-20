@@ -1,0 +1,43 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: New installs by first-session length, analytics consent (at first open and ever)
+  and the furthest journey step reached, with how many came back. Installs at step 0 that leave
+  in under 20 s point to a start-up problem; long sessions without consent are players whose
+  gameplay Aries cannot see. Group by country or device_model to find where it concentrates.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - first_session_diagnostics_first_session_length
+  - first_session_diagnostics_consent_at_open
+  - first_session_diagnostics_ever_consented
+  - first_session_diagnostics_furthest_step
+  exploreName: first_session_diagnostics
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - first_session_diagnostics_fsd_installs
+  - first_session_diagnostics_fsd_return_rate
+  sorts:
+  - descending: false
+    fieldId: first_session_diagnostics_first_session_length
+  tableCalculations: []
+  timezone: project_timezone
+name: 'First session: length, consent and progress'
+slug: first-session-diagnostics
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - first_session_diagnostics_first_session_length
+  - first_session_diagnostics_consent_at_open
+  - first_session_diagnostics_ever_consented
+  - first_session_diagnostics_furthest_step
+  - first_session_diagnostics_fsd_installs
+  - first_session_diagnostics_fsd_return_rate
+tableName: first_session_diagnostics
+verification: null
+version: 1

@@ -20,6 +20,8 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `ad_fatigue` | Next-day churn by number of rewarded and interstitial impressions |
 | `revenue_daily` | Ad and purchase revenue (USD), ARPDAU, payer conversion; `*_server` columns for server-validated purchases only |
 | `event_loss_daily` | Share of events lost, from gaps in `seq` |
+| `rejections_daily` | Events the collector rejected, by event name, version and validation detail (ClickHouse only) |
+| `first_session_diagnostics` | New installs by first-session length, analytics consent (at first open and ever), furthest journey step, return, country, device model and version: why installs never reach game ready |
 | `item_changes_daily` | Items gained and consumed |
 | `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second weapon equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
 | `journey_follow_on` | Follow-on milestones (such as the first merge) reached in the first session, by the end of D0 and by the end of D1 in any session: for milestones that usually come after the first session |

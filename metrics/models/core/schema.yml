@@ -1116,6 +1116,53 @@ models:
             tech_stutter_rate: {type: number, label: Stutter rate, format: percent, sql: "${tech_stutter} / NULLIF(${tech_windows}, 0)"}
       - name: refreshed_at
 
+  - name: first_session_diagnostics
+    description: "Installs with an observed first open, grouped by what their first session looked like: install day, app version, country, device model and OS version (from the first-open session_start, sent with or without consent), analytics consent at that first open and ever, first-session length, furthest main journey step reached in it (0: none after first open) and whether the install came back on a later day. Separates a start-up closed within seconds (by device or country), play without analytics consent (no gameplay events arrive) and measurement gaps. Counts only."
+    columns:
+      - name: app_id
+      - name: install_date
+        meta: {dimension: {type: date}}
+      - name: app_version
+      - name: country
+      - name: device_model
+      - name: os_version
+      - name: consent_at_open
+        description: Analytics consent on the first-open session_start.
+      - name: ever_consented
+        description: True when any event of the install carried analytics consent.
+      - name: first_session_length
+        description: "Foreground length of the first session in buckets (1 under 20 s, 2 20-60 s, 3 1-5 min, 4 5 min or more), or unknown."
+      - name: furthest_step
+        description: Furthest main journey step reached in the first session; 0 when only the first open; empty for a game without journeys.
+      - name: returned
+        description: True when the install had a session on a later day.
+      - name: installs
+        meta:
+          metrics:
+            fsd_installs: {type: sum, label: Installs}
+            fsd_returned: {type: sum, sql: "case when ${TABLE}.returned then ${TABLE}.installs else 0 end", label: Installs that came back}
+            fsd_return_rate: {type: number, label: Came back, format: percent, sql: "${fsd_returned} / NULLIF(${fsd_installs}, 0)"}
+            fsd_consented: {type: sum, sql: "case when ${TABLE}.ever_consented then ${TABLE}.installs else 0 end", label: Installs with analytics consent}
+            fsd_consent_rate: {type: number, label: Analytics consent rate, format: percent, sql: "${fsd_consented} / NULLIF(${fsd_installs}, 0)"}
+      - name: refreshed_at
+
+  - name: rejections_daily
+    description: "Events the collector rejected (aries.rejected_events, 30 days) per UTC day, app, reason, event name, app version and validation detail (cut to 300 characters; the raw body is never exposed). Says which event a game sends wrong and why. ClickHouse only."
+    columns:
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: app_id
+      - name: reason
+      - name: event_name
+        description: The rejected event's name, or (unparsable) when its body is not JSON.
+      - name: app_version
+      - name: detail
+      - name: rejected
+        meta:
+          metrics:
+            rejected_events: {type: sum, label: Rejected events}
+      - name: refreshed_at
+
   - name: ad_failures_daily
     description: "Ad requests that showed nothing, or closed without a reward, per placement, format, reason, error code and UTC day (game_config.ad_failure_event, with placement, format or ad_format, failure_reason and an optional error_code). Explains the gap between accepted offers and displays: no fill, an ad still loading, an SDK not initialized, a display that failed. A load failure can repeat across taps, so failures can exceed players."
     columns:

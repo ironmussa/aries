@@ -26,7 +26,7 @@ MODELS = [
     "attempt_results_daily", "attempt_stall", "stall_summary", "ads_daily", "ad_placements_daily", "ad_fatigue",
     "revenue_daily", "event_loss_daily", "item_changes_daily",
     "install_attribution", "retention_by_attribution", "revenue_by_attribution",
-    "journey_step_events", "journey_progress", "journey_funnel", "journey_follow_on", "journey_retention", "encounter_attempts", "encounter_pacing_daily", "encounter_recovery", "playtime_sessions", "playtime_reach", "economy_flows_daily", "journey_by_attribution", "cohort_revenue", "campaign_funnel", "ad_placement_funnel_daily", "ad_failures_daily", "retention_by_version", "journey_by_version", "encounter_by_version", "startup_errors_daily", "tech_daily", "acquisition_cohorts", "offer_conversion_daily", "acquisition_spend_daily", "acquisition_blended_daily",
+    "journey_step_events", "journey_progress", "journey_funnel", "journey_follow_on", "journey_retention", "encounter_attempts", "encounter_pacing_daily", "encounter_recovery", "playtime_sessions", "playtime_reach", "economy_flows_daily", "journey_by_attribution", "cohort_revenue", "campaign_funnel", "ad_placement_funnel_daily", "ad_failures_daily", "retention_by_version", "journey_by_version", "encounter_by_version", "startup_errors_daily", "tech_daily", "first_session_diagnostics", "acquisition_cohorts", "offer_conversion_daily", "acquisition_spend_daily", "acquisition_blended_daily",
 ]
 
 
@@ -88,7 +88,8 @@ def close(a, b):
 def check_expected(engine):
     fetch = rows_duckdb if engine == "duckdb" else rows_clickhouse
     cache, failures = {}, 0
-    for case in yaml.safe_load((ROOT / "fixtures" / "expected.yml").read_text()):
+    cases = [c for c in yaml.safe_load((ROOT / "fixtures" / "expected.yml").read_text()) if engine in c.get("engines", [engine])]
+    for case in cases:
         rows = cache.setdefault(case["model"], fetch(case["model"]))
         where = {k: normalize(v) for k, v in case["where"].items()}
         matches = [r for r in rows if all(close(r.get(k), v) for k, v in where.items())]
@@ -102,7 +103,7 @@ def check_expected(engine):
             if not close(got, normalize(want)):
                 print(f"FAIL {label}: {col} = {got!r}, expected {want!r}")
                 failures += 1
-    total = sum(len(c["expect"]) for c in yaml.safe_load((ROOT / "fixtures" / "expected.yml").read_text()))
+    total = sum(len(c["expect"]) for c in cases)
     print(f"{engine}: {total - failures}/{total} expected values match")
     return failures
 

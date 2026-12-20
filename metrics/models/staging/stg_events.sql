@@ -19,6 +19,9 @@ select
     attempt_id,
     app_version,
     country,
+    consent_analytics,
+    {{ json_str2('raw', 'device', 'model') }} as device_model,
+    {{ json_str2('raw', 'device', 'os_version') }} as os_version,
     properties
 from ranked
 where delivery = 1
