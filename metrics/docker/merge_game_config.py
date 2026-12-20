@@ -3,8 +3,8 @@
 A deployment passes its game's row with one of:
   ARIES_GAME_CONFIG_FILE  path to a CSV file
   ARIES_GAME_CONFIG_CSV   the CSV itself
-with the header of seeds/game_config.csv, or an older one that stops after ad_grant_success or
-ad_failure_event. A row replaces the seed row with the same app_id.
+with the header of seeds/game_config.csv, or an older one that stops after ad_grant_success,
+ad_failure_event or error_event. A row replaces the seed row with the same app_id.
 Invalid rows are skipped with a warning; nothing is fatal, so a bad setting can never stop
 the metrics refresh.
 
@@ -18,10 +18,10 @@ import re
 import sys
 
 FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude", "campaign_key", "ad_grant_event", "ad_grant_success",
-          "ad_show_event", "ad_failure_event", "error_event"]
+          "ad_show_event", "ad_failure_event", "error_event", "attribution_status_event"]
 # Headers older deployments still pass: the columns added later are left empty.
 LEGACY_FIELDS = FIELDS[:8]
-ACCEPTED_HEADERS = (FIELDS, FIELDS[:10], LEGACY_FIELDS)
+ACCEPTED_HEADERS = (FIELDS, FIELDS[:11], FIELDS[:10], LEGACY_FIELDS)
 EVENT = re.compile(r"^[a-z][a-z0-9_.]{0,127}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 PAIR = re.compile(r"^[a-z][a-z0-9_]{0,63}=[^;=,\n]{1,64}$")
@@ -46,7 +46,7 @@ def row_error(row):
     segments = row["segment_key"].split(";") if row["segment_key"] else []
     if len(segments) > 2 or not all(KEY.match(k) for k in segments):
         return "segment_key must be one or two snake_case keys separated by ;"
-    for key in ("ad_grant_event", "ad_show_event", "ad_failure_event", "error_event"):
+    for key in ("ad_grant_event", "ad_show_event", "ad_failure_event", "error_event", "attribution_status_event"):
         if row[key] and not EVENT.match(row[key]):
             return f"{key} must be an event name"
     if row["ad_grant_success"] and not PAIR.match(row["ad_grant_success"]):
