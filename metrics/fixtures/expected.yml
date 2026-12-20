@@ -140,7 +140,9 @@
 # Ads funnel on 11-05 (placement double_reward): P1 and P2 accept an offer; P1-P3 see an impression;
 # P1's reward is verified. After the impression P1's session ends in 20 s (exit), P2's in 70 s
 # (stayed); nothing follows P3's (unknown).
-- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, impressions: 3, rewards_verified: 1, rewards_granted: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, displays: 3, failures: 2, impressions: 3, rewards_verified: 1, rewards_granted: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
+- {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: load_failed}, expect: {activity_date: "2026-11-05", placement: double_reward, format: rewarded, error_code: "-1009", failures: 1, players: 1}}
+- {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: not_ready}, expect: {error_code: null, failures: 1, players: 1}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}
 
 # Acquisition cohorts (same definitions as retention and cohort_revenue, by creative too).
