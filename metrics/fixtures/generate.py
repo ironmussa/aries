@@ -302,9 +302,11 @@ def journey(events: list):
     ad(p[3], 75, offered=False)  # nothing observed after it: unknown follow-up
     p[3].emit("offer_shown", at(76), {"offer_id": "popup-vip_pass", "product_ids": ["vip_pass"], "trigger": "player"})
 
-    # P4 reaches game ready, then plays Pick only in its second session, on D1.
+    # P4 reaches game ready, then plays Pick only in its second session, on D1. The game had
+    # loaded before P4 granted analytics consent, so readiness arrives as the step's alternative
+    # event (custom.ready_after_consent) instead of a measured boot load.
     p[4].session_start(at(0), first_open=True)
-    boot(p[4], 20)
+    p[4].emit("custom.ready_after_consent", at(20), {"ready": True})
     p[4].session_end(at(60), 60)
     p[4].session_start(at(0, day=1))
     pick(p[4], 10, 55, day=1, resumed=True)  # resumed after a restart: excluded from pacing

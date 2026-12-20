@@ -45,7 +45,7 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`.<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true`.<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>• `ad_grant_event` and `ad_grant_success`: the event a game sends when a rewarded ad's reward is actually given (with a `placement`), and its success condition, such as `success=1`.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
 | `ad_spend.csv` | Paid acquisition spend per day, network, campaign, ad group, creative and country, in the billing currency. Deployments pass theirs with `ARIES_AD_SPEND_CSV` or `ARIES_AD_SPEND_FILE`. `tools/convert_ad_spend.py` converts Meta Ads Manager and Google Ads exports (English or Spanish) into this format. |
-| `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels, and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
+| `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels (one event per step), and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1). Before every run the job refreshes it with the ECB's reference rates (about 30 currencies, last 400 days), plus the deployment's own rates for other currencies from `ARIES_EXCHANGE_RATES_CSV` or `ARIES_EXCHANGE_RATES_FILE` (`rate_date,currency,usd_rate`). A purchase uses the latest rate on or before its day. Without network the previous rates are kept. |
 
 ## Journey funnels
@@ -58,7 +58,14 @@ com.game,opening_loop,4,second_weapon,custom.item_equip,item_kind,eq,guns,false
 com.game,opening_loop,4,second_weapon,custom.item_equip,equipped_count,gte,2,false
 ```
 
-- A step matches an event named `event_name` when **all** of its rows' conditions hold.
+- A step matches an event named `event_name` when **all** of its rows' conditions for that event hold.
+- A step can list several events: they are alternatives, and the earliest one whose conditions hold reaches the step. For example, a game that is ready either with a measured load or once the player grants analytics consent:
+
+```
+com.game,opening_loop,1,game_ready,tech.load,phase,eq,boot,false
+com.game,opening_loop,1,game_ready,custom.ready_after_consent,,,,false
+```
+
 - `property` is looked up at the top level of `properties` (where `custom.*` parameters are), then in `properties.context`.
 - `eq` compares text; `gte` is a numeric minimum. A row with no `property` matches the event name alone.
 - Main steps are numbered 1..n. Step k is the earliest matching event after step k−1 in the install's first-open session. Step 0, the first-open `session_start`, is implicit, and the cohort is the installs where it was observed.
