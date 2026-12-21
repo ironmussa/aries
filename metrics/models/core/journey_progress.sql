@@ -6,6 +6,7 @@
 with step_events as (
     select app_id, install_id, funnel_id, step_index, follow_on, seq, client_ts
     from {{ ref('journey_step_events') }}
+    where first_session = 1
 ),
 chain_0 as (
     select app_id, install_id, funnel_id, seq as seq_0

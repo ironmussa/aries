@@ -21,6 +21,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `event_loss_daily` | Share of events lost, from gaps in `seq` |
 | `item_changes_daily` | Items gained and consumed |
 | `journey_funnel`, `journey_progress` | Per-game ordered funnels in the first session (for example first open → … → second weapon equipped): installs per step, share of cohort and of the previous step, drop-off, median time between steps; follow-on milestones |
+| `journey_follow_on` | Follow-on milestones (such as the first merge) reached in the first session, by the end of D0 and by the end of D1 in any session: for milestones that usually come after the first session |
 | `journey_retention` | D1–D30 retention by the furthest funnel step reached in the first session |
 | `journey_by_attribution` | First-session goal rate (new installs that reached the funnel's last step) by acquisition source, network, campaign and creative |
 | `encounter_pacing_daily` | Per encounter and segment (such as equipped weapons): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |

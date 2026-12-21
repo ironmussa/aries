@@ -1,5 +1,5 @@
 contentType: dashboard
-description: Dashboard 1. Are players getting stuck? The opening loop, retention by how far players got, encounter pacing (also by equipped weapons), the currency economy, and the first-session goal rate by campaign and creative.
+description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones by D1, retention by how far players got, encounter pacing (also by equipped weapons), the currency economy, and the first-session goal rate by campaign and creative.
 filters:
   dimensions: []
   metrics: []
@@ -118,5 +118,17 @@ tiles:
     w: 36
     x: 0
     "y": 45
+  - h: 6
+    properties:
+      chartName: "Follow-on milestones: first session, D0 and D1"
+      chartSlug: follow-on-milestones-by-day
+      hideTitle: false
+      title: "Follow-on milestones (first merge...): first session, D0 and D1"
+    tabSlug: null
+    tileSlug: follow-on-milestones-by-day
+    type: saved_chart
+    w: 36
+    x: 0
+    "y": 54
 verification: null
 version: 1
