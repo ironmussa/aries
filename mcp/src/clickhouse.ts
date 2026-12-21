@@ -66,6 +66,7 @@ function cleanError(text: string): string {
 }
 
 const ALLOWED_START = /^\s*(with|select|show|describe|desc|explain)\b/i;
+const LEADING_COMMENTS = /^(\s*(--[^\n]*(\n|$)|\/\*[\s\S]*?\*\/))*/;
 
 /**
  * A first, friendly filter for SQL from the assistant: one read statement, no output
@@ -76,7 +77,7 @@ export function checkReadOnlySql(sql: string): string | null {
   const s = sql.trim().replace(/;\s*$/, "");
   if (!s) return "The query is empty.";
   if (s.includes(";")) return "Send one statement at a time.";
-  if (!ALLOWED_START.test(s)) return "Only read queries are allowed (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN).";
+  if (!ALLOWED_START.test(s.replace(LEADING_COMMENTS, ""))) return "Only read queries are allowed (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN).";
   if (/\binto\s+outfile\b|\bformat\s+[a-z]+\s*$/i.test(s)) return "Remove INTO OUTFILE / FORMAT: results are returned as a table.";
   return null;
 }
