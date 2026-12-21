@@ -24,9 +24,9 @@ func (f *fakeSource) QueryRows(_ context.Context, q string) ([]map[string]any, e
 func TestRunSendsBatchesWithTheAppKey(t *testing.T) {
 	var rows []map[string]any
 	for i := range 450 {
-		rows = append(rows, map[string]any{"app_id": "com.example.game", "raw": fmt.Sprintf(`{"event_id":"e%d"}`, i)})
+		rows = append(rows, map[string]any{"app_id": "com.example.game", "event_json": fmt.Sprintf(`{"event_id":"e%d"}`, i)})
 	}
-	rows = append(rows, map[string]any{"app_id": "com.other", "raw": `{"event_id":"x"}`}, map[string]any{"app_id": "com.example.game", "raw": "not json"})
+	rows = append(rows, map[string]any{"app_id": "com.other", "event_json": `{"event_id":"x"}`}, map[string]any{"app_id": "com.example.game", "event_json": "not json"})
 	var batches []int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/batch" || r.Header.Get("X-Aries-App-Key") != "k1" {
