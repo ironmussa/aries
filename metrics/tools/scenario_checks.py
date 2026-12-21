@@ -78,7 +78,7 @@ def main():
             failures += 1
         else:
             print("ok   deployment journey: first_clear funnel computed, 1 of 10 installs (I3) won in its first session")
-        segments = con.execute("select segment, attempts from aries_metrics.encounter_pacing_daily where encounter = 'pick_1_1' and activity_date = '2026-11-05' order by segment").fetchall()
+        segments = con.execute("select segment, sum(attempts) from aries_metrics.encounter_pacing_daily where encounter = 'pick_1_1' and activity_date = '2026-11-05' group by segment order by segment").fetchall()
         if segments != [("3 / 1", 3), ("4 / 2", 1)]:
             print(f"FAIL two segment keys: {segments}")
             failures += 1

@@ -59,6 +59,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "activity_date"
         },
         {
@@ -85,6 +88,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date",
@@ -201,6 +207,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "cohort_date"
         },
         {
@@ -256,6 +265,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"
@@ -388,6 +400,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "context_key"
         },
         {
@@ -432,6 +447,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"
@@ -535,6 +553,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "activity_date"
         },
         {
@@ -583,6 +604,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"
@@ -731,6 +755,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date"
@@ -1043,6 +1070,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "install_id"
         },
         {
@@ -1084,6 +1114,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date",
@@ -1224,6 +1257,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "cohort_date",
           "description": "UTC install day of the cohort."
         },
@@ -1354,6 +1390,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "cohort_date"
         },
         {
@@ -1460,6 +1499,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "failure_date",
           "description": "UTC day of the install's first failure at the encounter."
         },
@@ -1561,6 +1603,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "install_id"
         },
         {
@@ -1592,6 +1637,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date",
@@ -1708,6 +1756,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"
@@ -1873,6 +1924,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "activity_date"
         },
         {
@@ -1936,6 +1990,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "cohort_date"
         },
         {
@@ -1993,6 +2050,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date"
@@ -2095,6 +2155,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "campaign_id"
         },
         {
@@ -2191,6 +2254,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"
@@ -2853,6 +2919,9 @@
           "name": "app_id"
         },
         {
+          "name": "app_version"
+        },
+        {
           "name": "activity_date"
         },
         {
@@ -2905,6 +2974,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "cohort_date"
@@ -3058,6 +3130,9 @@
       "columns": [
         {
           "name": "app_id"
+        },
+        {
+          "name": "app_version"
         },
         {
           "name": "activity_date"

@@ -4,7 +4,7 @@
 -- shows up here, not in journey_funnel. The cohort is journey_funnel's: installs with an observed
 -- first-open session. The day columns are empty until that day has ended.
 with cohorts as (
-    select app_id, install_id, funnel_id, cohort_date
+    select app_id, install_id, funnel_id, cohort_date, app_version
     from {{ ref('journey_progress') }}
     where step_index = 0
 ),
@@ -33,7 +33,7 @@ reached as (
 ),
 grid as (
     select
-        c.app_id as app_id, c.funnel_id as funnel_id, c.cohort_date as cohort_date,
+        c.app_id as app_id, c.funnel_id as funnel_id, c.cohort_date as cohort_date, c.app_version as app_version,
         s.step_index as step_index, s.step_name as step_name,
         coalesce(r.in_first_session, 0) as in_first_session,
         r.first_day as first_day,
@@ -47,6 +47,7 @@ grid as (
 select
     app_id,
     cohort_date,
+    app_version,
     funnel_id,
     step_index,
     step_name,
@@ -60,4 +61,4 @@ select
     {{ median_exact('seconds_from_first_open') }} as median_seconds_from_first_open_d1,
     {{ refreshed_at() }} as refreshed_at
 from grid
-group by app_id, cohort_date, funnel_id, step_index, step_name
+group by app_id, cohort_date, app_version, funnel_id, step_index, step_name

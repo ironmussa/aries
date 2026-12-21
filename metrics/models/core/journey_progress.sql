@@ -56,6 +56,7 @@ select
     r.app_id as app_id,
     r.install_id as install_id,
     i.install_date as cohort_date,
+    i.app_version as app_version,
     r.funnel_id as funnel_id,
     r.step_index as step_index,
     coalesce(s.step_name, 'first_open') as step_name,

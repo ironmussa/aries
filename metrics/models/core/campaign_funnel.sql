@@ -22,7 +22,7 @@ config as (
 ),
 candidates as (
     select
-        e.app_id as app_id, e.install_id as install_id, e.event_id as event_id, e.event_date as event_date,
+        e.app_id as app_id, coalesce(e.app_version, '(unknown)') as app_version, e.install_id as install_id, e.event_id as event_id, e.event_date as event_date,
         e.properties as properties, s.step_index as step_index, s.conditions as conditions, s.amount_property as amount_property,
         {{ json_prop_str('e.properties', "coalesce(c.campaign_key, 'campaign_id')") }} as campaign_id
     from {{ ref('stg_events') }} e
@@ -31,7 +31,7 @@ candidates as (
 ),
 evaluated as (
     select
-        x.app_id as app_id, x.install_id as install_id, x.event_id as event_id, x.event_date as event_date,
+        x.app_id as app_id, x.app_version as app_version, x.install_id as install_id, x.event_id as event_id, x.event_date as event_date,
         x.campaign_id as campaign_id, x.step_index as step_index, x.conditions as conditions,
         max(case when x.amount_property is null then 0 else coalesce({{ json_prop_num('x.properties', 'x.amount_property') }}, 0) end) as amount,
         sum(case
@@ -43,40 +43,41 @@ evaluated as (
     from candidates x
     left join conditions k on k.app_id = x.app_id and k.step_index = x.step_index and k.property is not null
     where x.campaign_id is not null and x.campaign_id <> ''
-    group by x.app_id, x.install_id, x.event_id, x.event_date, x.campaign_id, x.step_index, x.conditions
+    group by x.app_id, x.app_version, x.install_id, x.event_id, x.event_date, x.campaign_id, x.step_index, x.conditions
 ),
 matches as (
     select * from evaluated where met = conditions
 ),
 campaigns as (
-    select app_id, campaign_id, min(event_date) as first_date, max(event_date) as last_date
+    select app_id, app_version, campaign_id, min(event_date) as first_date, max(event_date) as last_date
     from matches
-    group by app_id, campaign_id
+    group by app_id, app_version, campaign_id
 ),
 active as (
-    select c.app_id as app_id, c.campaign_id as campaign_id, count(distinct d.install_id) as active_players
+    select c.app_id as app_id, c.app_version as app_version, c.campaign_id as campaign_id, count(distinct d.install_id) as active_players
     from campaigns c
-    join (select distinct app_id, install_id, event_date from {{ ref('stg_events') }}) d
-        on d.app_id = c.app_id
+    join (select distinct app_id, coalesce(app_version, '(unknown)') as app_version, install_id, event_date from {{ ref('stg_events') }}) d
+        on d.app_id = c.app_id and d.app_version = c.app_version
     where d.event_date >= c.first_date and d.event_date <= c.last_date
-    group by c.app_id, c.campaign_id
+    group by c.app_id, c.app_version, c.campaign_id
 ),
 per_step as (
-    select app_id, campaign_id, step_index, count(distinct install_id) as players, count(*) as events, sum(amount) as amount
+    select app_id, app_version, campaign_id, step_index, count(distinct install_id) as players, count(*) as events, sum(amount) as amount
     from matches
-    group by app_id, campaign_id, step_index
+    group by app_id, app_version, campaign_id, step_index
 ),
 grid as (
     select
-        c.app_id as app_id, c.campaign_id as campaign_id, c.first_date as first_date, c.last_date as last_date,
+        c.app_id as app_id, c.app_version as app_version, c.campaign_id as campaign_id, c.first_date as first_date, c.last_date as last_date,
         s.step_index as step_index, s.step_name as step_name,
         coalesce(p.players, 0) as players, coalesce(p.events, 0) as events, coalesce(p.amount, 0) as amount
     from campaigns c
     join steps s on s.app_id = c.app_id
-    left join per_step p on p.app_id = c.app_id and p.campaign_id = c.campaign_id and p.step_index = s.step_index
+    left join per_step p on p.app_id = c.app_id and p.app_version = c.app_version and p.campaign_id = c.campaign_id and p.step_index = s.step_index
 )
 select
     g.app_id as app_id,
+    g.app_version as app_version,
     g.campaign_id as campaign_id,
     g.first_date as first_date,
     g.last_date as last_date,
@@ -91,5 +92,5 @@ select
     {{ safe_div('g.players', 'a.active_players') }} as reach,
     {{ refreshed_at() }} as refreshed_at
 from grid g
-join active a on a.app_id = g.app_id and a.campaign_id = g.campaign_id
-left join grid prev on prev.app_id = g.app_id and prev.campaign_id = g.campaign_id and prev.step_index = g.step_index - 1
+join active a on a.app_id = g.app_id and a.app_version = g.app_version and a.campaign_id = g.campaign_id
+left join grid prev on prev.app_id = g.app_id and prev.app_version = g.app_version and prev.campaign_id = g.campaign_id and prev.step_index = g.step_index - 1

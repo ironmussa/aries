@@ -1,5 +1,5 @@
 select
-    app_id, install_id, event_date,
+    app_id, coalesce(app_version, '(unknown)') as app_version, install_id, event_date,
     {{ json_str('properties', 'format') }} as format,
     {{ json_str('properties', 'placement') }} as placement,
     {{ json_str('properties', 'network') }} as network,

@@ -11,7 +11,7 @@ with config as (
 ),
 failures as (
     select
-        e.app_id as app_id, e.event_date as event_date, e.install_id as install_id,
+        e.app_id as app_id, e.event_date as event_date, coalesce(e.app_version, '(unknown)') as app_version, e.install_id as install_id,
         {{ json_str('e.properties', 'placement') }} as placement,
         lower(coalesce({{ json_str('e.properties', 'format') }}, {{ json_str('e.properties', 'ad_format') }}, 'rewarded')) as format,
         coalesce({{ json_str('e.properties', 'failure_reason') }}, 'unknown') as failure_reason,
@@ -22,6 +22,7 @@ failures as (
 select
     f.app_id as app_id,
     f.event_date as activity_date,
+    f.app_version as app_version,
     f.placement as placement,
     coalesce(c.display_name, f.placement) as placement_name,
     f.format as format,
@@ -32,4 +33,4 @@ select
     {{ refreshed_at() }} as refreshed_at
 from failures f
 left join {{ ref('catalog') }} c on c.app_id = f.app_id and c.kind = 'placement' and c.code = f.placement
-group by f.app_id, f.event_date, f.placement, c.display_name, f.format, f.failure_reason, f.error_code
+group by f.app_id, f.event_date, f.app_version, f.placement, c.display_name, f.format, f.failure_reason, f.error_code

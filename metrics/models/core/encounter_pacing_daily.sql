@@ -13,6 +13,7 @@ with ranked as (
 select
     app_id,
     event_date as activity_date,
+    app_version,
     encounter,
     segment,
     sum(1 - excluded) as attempts,
@@ -30,4 +31,4 @@ select
     sum(excluded) as excluded_attempts,
     {{ refreshed_at() }} as refreshed_at
 from ranked
-group by app_id, event_date, encounter, segment
+group by app_id, event_date, app_version, encounter, segment

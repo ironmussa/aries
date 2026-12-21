@@ -4,6 +4,7 @@
 select
     x.app_id as app_id,
     x.event_date as activity_date,
+    x.app_version as app_version,
     x.currency_id as currency_id,
     coalesce(c.display_name, x.currency_id) as currency_name,
     x.direction as direction,
@@ -14,4 +15,4 @@ select
     {{ refreshed_at() }} as refreshed_at
 from {{ ref('stg_currency_changes') }} x
 left join {{ ref('catalog') }} c on c.app_id = x.app_id and c.kind = 'currency' and c.code = x.currency_id
-group by x.app_id, x.event_date, x.currency_id, coalesce(c.display_name, x.currency_id), x.direction, coalesce(x.reason, 'unknown')
+group by x.app_id, x.event_date, x.app_version, x.currency_id, coalesce(c.display_name, x.currency_id), x.direction, coalesce(x.reason, 'unknown')

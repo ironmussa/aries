@@ -6,7 +6,7 @@
 -- acquisition; spend (CPI, ROAS) needs ad network cost data.
 with base as (
     select
-        i.app_id as app_id, i.install_id as install_id, i.install_date as install_date,
+        i.app_id as app_id, i.install_id as install_id, i.install_date as install_date, i.app_version as app_version,
         i.attribution_source as attribution_source, i.network as network, i.campaign as campaign,
         coalesce(a.creative, '(none)') as creative
     from {{ ref('installs') }} i
@@ -46,6 +46,7 @@ earned as (
 select
     b.app_id as app_id,
     b.install_date as cohort_date,
+    b.app_version as app_version,
     b.attribution_source as attribution_source,
     b.network as network,
     b.campaign as campaign,
@@ -60,4 +61,4 @@ select
 from base b
 join returned r on r.app_id = b.app_id and r.install_id = b.install_id
 join earned e on e.app_id = b.app_id and e.install_id = b.install_id
-group by b.app_id, b.install_date, b.attribution_source, b.network, b.campaign, b.creative
+group by b.app_id, b.install_date, b.app_version, b.attribution_source, b.network, b.campaign, b.creative

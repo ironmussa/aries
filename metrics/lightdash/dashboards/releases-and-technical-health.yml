@@ -1,7 +1,7 @@
 contentType: dashboard
-description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty
-  by app version, start-up errors, first-session diagnostics (length, consent, progress), rejected
-  events, and boot time and frame rate.
+description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty by
+  app version, start-up errors, first-session diagnostics (length, consent, progress), rejected events,
+  and boot time and frame rate.
 filters:
   dimensions:
   - disabled: true
@@ -33,6 +33,37 @@ filters:
         tableName: startup_errors_daily
       technical-health:
         fieldId: tech_daily_app_id
+        tableName: tech_daily
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: retention_by_version_app_version
+      tableName: retention_by_version
+    tileTargets:
+      encounter-difficulty-by-version:
+        fieldId: encounter_by_version_app_version
+        tableName: encounter_by_version
+      first-session-diagnostics:
+        fieldId: first_session_diagnostics_app_version
+        tableName: first_session_diagnostics
+      opening-loop-by-version:
+        fieldId: journey_by_version_app_version
+        tableName: journey_by_version
+      rejected-events:
+        fieldId: rejections_daily_app_version
+        tableName: rejections_daily
+      retention-by-version:
+        fieldId: retention_by_version_app_version
+        tableName: retention_by_version
+      startup-errors:
+        fieldId: startup_errors_daily_app_version
+        tableName: startup_errors_daily
+      technical-health:
+        fieldId: tech_daily_app_version
         tableName: tech_daily
     values: []
   metrics: []

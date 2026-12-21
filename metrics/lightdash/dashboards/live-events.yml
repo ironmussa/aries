@@ -1,20 +1,34 @@
 contentType: dashboard
-description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign (for example a weekly event), and the rewards paid.
+description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign
+  (for example a weekly event), and the rewards paid.
 filters:
   dimensions:
-    - disabled: true
-      id: filter-app-id
-      label: Game (app_id)
-      operator: equals
-      required: false
-      target:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: campaign_funnel_app_id
+      tableName: campaign_funnel
+    tileTargets:
+      live-event-funnel:
         fieldId: campaign_funnel_app_id
         tableName: campaign_funnel
-      tileTargets:
-        live-event-funnel:
-          fieldId: campaign_funnel_app_id
-          tableName: campaign_funnel
-      values: []
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: campaign_funnel_app_version
+      tableName: campaign_funnel
+    tileTargets:
+      live-event-funnel:
+        fieldId: campaign_funnel_app_version
+        tableName: campaign_funnel
+    values: []
   metrics: []
   tableCalculations: []
 name: Live events
@@ -23,17 +37,17 @@ slug: live-events
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 10
-    properties:
-      chartName: Live event reach and participation
-      chartSlug: live-event-funnel
-      hideTitle: false
-      title: Live event reach and participation
-    tabSlug: null
-    tileSlug: live-event-funnel
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 0
+- h: 10
+  properties:
+    chartName: Live event reach and participation
+    chartSlug: live-event-funnel
+    hideTitle: false
+    title: Live event reach and participation
+  tabSlug: null
+  tileSlug: live-event-funnel
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
 verification: null
 version: 1

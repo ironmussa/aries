@@ -17,14 +17,14 @@ with revenue as (
     group by app_id, install_id, event_date
 ),
 windows as (
-    select i.app_id, i.install_id, i.install_date, d.day_n, {{ add_days('i.install_date', 'd.day_n') }} as target_date
+    select i.app_id, i.install_id, i.install_date, i.app_version, d.day_n, {{ add_days('i.install_date', 'd.day_n') }} as target_date
     from {{ ref('installs') }} i
     cross join {{ ref('retention_days') }} d
 ),
 per_install as (
     -- The window is applied in the sums, not in the join, so both engines run an equi-join.
     select
-        w.app_id as app_id, w.install_id as install_id, w.install_date as install_date, w.day_n as day_n, w.target_date as target_date,
+        w.app_id as app_id, w.install_id as install_id, w.install_date as install_date, w.app_version as app_version, w.day_n as day_n, w.target_date as target_date,
         sum(case when r.event_date <= w.target_date then r.ad_revenue else 0 end) as window_ad_revenue,
         sum(case when r.event_date <= w.target_date then r.purchase_revenue else 0 end) as window_purchase_revenue,
         sum(case when r.event_date <= w.target_date then r.purchase_revenue_server else 0 end) as window_purchase_revenue_server,
@@ -32,11 +32,12 @@ per_install as (
         max(case when r.event_date <= w.target_date then r.is_payer_server else 0 end) as window_is_payer_server
     from windows w
     left join revenue r on r.app_id = w.app_id and r.install_id = w.install_id
-    group by w.app_id, w.install_id, w.install_date, w.day_n, w.target_date
+    group by w.app_id, w.install_id, w.install_date, w.app_version, w.day_n, w.target_date
 )
 select
     app_id,
     install_date as cohort_date,
+    app_version,
     day_n,
     count(*) as cohort_size,
     case when max(target_date) < {{ as_of_date() }} then sum(window_ad_revenue) end as ad_revenue,
@@ -47,4 +48,4 @@ select
     case when max(target_date) < {{ as_of_date() }} then (sum(window_ad_revenue) + sum(window_purchase_revenue)) / count(*) end as revenue_per_install,
     {{ refreshed_at() }} as refreshed_at
 from per_install
-group by app_id, install_date, day_n
+group by app_id, install_date, app_version, day_n

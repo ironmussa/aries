@@ -1,26 +1,46 @@
 contentType: dashboard
-description: Dashboard 2. What is a player worth over time? Realized revenue per install by cohort, ads versus purchases, payer conversion and ad revenue per active player.
+description: Dashboard 2. What is a player worth over time? Realized revenue per install by cohort, ads
+  versus purchases, payer conversion and ad revenue per active player.
 filters:
   dimensions:
-    - disabled: true
-      id: filter-app-id
-      label: Game (app_id)
-      operator: equals
-      required: false
-      target:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: cohort_revenue_app_id
+      tableName: cohort_revenue
+    tileTargets:
+      revenue-per-install-by-cohort:
         fieldId: cohort_revenue_app_id
         tableName: cohort_revenue
-      tileTargets:
-        revenue-per-install-by-cohort:
-          fieldId: cohort_revenue_app_id
-          tableName: cohort_revenue
-        value-by-source:
-          fieldId: cohort_revenue_app_id
-          tableName: cohort_revenue
-        ad-revenue-per-dau:
-          fieldId: revenue_daily_app_id
-          tableName: revenue_daily
-      values: []
+      value-by-source:
+        fieldId: cohort_revenue_app_id
+        tableName: cohort_revenue
+      ad-revenue-per-dau:
+        fieldId: revenue_daily_app_id
+        tableName: revenue_daily
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: cohort_revenue_app_version
+      tableName: cohort_revenue
+    tileTargets:
+      ad-revenue-per-dau:
+        fieldId: revenue_daily_app_version
+        tableName: revenue_daily
+      revenue-per-install-by-cohort:
+        fieldId: cohort_revenue_app_version
+        tableName: cohort_revenue
+      value-by-source:
+        fieldId: cohort_revenue_app_version
+        tableName: cohort_revenue
+    values: []
   metrics: []
   tableCalculations: []
 name: Player value
@@ -29,41 +49,41 @@ slug: player-value
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 9
-    properties:
-      chartName: Revenue per install by cohort
-      chartSlug: revenue-per-install-by-cohort
-      hideTitle: false
-      title: Revenue per install by cohort (D1 to D30)
-    tabSlug: null
-    tileSlug: revenue-per-install-by-cohort
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 0
-  - h: 9
-    properties:
-      chartName: Ads and purchases per install
-      chartSlug: value-by-source
-      hideTitle: false
-      title: Ads and purchases per install
-    tabSlug: null
-    tileSlug: value-by-source
-    type: saved_chart
-    w: 18
-    x: 0
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Ad revenue per daily active player
-      chartSlug: ad-revenue-per-dau
-      hideTitle: false
-      title: Ad revenue per daily active player
-    tabSlug: null
-    tileSlug: ad-revenue-per-dau
-    type: saved_chart
-    w: 18
-    x: 18
-    "y": 9
+- h: 9
+  properties:
+    chartName: Revenue per install by cohort
+    chartSlug: revenue-per-install-by-cohort
+    hideTitle: false
+    title: Revenue per install by cohort (D1 to D30)
+  tabSlug: null
+  tileSlug: revenue-per-install-by-cohort
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: Ads and purchases per install
+    chartSlug: value-by-source
+    hideTitle: false
+    title: Ads and purchases per install
+  tabSlug: null
+  tileSlug: value-by-source
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Ad revenue per daily active player
+    chartSlug: ad-revenue-per-dau
+    hideTitle: false
+    title: Ad revenue per daily active player
+  tabSlug: null
+  tileSlug: ad-revenue-per-dau
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 9
 verification: null
 version: 1

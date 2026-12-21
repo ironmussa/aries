@@ -2,40 +2,74 @@ contentType: dashboard
 description: Live arrivals, retention, onboarding, difficulty walls, ad fatigue, revenue and acquisition.
 filters:
   dimensions:
-    - disabled: true
-      id: filter-app-id
-      label: Game (app_id)
-      operator: equals
-      required: false
-      target:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: retention_app_id
+      tableName: retention
+    tileTargets:
+      cohort-retention:
         fieldId: retention_app_id
         tableName: retention
-      tileTargets:
-        cohort-retention:
-          fieldId: retention_app_id
-          tableName: retention
-        onboarding-funnel:
-          fieldId: onboarding_funnel_app_id
-          tableName: onboarding_funnel
-        difficulty-walls:
-          fieldId: stall_summary_app_id
-          tableName: stall_summary
-        attempts-per-user:
-          fieldId: attempts_daily_app_id
-          tableName: attempts_daily
-        ad-fatigue:
-          fieldId: ad_fatigue_app_id
-          tableName: ad_fatigue
-        revenue:
-          fieldId: revenue_daily_app_id
-          tableName: revenue_daily
-        retention-by-campaign:
-          fieldId: retention_by_attribution_app_id
-          tableName: retention_by_attribution
-        live-events:
-          fieldId: live_events_app_id
-          tableName: live_events
-      values: []
+      onboarding-funnel:
+        fieldId: onboarding_funnel_app_id
+        tableName: onboarding_funnel
+      difficulty-walls:
+        fieldId: stall_summary_app_id
+        tableName: stall_summary
+      attempts-per-user:
+        fieldId: attempts_daily_app_id
+        tableName: attempts_daily
+      ad-fatigue:
+        fieldId: ad_fatigue_app_id
+        tableName: ad_fatigue
+      revenue:
+        fieldId: revenue_daily_app_id
+        tableName: revenue_daily
+      retention-by-campaign:
+        fieldId: retention_by_attribution_app_id
+        tableName: retention_by_attribution
+      live-events:
+        fieldId: live_events_app_id
+        tableName: live_events
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: retention_app_version
+      tableName: retention
+    tileTargets:
+      ad-fatigue:
+        fieldId: ad_fatigue_app_version
+        tableName: ad_fatigue
+      attempts-per-user:
+        fieldId: attempts_daily_app_version
+        tableName: attempts_daily
+      cohort-retention:
+        fieldId: retention_app_version
+        tableName: retention
+      difficulty-walls:
+        fieldId: stall_summary_app_version
+        tableName: stall_summary
+      live-events:
+        fieldId: live_events_app_version
+        tableName: live_events
+      onboarding-funnel:
+        fieldId: onboarding_funnel_app_version
+        tableName: onboarding_funnel
+      retention-by-campaign:
+        fieldId: retention_by_attribution_app_version
+        tableName: retention_by_attribution
+      revenue:
+        fieldId: revenue_daily_app_version
+        tableName: revenue_daily
+    values: []
   metrics: []
   tableCalculations: []
 name: Aries overview
@@ -44,101 +78,101 @@ slug: aries-overview
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 9
-    properties:
-      chartName: Cohort retention
-      chartSlug: cohort-retention
-      hideTitle: false
-      title: Cohort retention
-    tabSlug: null
-    tileSlug: cohort-retention
-    type: saved_chart
-    w: 18
-    x: 0
-    "y": 0
-  - h: 9
-    properties:
-      chartName: Onboarding funnel
-      chartSlug: onboarding-funnel
-      hideTitle: false
-      title: Onboarding funnel
-    tabSlug: null
-    tileSlug: onboarding-funnel
-    type: saved_chart
-    w: 18
-    x: 18
-    "y": 0
-  - h: 9
-    properties:
-      chartName: Difficulty walls
-      chartSlug: difficulty-walls
-      hideTitle: false
-      title: Difficulty walls
-    tabSlug: null
-    tileSlug: difficulty-walls
-    type: saved_chart
-    w: 18
-    x: 0
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Attempts per user
-      chartSlug: attempts-per-user
-      hideTitle: false
-      title: Attempts per user
-    tabSlug: null
-    tileSlug: attempts-per-user
-    type: saved_chart
-    w: 18
-    x: 18
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Ad fatigue
-      chartSlug: ad-fatigue
-      hideTitle: false
-      title: Ad fatigue
-    tabSlug: null
-    tileSlug: ad-fatigue
-    type: saved_chart
-    w: 18
-    x: 0
-    "y": 18
-  - h: 9
-    properties:
-      chartName: Revenue
-      chartSlug: revenue
-      hideTitle: false
-      title: Revenue
-    tabSlug: null
-    tileSlug: revenue
-    type: saved_chart
-    w: 18
-    x: 18
-    "y": 18
-  - h: 9
-    properties:
-      chartName: Installs and retention by campaign
-      chartSlug: retention-by-campaign
-      hideTitle: false
-      title: Installs and retention by campaign
-    tabSlug: null
-    tileSlug: retention-by-campaign
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 27
-  - h: 9
-    properties:
-      chartName: Live events
-      chartSlug: live-events
-      hideTitle: false
-      title: Live events (last 24 hours, seconds old)
-    tabSlug: null
-    tileSlug: live-events
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 36
+- h: 9
+  properties:
+    chartName: Cohort retention
+    chartSlug: cohort-retention
+    hideTitle: false
+    title: Cohort retention
+  tabSlug: null
+  tileSlug: cohort-retention
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: Onboarding funnel
+    chartSlug: onboarding-funnel
+    hideTitle: false
+    title: Onboarding funnel
+  tabSlug: null
+  tileSlug: onboarding-funnel
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 0
+- h: 9
+  properties:
+    chartName: Difficulty walls
+    chartSlug: difficulty-walls
+    hideTitle: false
+    title: Difficulty walls
+  tabSlug: null
+  tileSlug: difficulty-walls
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Attempts per user
+    chartSlug: attempts-per-user
+    hideTitle: false
+    title: Attempts per user
+  tabSlug: null
+  tileSlug: attempts-per-user
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 9
+- h: 9
+  properties:
+    chartName: Ad fatigue
+    chartSlug: ad-fatigue
+    hideTitle: false
+    title: Ad fatigue
+  tabSlug: null
+  tileSlug: ad-fatigue
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Revenue
+    chartSlug: revenue
+    hideTitle: false
+    title: Revenue
+  tabSlug: null
+  tileSlug: revenue
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 18
+- h: 9
+  properties:
+    chartName: Installs and retention by campaign
+    chartSlug: retention-by-campaign
+    hideTitle: false
+    title: Installs and retention by campaign
+  tabSlug: null
+  tileSlug: retention-by-campaign
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Live events
+    chartSlug: live-events
+    hideTitle: false
+    title: Live events (last 24 hours, seconds old)
+  tabSlug: null
+  tileSlug: live-events
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 36
 verification: null
 version: 1

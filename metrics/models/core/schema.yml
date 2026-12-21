@@ -33,6 +33,7 @@ models:
     description: "DAU: distinct installs with at least one event on the UTC day."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: dau
@@ -47,6 +48,7 @@ models:
     description: "Dn retention = installs of a cohort with a session_start on exactly the n-th UTC day after install / installs in the cohort. No value until that day has ended. n is 1, 3, 7, 14 or 30."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         description: UTC install day of the cohort.
         meta: {dimension: {type: date}}
@@ -104,6 +106,7 @@ models:
     description: "For each install cohort, funnel and step: installs that completed or skipped the step / installs in the cohort."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: funnel_id
@@ -128,6 +131,7 @@ models:
     description: "Attempts per user = attempt_end events / daily active users."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: attempts
@@ -185,6 +189,7 @@ models:
     description: "Stalled installs per context / installs with attempts there: the difficulty-wall view."
     columns:
       - name: app_id
+      - name: app_version
       - name: context_key
       - name: installs
         meta:
@@ -204,6 +209,7 @@ models:
     description: "Ad impressions per user = impressions / DAU. Ad revenue = sum of impression revenue reported by the mediation layer."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: impressions
@@ -248,6 +254,7 @@ models:
     description: "For each k: players with at least k rewarded or interstitial impressions on a day, and the share of them with no session_start on the next UTC day. A jump at some k signals ad saturation."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: k
@@ -270,6 +277,7 @@ models:
     description: "Purchase revenue (USD, daily exchange rate) counts validation server and local and excludes none; *_server columns count server-validated purchases only. ARPDAU = (ad revenue + purchase revenue) / DAU. Payer conversion = paying installs / DAU."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: dau
@@ -330,6 +338,7 @@ models:
     description: "Dn retention (same definition as retention) split by the install's attribution source, network and campaign. Summed over attribution it equals retention. The split of recent cohorts is provisional while late attributions arrive."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: attribution_source
@@ -470,6 +479,7 @@ models:
     description: "One row per install, funnel and step reached in the install's first-open session. Main steps are a closed, ordered funnel: step k is the earliest event matching it after step k-1 (by seq). Follow-on steps are reached by any matching event in that session. Use it for exact medians and per-install drill-downs."
     columns:
       - name: app_id
+      - name: app_version
       - name: install_id
       - name: cohort_date
         description: UTC install day (installs.install_date).
@@ -491,6 +501,7 @@ models:
     description: "For each install cohort, funnel and step: installs that reached the step in their first-open session / installs with an observed first-open session (the cohort). step_conversion = reached / reached at the previous main step (the cohort for follow-on steps). dropped_installs = previous main step - this step. Medians are exact per cohort day. Funnels are configured per game in seeds/journey_steps.csv; the goal is the last main step (for example, a second weapon equipped)."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         description: UTC install day of the cohort.
         meta: {dimension: {type: date}}
@@ -546,6 +557,7 @@ models:
     description: "For each install cohort, funnel and follow-on step (a milestone in any order, such as the first merge): installs that reached it in their first-open session, by the end of day 0 and by the end of day 1 (UTC server days, any session) / installs with an observed first-open session (journey_funnel's cohort). For milestones that usually come after the first session. reached_d0 and reached_d1 are empty until that day has ended."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         description: UTC install day of the cohort.
         meta: {dimension: {type: date}}
@@ -599,6 +611,7 @@ models:
     description: "Dn retention (as in `retention`) of each funnel cohort, split by the furthest main step the install reached in its first session. Shows what a drop-off costs in returning players. Empty until day n has ended."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: funnel_id
@@ -642,6 +655,7 @@ models:
     description: "What players do after failing an encounter, by the UTC day of their first failure there. failed_installs = installs whose first failure (fail or timeout) at the encounter came before any win there. retried_installs tried again; recovered_installs won afterwards. Recovery rate = recovered / failed. Attempts to recover count from the failed attempt to the win, both included; minutes to recover go from the start of the failed attempt to the start of the winning one. Retries without recovery are the later attempts of installs that never won. Attempts excluded from pacing are ignored; unknown outcomes count as tries."
     columns:
       - name: app_id
+      - name: app_version
       - name: failure_date
         description: UTC day of the install's first failure at the encounter.
         meta: {dimension: {type: date}}
@@ -683,6 +697,7 @@ models:
     description: "One row per session of an install with an observed first open: foreground seconds (session_end.duration_ms, also when recovered) and day_n (UTC server days after install). A session with no session_end counts from its session_start to its last event (estimated = 1): a lower bound that may include short background periods. Input of playtime_reach."
     columns:
       - name: app_id
+      - name: app_version
       - name: install_id
       - name: cohort_date
         meta: {dimension: {type: date}}
@@ -697,6 +712,7 @@ models:
     description: "For each install cohort and N in seeds/playtime_minutes.csv (1, 2, 3, 5, 10, 15, 20, 30, 45, 60): new installs whose foreground play reached N minutes in the first-open session, by the end of D0 and by the end of D1 (all sessions, UTC days) / new installs with an observed first open. Also the cohort's median play time in the first session, D0 and by D1 (installs with no time count as 0). D0 and D1 columns are empty until the day has ended. Play time is from playtime_sessions."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         description: UTC install day of the cohort.
         meta: {dimension: {type: date}}
@@ -741,6 +757,7 @@ models:
     description: "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (for example level), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: encounter
@@ -806,6 +823,7 @@ models:
     description: "Virtual currency earned (gain) and spent (spend) per currency, reason and UTC day, from currency_change. Sources and sinks are the reasons. Spent / earned is per currency: never add currencies together. Gross gameplay telemetry, not a ledger."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: currency_id
@@ -830,6 +848,7 @@ models:
     description: "Journey funnel cohorts by acquisition source, network, campaign and creative: new installs with an observed first session, and those that reached the funnel's last main step in it. Summed over attribution they equal journey_funnel's goal rows. Puts the first-session goal rate next to each campaign and creative."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: funnel_id
@@ -854,6 +873,7 @@ models:
     description: "Realized revenue per install cohort through day n (1, 3, 7, 14, 30): ad and purchase revenue in USD from the install day (day 0) to day n, by the cohort's installs. revenue_per_install = (ad + purchase revenue) / original cohort size. payers = unique installs with a validated purchase (server or local) in the window; payers_server counts server-validated purchases only. Every value is empty until day n has ended."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: day_n
@@ -889,6 +909,7 @@ models:
     description: "Live-event reach and participation per campaign and step (seeds/campaign_steps.csv): distinct installs with a matching event carrying the campaign id, share of the previous step (step 1: of active players), and the summed amount_property (for example Diamonds paid by goals). active_players = installs active on any day the campaign had a recorded event; it approximates eligible players, which the events do not record. Steps are counted independently, not as an ordered funnel."
     columns:
       - name: app_id
+      - name: app_version
       - name: campaign_id
       - name: first_date
         meta: {dimension: {type: date}}
@@ -928,6 +949,7 @@ models:
     description: "Ads per placement, format and UTC day: accepted offers (ad_offer), ads displayed and failed requests (game_config.ad_show_event and ad_failure_event, with the breakdown in ad_failures_daily), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: placement
@@ -1188,6 +1210,7 @@ models:
     description: "Ad requests that showed nothing, or closed without a reward, per placement, format, reason, error code and UTC day (game_config.ad_failure_event, with placement, format or ad_format, failure_reason and an optional error_code). Explains the gap between accepted offers and displays: no fill, an ad still loading, an SDK not initialized, a display that failed. A load failure can repeat across taps, so failures can exceed players."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: placement
@@ -1213,6 +1236,7 @@ models:
     description: "Install cohorts by acquisition source, network, campaign and creative, with D1/D7/D30 retained installs and realized D7/D30 revenue (same definitions as retention and cohort_revenue). Day-n values are empty until day n has ended, and the ratio metrics only count cohorts whose day n has ended. The quality side of paid acquisition: with ad spend, CPI and ROAS sit next to it."
     columns:
       - name: app_id
+      - name: app_version
       - name: cohort_date
         meta: {dimension: {type: date}}
       - name: attribution_source
@@ -1265,6 +1289,7 @@ models:
     description: "Real-money offers (offer_shown) per offer and UTC day of first view: distinct installs that saw the offer (viewers) and those that bought one of its products, with a validated purchase within offer_window_hours (default 24) of that first view (buyers), with that revenue in USD. Conversion = buyers / viewers. Few viewers means a visibility problem; few buyers among viewers means the offer does not convince."
     columns:
       - name: app_id
+      - name: app_version
       - name: activity_date
         meta: {dimension: {type: date}}
       - name: offer_id

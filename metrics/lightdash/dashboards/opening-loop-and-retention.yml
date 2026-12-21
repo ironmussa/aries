@@ -1,8 +1,7 @@
 contentType: dashboard
-description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones
-  by D1, play time reached, retention by how far players got, encounter pacing (also by equipped
-  weapons) and recovery after failure, the currency economy, and the first-session goal rate
-  by campaign and creative.
+description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones by D1, play
+  time reached, retention by how far players got, encounter pacing (also by equipped weapons) and recovery
+  after failure, the currency economy, and the first-session goal rate by campaign and creative.
 filters:
   dimensions:
   - disabled: true
@@ -49,6 +48,52 @@ filters:
         tableName: playtime_reach
       retention-by-journey-outcome:
         fieldId: journey_retention_app_id
+        tableName: journey_retention
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: journey_funnel_app_version
+      tableName: journey_funnel
+    tileTargets:
+      cohort-retention:
+        fieldId: retention_app_version
+        tableName: retention
+      economy-balance:
+        fieldId: economy_flows_daily_app_version
+        tableName: economy_flows_daily
+      economy-sources-sinks:
+        fieldId: economy_flows_daily_app_version
+        tableName: economy_flows_daily
+      encounter-clear-by-segment:
+        fieldId: encounter_pacing_daily_app_version
+        tableName: encounter_pacing_daily
+      encounter-pacing:
+        fieldId: encounter_pacing_daily_app_version
+        tableName: encounter_pacing_daily
+      encounter-recovery:
+        fieldId: encounter_recovery_app_version
+        tableName: encounter_recovery
+      follow-on-milestones-by-day:
+        fieldId: journey_follow_on_app_version
+        tableName: journey_follow_on
+      goal-rate-by-acquisition:
+        fieldId: journey_by_attribution_app_version
+        tableName: journey_by_attribution
+      opening-loop-goal-rate:
+        fieldId: journey_funnel_app_version
+        tableName: journey_funnel
+      opening-loop-steps:
+        fieldId: journey_funnel_app_version
+        tableName: journey_funnel
+      playtime-reach:
+        fieldId: playtime_reach_app_version
+        tableName: playtime_reach
+      retention-by-journey-outcome:
+        fieldId: journey_retention_app_version
         tableName: journey_retention
     values: []
   metrics: []

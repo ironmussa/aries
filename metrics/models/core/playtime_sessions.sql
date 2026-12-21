@@ -36,6 +36,7 @@ select
     s.app_id as app_id,
     s.install_id as install_id,
     i.install_date as cohort_date,
+    i.app_version as app_version,
     s.session_id as session_id,
     case when f.session_id is not null then 1 else 0 end as first_session,
     {{ days_between('i.install_date', 's.event_date') }} as day_n,

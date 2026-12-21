@@ -6,11 +6,17 @@ with spend as (
     from {{ ref('stg_ad_spend') }}
     group by app_id, spend_date
 ),
-cohorts as (
-    select app_id, cohort_date, max(cohort_size) as cohort_installs,
-           max(case when day_n = 7 then revenue_per_install * cohort_size end) as cohort_revenue_d7,
-           max(case when day_n = 30 then revenue_per_install * cohort_size end) as cohort_revenue_d30
+cohorts_by_day as (
+    select app_id, cohort_date, day_n, sum(cohort_size) as cohort_installs,
+           sum(revenue_per_install * cohort_size) as cohort_revenue
     from {{ ref('cohort_revenue') }}
+    group by app_id, cohort_date, day_n
+),
+cohorts as (
+    select app_id, cohort_date, max(cohort_installs) as cohort_installs,
+           max(case when day_n = 7 then cohort_revenue end) as cohort_revenue_d7,
+           max(case when day_n = 30 then cohort_revenue end) as cohort_revenue_d30
+    from cohorts_by_day
     group by app_id, cohort_date
 )
 select

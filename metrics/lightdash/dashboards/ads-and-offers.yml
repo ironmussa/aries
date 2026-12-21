@@ -1,7 +1,7 @@
 contentType: dashboard
-description: Dashboard 3. Do ads and offers work? Per placement, offers, displays, failures
-  and their reasons, impressions, verified and granted rewards and post-ad exits; ad fatigue;
-  and real-money offer conversion.
+description: Dashboard 3. Do ads and offers work? Per placement, offers, displays, failures and their
+  reasons, impressions, verified and granted rewards and post-ad exits; ad fatigue; and real-money offer
+  conversion.
 filters:
   dimensions:
   - disabled: true
@@ -24,6 +24,28 @@ filters:
         tableName: ad_placement_funnel_daily
       offer-conversion:
         fieldId: offer_conversion_daily_app_id
+        tableName: offer_conversion_daily
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: ad_placement_funnel_daily_app_version
+      tableName: ad_placement_funnel_daily
+    tileTargets:
+      ad-failures:
+        fieldId: ad_failures_daily_app_version
+        tableName: ad_failures_daily
+      ad-fatigue:
+        fieldId: ad_fatigue_app_version
+        tableName: ad_fatigue
+      ads-by-placement:
+        fieldId: ad_placement_funnel_daily_app_version
+        tableName: ad_placement_funnel_daily
+      offer-conversion:
+        fieldId: offer_conversion_daily_app_version
         tableName: offer_conversion_daily
     values: []
   metrics: []
