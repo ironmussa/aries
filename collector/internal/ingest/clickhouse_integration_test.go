@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/argenisleon/aries/collector/internal/store"
 )
@@ -26,6 +27,9 @@ func TestEndToEndWithClickHouse(t *testing.T) {
 	}
 	h := newHandler(t, nil, defaultApps, nil)
 	h.Store = store.EventStore{C: ch}
+	// Receive at the real time: rejected_events keeps rows 30 days, so a fixed
+	// receive time would expire them as soon as the test clock is 30 days old.
+	h.Now = func() time.Time { return time.Now().UTC() }
 
 	evs := events(t, 20, "attempt_end.idle_timeout")
 	evs = append(evs, baseEvent(t, "envelope.full"), baseEvent(t, "custom.prestige_upgrades_chosen"))
