@@ -12,6 +12,11 @@
 {% macro clickhouse__json_bool(col, key) %}if(JSONHas({{ col }}, '{{ key }}'), JSONExtractBool({{ col }}, '{{ key }}') = 1, NULL){% endmacro %}
 {% macro default__json_bool(col, key) %}CAST(json_extract({{ col }}, '$.{{ key }}') AS BOOLEAN){% endmacro %}
 
+{#- Text at a two-level path, such as device.model in the raw envelope. -#}
+{% macro json_str2(col, a, b) %}{{ return(adapter.dispatch('json_str2', 'aries_metrics')(col, a, b)) }}{% endmacro %}
+{% macro clickhouse__json_str2(col, a, b) %}if(JSONHas({{ col }}, '{{ a }}', '{{ b }}'), JSONExtractString({{ col }}, '{{ a }}', '{{ b }}'), NULL){% endmacro %}
+{% macro default__json_str2(col, a, b) %}json_extract_string({{ col }}, '$.{{ a }}.{{ b }}'){% endmacro %}
+
 {#- Raw JSON text of a nested value, such as properties.context. -#}
 {% macro json_raw(col, key) %}{{ return(adapter.dispatch('json_raw', 'aries_metrics')(col, key)) }}{% endmacro %}
 {% macro clickhouse__json_raw(col, key) %}if(JSONHas({{ col }}, '{{ key }}'), JSONExtractRaw({{ col }}, '{{ key }}'), NULL){% endmacro %}
@@ -32,6 +37,11 @@
 {% macro median_exact(x) %}{{ return(adapter.dispatch('median_exact', 'aries_metrics')(x)) }}{% endmacro %}
 {% macro clickhouse__median_exact(x) %}quantileExactInclusive(0.5)({{ x }}){% endmacro %}
 {% macro default__median_exact(x) %}quantile_cont({{ x }}, 0.5){% endmacro %}
+
+{#- Exact quantile q (0..1) with interpolation, the same on both engines. -#}
+{% macro quantile_exact(x, q) %}{{ return(adapter.dispatch('quantile_exact', 'aries_metrics')(x, q)) }}{% endmacro %}
+{% macro clickhouse__quantile_exact(x, q) %}quantileExactInclusive({{ q }})({{ x }}){% endmacro %}
+{% macro default__quantile_exact(x, q) %}quantile_cont({{ x }}, {{ q }}){% endmacro %}
 
 {#- Previous value in a window, or the default for the first row. -#}
 {% macro lag_value(x, default, partition_by, order_by) %}{{ return(adapter.dispatch('lag_value', 'aries_metrics')(x, default, partition_by, order_by)) }}{% endmacro %}

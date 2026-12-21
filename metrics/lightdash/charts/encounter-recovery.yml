@@ -1,0 +1,56 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#3B5BDB"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: encounter_recovery_recovery_rate_metric
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Players who failed an encounter (fail or timeout) before ever winning it: how many tried
+  again, how many won afterwards, and how many attempts and minutes it took them. Retries
+  before giving up are the later attempts of those who never won. A low recovery rate with
+  many retries points at a difficulty wall.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - encounter_recovery_encounter
+  exploreName: encounter_recovery
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - encounter_recovery_recovery_failed
+    - encounter_recovery_recovery_retry_rate
+    - encounter_recovery_recovery_rate_metric
+    - encounter_recovery_recovery_median_attempts
+    - encounter_recovery_recovery_median_minutes
+    - encounter_recovery_recovery_median_retries_unrecovered
+  sorts:
+    - descending: true
+      fieldId: encounter_recovery_recovery_failed
+  tableCalculations: []
+  timezone: project_timezone
+name: Recovery after failing an encounter
+slug: encounter-recovery
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - encounter_recovery_encounter
+    - encounter_recovery_recovery_failed
+    - encounter_recovery_recovery_retry_rate
+    - encounter_recovery_recovery_rate_metric
+    - encounter_recovery_recovery_median_attempts
+    - encounter_recovery_recovery_median_minutes
+    - encounter_recovery_recovery_median_retries_unrecovered
+tableName: encounter_recovery
+verification: null
+version: 1

@@ -1,0 +1,53 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+    - applyTo: cell
+      color:
+        end: '#3B5BDB'
+        start: '#FFFFFF'
+      rule:
+        max: 100
+        min: 0
+      target:
+        fieldId: retention_by_version_version_retention_rate
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: Installs and Dn retention by the app version each install started with (rows) and
+  days since install (columns). Compare a release with the previous one over cohorts whose day
+  n has ended.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - retention_by_version_app_version
+  - retention_by_version_day_n
+  exploreName: retention_by_version
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - retention_by_version_version_cohort
+  - retention_by_version_version_retention_rate
+  sorts:
+  - descending: true
+    fieldId: retention_by_version_app_version
+  - descending: false
+    fieldId: retention_by_version_day_n
+  tableCalculations: []
+  timezone: project_timezone
+name: Retention by app version
+pivotConfig:
+  columns:
+  - retention_by_version_day_n
+slug: retention-by-version
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - retention_by_version_app_version
+  - retention_by_version_day_n
+  - retention_by_version_version_cohort
+  - retention_by_version_version_retention_rate
+tableName: retention_by_version
+verification: null
+version: 1

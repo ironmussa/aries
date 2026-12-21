@@ -1,5 +1,5 @@
 -- Journey funnels must be well formed: known operators, a property for every operator, rows of
--- a step that agree on name, event and follow_on, and main steps numbered 1..n with no gaps and
+-- a step that agree on name and follow_on (a step may list several events: alternatives), and main steps numbered 1..n with no gaps and
 -- at most journey_max_steps of them. Any row returned is an error in seeds/journey_steps.csv.
 with rows_ as (
     select app_id, funnel_id, step_index, step_name, event_name, nullif(property, '') as property, nullif(operator, '') as operator, follow_on
@@ -12,16 +12,16 @@ bad_rows as (
 ),
 steps as (
     select app_id, funnel_id, step_index,
-           count(distinct step_name) as names, count(distinct event_name) as events,
+           count(distinct step_name) as names,
            count(distinct case when follow_on then 1 else 0 end) as kinds,
            max(case when follow_on then 1 else 0 end) as is_follow_on
     from rows_
     group by app_id, funnel_id, step_index
 ),
 bad_steps as (
-    select app_id, funnel_id, step_index, 'rows of a step disagree on name, event or follow_on' as problem
+    select app_id, funnel_id, step_index, 'rows of a step disagree on name or follow_on' as problem
     from steps
-    where names > 1 or events > 1 or kinds > 1
+    where names > 1 or kinds > 1
 ),
 main_steps as (
     select app_id, funnel_id, count(*) as main_count, max(step_index) as last_index

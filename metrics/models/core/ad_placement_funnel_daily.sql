@@ -8,6 +8,11 @@
 -- Rewards granted: events named by game_config.ad_grant_event (with a placement property) that
 -- meet game_config.ad_grant_success (key=value), the game's confirmation that the reward was given.
 -- Reward delivery rate = granted / verified.
+-- Displays and failures: events named by game_config.ad_show_event (the ad network confirmed the
+-- fullscreen ad on screen) and game_config.ad_failure_event (a request that showed nothing, or a
+-- close without reward), with placement and format (or ad_format) properties. Displays count ads
+-- shown whether or not a paid impression (ad_impression) arrived; ad_failures_daily breaks
+-- failures down by reason and error code.
 -- Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement;
 -- impressions carry the ad network's, so a game whose names differ needs a catalog mapping
 -- before offers, impressions and rewards of one placement line up.
@@ -26,6 +31,23 @@ grant_config as (
            {{ split_part("coalesce(ad_grant_success, '')", '=', 2) }} as success_value
     from {{ ref('game_config') }}
     where coalesce(ad_grant_event, '') <> ''
+),
+diagnostic_config as (
+    select app_id, ad_show_event as event_name, 'display' as kind from {{ ref('game_config') }} where coalesce(ad_show_event, '') <> ''
+    union all
+    select app_id, ad_failure_event as event_name, 'failure' as kind from {{ ref('game_config') }} where coalesce(ad_failure_event, '') <> ''
+),
+diagnostic_days as (
+    select
+        e.app_id as app_id, e.event_date as event_date,
+        {{ json_str('e.properties', 'placement') }} as placement,
+        lower(coalesce({{ json_str('e.properties', 'format') }}, {{ json_str('e.properties', 'ad_format') }}, 'rewarded')) as format,
+        sum(case when d.kind = 'display' then 1 else 0 end) as displays,
+        sum(case when d.kind = 'failure' then 1 else 0 end) as failures
+    from {{ ref('stg_events') }} e
+    join diagnostic_config d on d.app_id = e.app_id and d.event_name = e.event_name
+    group by e.app_id, e.event_date, {{ json_str('e.properties', 'placement') }},
+             lower(coalesce({{ json_str('e.properties', 'format') }}, {{ json_str('e.properties', 'ad_format') }}, 'rewarded'))
 ),
 grant_days as (
     select
@@ -92,6 +114,8 @@ keys as (
         select app_id, event_date, placement, format from offer_days
         union all
         select app_id, event_date, placement, format from grant_days
+        union all
+        select app_id, event_date, placement, format from diagnostic_days
     ) k
 )
 select
@@ -101,6 +125,8 @@ select
     coalesce(c.display_name, k.placement) as placement_name,
     k.format as format,
     coalesce(o.offers_accepted, 0) as offers_accepted,
+    coalesce(d.displays, 0) as displays,
+    coalesce(d.failures, 0) as failures,
     coalesce(i.impressions, 0) as impressions,
     coalesce(o.rewards_verified, 0) as rewards_verified,
     coalesce(g.rewards_granted, 0) as rewards_granted,
@@ -112,5 +138,6 @@ select
 from keys k
 left join impression_days i on i.app_id = k.app_id and i.event_date = k.event_date and i.placement = k.placement and i.format = k.format
 left join offer_days o on o.app_id = k.app_id and o.event_date = k.event_date and o.placement = k.placement and o.format = k.format
+left join diagnostic_days d on d.app_id = k.app_id and d.event_date = k.event_date and d.placement = k.placement and d.format = k.format
 left join grant_days g on g.app_id = k.app_id and g.event_date = k.event_date and g.placement = k.placement and g.format = k.format
 left join {{ ref('catalog') }} c on c.app_id = k.app_id and c.kind = 'placement' and c.code = k.placement

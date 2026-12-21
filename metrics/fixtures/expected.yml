@@ -99,6 +99,18 @@
 - {model: journey_by_attribution, where: {app_id: com.example.journey, attribution_source: unknown}, expect: {cohort_size: 3, goal_reached: 0}}
 - {model: journey_by_attribution, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: unknown}, expect: {cohort_size: 6}}
 
+# Recovery after failure: on stage 3, I1 and I2 fail first and never win (7 and 6 retries); I3 only wins.
+# On pick_1_1, P2 times out, then wins on its next try 100 s later (start to start).
+- {model: encounter_recovery, where: {app_id: com.example.idle, encounter: "3"}, expect: {failure_date: "2026-11-01", failed_installs: 2, retried_installs: 2, recovered_installs: 0, recovery_rate: 0.0, median_attempts_to_recover: null, median_retries_without_recovery: 6.5}}
+- {model: encounter_recovery, where: {app_id: com.example.journey, encounter: pick_1_1}, expect: {failed_installs: 1, recovered_installs: 1, recovery_rate: 1.0, median_attempts_to_recover: 2.0, median_minutes_to_recover: 1.6666666666666667}}
+
+# Play time (foreground seconds per session; P3's session has no end: 76 s from start to its last event).
+# First session: P1 500 s, P2 400, P3 76, P4 60, P5 15. By D1 add P1's 45 s and P4's 100 s; P2's D2 session is later.
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 1}, expect: {cohort_size: 5, reached_first_session: 4, reached_d0: 4, reached_d1: 4, rate_first_session: 0.8}}
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 2}, expect: {reached_first_session: 2, reached_d0: 2, reached_d1: 3, rate_d1: 0.6, median_first_session_minutes: 1.2666666666666666, median_d1_minutes: 2.6666666666666665}}
+- {model: playtime_reach, where: {app_id: com.example.journey, minutes: 10}, expect: {reached_first_session: 0, reached_d1: 0}}
+- {model: playtime_sessions, where: {install_id: inst-P3}, expect: {first_session: 1, day_n: 0, seconds: 76.0, estimated: 1}}
+
 # Economy flows on 11-05.
 - {model: economy_flows_daily, where: {currency_id: gold, direction: gain}, expect: {reason: combat, amount: 150.0, changes: 2, players: 2}}
 - {model: economy_flows_daily, where: {currency_id: gold, direction: spend}, expect: {reason: run_upgrade, amount: 60.0}}
@@ -128,7 +140,9 @@
 # Ads funnel on 11-05 (placement double_reward): P1 and P2 accept an offer; P1-P3 see an impression;
 # P1's reward is verified. After the impression P1's session ends in 20 s (exit), P2's in 70 s
 # (stayed); nothing follows P3's (unknown).
-- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, impressions: 3, rewards_verified: 1, rewards_granted: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, displays: 3, failures: 2, impressions: 3, rewards_verified: 1, rewards_granted: 1, viewers: 3, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 1}}
+- {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: load_failed}, expect: {activity_date: "2026-11-05", placement: double_reward, format: rewarded, error_code: "-1009", failures: 1, players: 1}}
+- {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: not_ready}, expect: {error_code: null, failures: 1, players: 1}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}
 
 # Acquisition cohorts (same definitions as retention and cohort_revenue, by creative too).
@@ -151,3 +165,31 @@
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.idle}, expect: {spend_date: "2026-11-01", spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.journey}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}
+# Comparisons by app version: P3 installed 1.5.0, everyone else 1.4.2.
+- {model: installs, where: {install_id: inst-P3}, expect: {app_version: "1.5.0"}}
+- {model: retention_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", day_n: 1}, expect: {cohort_date: "2026-11-05", cohort_size: 5, retained_installs: 2}}
+- {model: retention_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", day_n: 1}, expect: {cohort_size: 1, retained_installs: 0, retention: 0.0}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 1}, expect: {step_name: game_ready, cohort_size: 4, installs_reached: 3}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 2}, expect: {installs_reached: 2}}
+- {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", step_index: 3}, expect: {step_name: pick_clear, cohort_size: 1, installs_reached: 0}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", encounter: pick_1_1}, expect: {attempts: 3, players: 2, wins: 2, losses: 1, first_attempts: 2, first_attempt_wins: 1, median_clear_seconds: 75.0, excluded_attempts: 1}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", encounter: pick_1_1}, expect: {attempts: 1, wins: 0, unknown_outcomes: 1, first_attempts: 1, first_attempt_wins: 0}}
+# Start-up errors (game_config.error_event): P5 times out loading assets in its first session; P2 reports a later error.
+- {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: boot.assets.timeout}, expect: {activity_date: "2026-11-05", app_version: "1.4.2", stage: assets, reason: timeout, errors: 1, players: 1, first_session_players: 1}}
+- {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: uncaught_error}, expect: {stage: null, reason: null, errors: 1, first_session_players: 1}}
+# Technical health (tech module): boot loads of P1, P2, P6 on 1.4.2 and P3 on 1.5.0; a smooth window (P1) and a stuttering one (P3).
+- {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.4.2"}, expect: {activity_date: "2026-11-05", boot_loads: 3, median_boot_ms: 1500.0, p90_boot_ms: 1500.0, performance_windows: 1, median_fps: 58.0, stutter_windows: 0}}
+- {model: tech_daily, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {boot_loads: 1, performance_windows: 1, median_fps: 40.0, median_fps_p5: 12.0, stutter_windows: 1}}
+# First-session diagnostics, cohort 11-05 (P1-P5): P5 opens from Germany on a low-end phone and leaves in 15 s;
+# P4 opens without analytics consent (its session_start is exempt) and grants it later.
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, country: DE}, expect: {install_date: "2026-11-05", device_model: SM-A055F, os_version: "14", consent_at_open: true, first_session_length: 1 under 20 s, furthest_step: 0, returned: false, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, consent_at_open: false}, expect: {ever_consented: true, first_session_length: 3 1-5 min, furthest_step: 1, returned: true, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {device_model: SM-A556E, first_session_length: 3 1-5 min, furthest_step: 2, returned: false}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {first_session_length: 4 5 min or more, returned: true, installs: 1}}
+# Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
+- {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
+- {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}
+# Attribution status (game_config.attribution_status_event): P1 and P2 tagged; P4 timed out, then empty on D1; P3, P5, P6 report nothing.
+- {model: attribution_status, where: {app_id: com.example.journey, status: tagged}, expect: {install_date: "2026-11-05", app_version: "1.4.2", has_campaign: true, attribution_source: play_referrer, installs: 2, lookups: 2}}
+- {model: attribution_status, where: {app_id: com.example.journey, status: empty}, expect: {has_campaign: false, attribution_source: unknown, installs: 1, lookups: 2}}
+- {model: attribution_status, where: {app_id: com.example.journey, status: (none), app_version: "1.4.2"}, expect: {attribution_source: unknown, installs: 2, lookups: 0}}

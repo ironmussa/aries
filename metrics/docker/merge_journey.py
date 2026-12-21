@@ -63,13 +63,13 @@ def row_error(row):
 
 
 def funnel_error(rows):
-    """Steps of a funnel must agree on name, event and follow_on; main steps run 1..n."""
+    """Rows of a step must agree on name and follow_on (several events are alternatives); main steps run 1..n."""
     steps = {}
     for r in rows:
-        key = (r["step_name"], r["event_name"], r["follow_on"])
+        key = (r["step_name"], r["follow_on"])
         if steps.setdefault(int(r["step_index"]), key) != key:
-            return f"step {r['step_index']} has rows with different names, events or follow_on"
-    main = sorted(i for i, (_, _, follow_on) in steps.items() if follow_on == "false")
+            return f"step {r['step_index']} has rows with different names or follow_on"
+    main = sorted(i for i, (_, follow_on) in steps.items() if follow_on == "false")
     if main != list(range(1, len(main) + 1)):
         return "main steps must be numbered 1..n with no gaps"
     if len(main) > MAX_STEPS:

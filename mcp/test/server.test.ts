@@ -122,6 +122,8 @@ describe("helpers", () => {
   it("accepts only single read statements", () => {
     expect(checkReadOnlySql("with x as (select 1) select * from x")).toBeNull();
     expect(checkReadOnlySql("  SHOW TABLES")).toBeNull();
+    expect(checkReadOnlySql("-- D1 by cohort\n/* note */ select 1")).toBeNull();
+    expect(checkReadOnlySql("-- note\nALTER TABLE t DELETE WHERE 1")).toMatch(/Only read/);
     expect(checkReadOnlySql("ALTER TABLE t DELETE WHERE 1")).toMatch(/Only read/);
     expect(checkReadOnlySql("select 1 into outfile '/tmp/x'")).toMatch(/OUTFILE/);
   });

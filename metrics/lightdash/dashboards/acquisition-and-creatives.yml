@@ -1,7 +1,34 @@
 contentType: dashboard
-description: Dashboard 5. Which campaigns and creatives bring players who get into the game and stay? Quality per campaign and creative; spend (CPI, ROAS) will join it once ad spend is ingested.
+description: Dashboard 5. Which campaigns and creatives bring players who get into the game
+  and stay? Quality per campaign and creative; spend (CPI, ROAS) will join it once ad spend
+  is ingested.
 filters:
-  dimensions: []
+  dimensions:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: acquisition_cohorts_app_id
+      tableName: acquisition_cohorts
+    tileTargets:
+      acquisition-quality:
+        fieldId: acquisition_cohorts_app_id
+        tableName: acquisition_cohorts
+      attribution-status:
+        fieldId: attribution_status_app_id
+        tableName: attribution_status
+      blended-acquisition:
+        fieldId: acquisition_blended_daily_app_id
+        tableName: acquisition_blended_daily
+      goal-rate-by-acquisition:
+        fieldId: journey_by_attribution_app_id
+        tableName: journey_by_attribution
+      paid-acquisition-by-campaign:
+        fieldId: acquisition_spend_daily_app_id
+        tableName: acquisition_spend_daily
+    values: []
   metrics: []
   tableCalculations: []
 name: Acquisition and creatives
@@ -10,53 +37,65 @@ slug: acquisition-and-creatives
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 9
-    properties:
-      chartName: Acquisition quality by campaign and creative
-      chartSlug: acquisition-quality
-      hideTitle: false
-      title: Retention and revenue per install by campaign and creative
-    tabSlug: null
-    tileSlug: acquisition-quality
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 0
-  - h: 9
-    properties:
-      chartName: First-session goal rate by campaign and creative
-      chartSlug: goal-rate-by-acquisition
-      hideTitle: false
-      title: First-session goal rate by campaign and creative
-    tabSlug: null
-    tileSlug: goal-rate-by-acquisition
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Blended spend, installs and ROAS
-      chartSlug: blended-acquisition
-      hideTitle: false
-      title: Blended spend, CPI and ROAS
-    tabSlug: null
-    tileSlug: blended-acquisition
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 18
-  - h: 9
-    properties:
-      chartName: Paid acquisition by campaign and creative
-      chartSlug: paid-acquisition-by-campaign
-      hideTitle: false
-      title: Spend, CPI, IPM and ROAS by campaign and creative
-    tabSlug: null
-    tileSlug: paid-acquisition-by-campaign
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 27
+- h: 9
+  properties:
+    chartName: Acquisition quality by campaign and creative
+    chartSlug: acquisition-quality
+    hideTitle: false
+    title: Retention and revenue per install by campaign and creative
+  tabSlug: null
+  tileSlug: acquisition-quality
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: First-session goal rate by campaign and creative
+    chartSlug: goal-rate-by-acquisition
+    hideTitle: false
+    title: First-session goal rate by campaign and creative
+  tabSlug: null
+  tileSlug: goal-rate-by-acquisition
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Blended spend, installs and ROAS
+    chartSlug: blended-acquisition
+    hideTitle: false
+    title: Blended spend, CPI and ROAS
+  tabSlug: null
+  tileSlug: blended-acquisition
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Paid acquisition by campaign and creative
+    chartSlug: paid-acquisition-by-campaign
+    hideTitle: false
+    title: Spend, CPI, IPM and ROAS by campaign and creative
+  tabSlug: null
+  tileSlug: paid-acquisition-by-campaign
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Attribution status
+    chartSlug: attribution-status
+    hideTitle: false
+    title: Attribution status (why installs are unknown)
+  tabSlug: null
+  tileSlug: attribution-status
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 36
 verification: null
 version: 1

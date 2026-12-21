@@ -46,6 +46,13 @@ def test_rejects_inconsistent_step_rows():
     assert (added, skipped) == (0, 1)
 
 
+def test_accepts_alternative_events_in_a_step():
+    alt = HEADER + "com.game,f,1,ready,tech.load,phase,eq,boot,false\ncom.game,f,1,ready,custom.ready_after_consent,,,,false\n"
+    out, added, skipped = m.merge(SEED, alt)
+    assert (added, skipped) == (1, 0)
+    assert "com.game,f,1,ready,custom.ready_after_consent,,,,false" in out
+
+
 def test_wrong_header_changes_nothing():
     out, added, _ = m.merge(SEED, "id,name\nx,y\n")
     assert out == SEED and added == 0
