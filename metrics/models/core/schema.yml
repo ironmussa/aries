@@ -649,6 +649,8 @@ models:
       - name: result
       - name: duration_ms
       - name: completion
+      - name: context
+        description: "The attempt's whole context as JSON, from its start (from its end when the start was lost): every property the game sent, such as its loadout. Read one with JSONExtractString(context, 'key') or JSONExtractFloat(context, 'key'); check JSONHas first, because older app versions may not send it."
       - name: refreshed_at
 
   - name: encounter_recovery

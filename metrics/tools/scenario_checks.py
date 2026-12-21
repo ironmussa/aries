@@ -84,6 +84,14 @@ def main():
             failures += 1
         else:
             print("ok   two segment keys: pick_1_1 split into power 3 with 1 weapon (3 attempts) and power 4 with 2 (1)")
+        # The segment and the context come from the same properties, so they must always agree.
+        rows = con.execute("select segment, json_extract_string(context, '$.power_level'), json_extract_string(context, '$.equipped_count') from aries_metrics.encounter_attempts where encounter = 'pick_1_1' and app_id = 'com.example.journey'").fetchall()
+        wrong = [r for r in rows if r[0] != f"{r[1] or '(none)'} / {r[2] or '(none)'}"]
+        if not rows or wrong:
+            print(f"FAIL attempt context: {len(rows)} rows, wrong {wrong[:3]}")
+            failures += 1
+        else:
+            print(f"ok   attempt context: {len(rows)} pick_1_1 attempts expose the loadout they were played with")
         con.close()
     sys.exit(1 if failures else 0)
 
