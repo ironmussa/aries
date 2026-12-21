@@ -39,7 +39,7 @@ func Query(event string) (string, error) {
 	if !eventName.MatchString(event) {
 		return "", fmt.Errorf("invalid event name %q", event)
 	}
-	return "SELECT app_id, any(raw) AS raw FROM aries.rejected_events" +
+	return "SELECT app_id, any(raw) AS event_json FROM aries.rejected_events" +
 		" WHERE reason = 'schema_violation' AND JSONExtractString(raw, 'event_name') = '" + event + "'" +
 		" GROUP BY app_id, JSONExtractString(raw, 'event_id') ORDER BY app_id", nil
 }
@@ -63,7 +63,7 @@ func Run(ctx context.Context, src Source, registry *apps.Registry, client *http.
 	var order []string
 	for _, r := range rows {
 		app, _ := r["app_id"].(string)
-		raw, _ := r["raw"].(string)
+		raw, _ := r["event_json"].(string)
 		if !json.Valid([]byte(raw)) {
 			res.Reasons["unparsable"]++
 			continue
