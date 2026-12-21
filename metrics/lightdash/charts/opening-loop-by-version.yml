@@ -1,0 +1,53 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+    - applyTo: cell
+      color:
+        end: '#2F9E44'
+        start: '#FFFFFF'
+      rule:
+        max: 100
+        min: 0
+      target:
+        fieldId: journey_by_version_version_journey_conversion
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: 'Share of each version''s install cohort that reached every journey step in its
+  first session (rows: steps; columns: version). Shows whether a release moved a drop-off, for
+  example game ready or the first Pick clear.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - journey_by_version_step_index
+  - journey_by_version_step_name
+  - journey_by_version_app_version
+  exploreName: journey_by_version
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - journey_by_version_version_journey_conversion
+  - journey_by_version_version_journey_reached
+  sorts:
+  - descending: false
+    fieldId: journey_by_version_step_index
+  tableCalculations: []
+  timezone: project_timezone
+name: Opening loop by app version
+pivotConfig:
+  columns:
+  - journey_by_version_app_version
+slug: opening-loop-by-version
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - journey_by_version_step_index
+  - journey_by_version_step_name
+  - journey_by_version_app_version
+  - journey_by_version_version_journey_conversion
+  - journey_by_version_version_journey_reached
+tableName: journey_by_version
+verification: null
+version: 1

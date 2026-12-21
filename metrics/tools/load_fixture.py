@@ -126,10 +126,17 @@ def load_clickhouse(rows):
         for s in (s.strip() for s in text.split(";\n")):
             if s:
                 clickhouse(s.rstrip(";"))
-    for table in ("aries.events", "aries.live_event_counts", "aries.live_rejection_counts"):
+    for table in ("aries.events", "aries.live_event_counts", "aries.live_rejection_counts", "aries.rejected_events"):
         clickhouse(f"TRUNCATE TABLE {table}")
     body = "\n".join(json.dumps(r) for r in rows).encode()
     clickhouse("INSERT INTO aries.events FORMAT JSONEachRow", body, {"date_time_input_format": "best_effort"})
+    # Rejected events (fixtures/rejected.jsonl), for rejections_daily. They are received now:
+    # the table drops rows older than 30 days.
+    rejected = ROOT / "fixtures" / "rejected.jsonl"
+    if rejected.exists():
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.000")
+        lines = [json.dumps({**json.loads(l), "received_at": now}) for l in rejected.read_text().splitlines() if l.strip()]
+        clickhouse("INSERT INTO aries.rejected_events FORMAT JSONEachRow", "\n".join(lines).encode(), {"date_time_input_format": "best_effort"})
     print(f"loaded {clickhouse('SELECT count() FROM aries.events FINAL').strip()} events into ClickHouse")
 
 

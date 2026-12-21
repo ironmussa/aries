@@ -1,3 +1,3 @@
-app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success
-com.example.idle,5,stage,,,,,
-com.example.journey,5,level,equipped_count,entry_type=sweep;resumed=true,,custom.reward_claim,success=1
+app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success,ad_show_event,ad_failure_event,error_event,attribution_status_event
+com.example.idle,5,stage,,,,,,,,,
+com.example.journey,5,level,equipped_count,entry_type=sweep;resumed=true,,custom.reward_claim,success=1,custom.ad_show,custom.ad_failure,custom.game_error,custom.referrer_status

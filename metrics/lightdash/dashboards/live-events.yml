@@ -1,7 +1,20 @@
 contentType: dashboard
 description: Dashboard 4. Did the live event reach players? Reach, entry, runs and goals per campaign (for example a weekly event), and the rewards paid.
 filters:
-  dimensions: []
+  dimensions:
+    - disabled: true
+      id: filter-app-id
+      label: Game (app_id)
+      operator: equals
+      required: false
+      target:
+        fieldId: campaign_funnel_app_id
+        tableName: campaign_funnel
+      tileTargets:
+        live-event-funnel:
+          fieldId: campaign_funnel_app_id
+          tableName: campaign_funnel
+      values: []
   metrics: []
   tableCalculations: []
 name: Live events

@@ -16,6 +16,10 @@
           "description": "UTC day of the first-open session_start, or of the earliest event when inferred."
         },
         {
+          "name": "app_version",
+          "description": "Version of the install's earliest event, the one it was installed (or first seen) with."
+        },
+        {
           "name": "inferred",
           "description": "True when the first-open event never arrived.",
           "metrics": [
@@ -995,7 +999,7 @@
     },
     {
       "name": "journey_step_events",
-      "description": "Events of each install's first-open session that match a journey step (seeds/journey_steps.csv), plus the first-open session_start as step 0. Input of journey_progress.",
+      "description": "Events of each install's first-open session that match a journey step (seeds/journey_steps.csv), plus the first-open session_start as step 0. Follow-on steps also match events of later sessions up to the end of day 1 (first_session = 0). Input of journey_progress (first session only) and journey_follow_on.",
       "columns": [
         {
           "name": "app_id"
@@ -1011,6 +1015,14 @@
         },
         {
           "name": "follow_on"
+        },
+        {
+          "name": "first_session",
+          "description": "1 when the event is in the install's first-open session."
+        },
+        {
+          "name": "day_n",
+          "description": "UTC server days between the first open and the event (0 is the install day)."
         },
         {
           "name": "seq"
@@ -1205,6 +1217,136 @@
       ]
     },
     {
+      "name": "journey_follow_on",
+      "description": "For each install cohort, funnel and follow-on step (a milestone in any order, such as the first merge): installs that reached it in their first-open session, by the end of day 0 and by the end of day 1 (UTC server days, any session) / installs with an observed first-open session (journey_funnel's cohort). For milestones that usually come after the first session. reached_d0 and reached_d1 are empty until that day has ended.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day of the cohort."
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "step_index"
+        },
+        {
+          "name": "step_name"
+        },
+        {
+          "name": "cohort_size",
+          "description": "New installs with an observed first-open session.",
+          "metrics": [
+            {
+              "name": "follow_on_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "reached_first_session",
+          "metrics": [
+            {
+              "name": "follow_on_reached_first_session",
+              "type": "sum",
+              "label": "Reached in the first session"
+            }
+          ]
+        },
+        {
+          "name": "reached_d0",
+          "description": "Reached by the end of the install day (any session). Empty until that day has ended.",
+          "metrics": [
+            {
+              "name": "follow_on_reached_d0",
+              "type": "sum",
+              "label": "Reached by end of D0"
+            },
+            {
+              "name": "follow_on_cohort_d0",
+              "type": "sum",
+              "label": "Cohort installs (D0 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d0 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "reached_d1",
+          "description": "Reached by the end of the day after the install day (any session). Empty until that day has ended.",
+          "metrics": [
+            {
+              "name": "follow_on_reached_d1",
+              "type": "sum",
+              "label": "Reached by end of D1"
+            },
+            {
+              "name": "follow_on_cohort_d1",
+              "type": "sum",
+              "label": "Cohort installs (D1 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d1 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "rate_first_session",
+          "description": "reached_first_session / cohort_size.",
+          "metrics": [
+            {
+              "name": "follow_on_rate_first_session",
+              "type": "number",
+              "label": "Share reached in the first session",
+              "sql": "${follow_on_reached_first_session} / NULLIF(${follow_on_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d0",
+          "description": "reached_d0 / cohort_size.",
+          "metrics": [
+            {
+              "name": "follow_on_rate_d0",
+              "type": "number",
+              "label": "Share reached by end of D0",
+              "description": "Cohorts whose day 0 has not ended are left out.",
+              "sql": "${follow_on_reached_d0} / NULLIF(${follow_on_cohort_d0}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d1",
+          "description": "reached_d1 / cohort_size.",
+          "metrics": [
+            {
+              "name": "follow_on_rate_d1",
+              "type": "number",
+              "label": "Share reached by end of D1",
+              "description": "Cohorts whose day 1 has not ended are left out.",
+              "sql": "${follow_on_reached_d1} / NULLIF(${follow_on_cohort_d1}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_seconds_from_first_open_d1",
+          "description": "Median seconds from the first open to the earliest match, over installs that reached the step by the end of day 1.",
+          "metrics": [
+            {
+              "name": "follow_on_median_from_first_open",
+              "type": "average",
+              "label": "Median seconds from first open (by D1)",
+              "description": "Average of the cohort-day medians."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
       "name": "journey_retention",
       "description": "Dn retention (as in `retention`) of each funnel cohort, split by the furthest main step the install reached in its first session. Shows what a drop-off costs in returning players. Empty until day n has ended.",
       "columns": [
@@ -1257,6 +1399,303 @@
               "sql": "${journey_retained} / NULLIF(${journey_retention_cohort}, 0)"
             }
           ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "encounter_attempts",
+      "description": "One row per attempt with its encounter, segment, result (unknown when the start has no end) and excluded (1 when it matches game_config.pacing_exclude). Input of encounter_pacing_daily and encounter_recovery.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "event_date"
+        },
+        {
+          "name": "client_ts"
+        },
+        {
+          "name": "seq"
+        },
+        {
+          "name": "app_version",
+          "description": "Version the attempt was played on."
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "segment",
+          "description": "Value of game_config.segment_key, or 'v1 / v2' when it names two keys; '(all)' when none is set."
+        },
+        {
+          "name": "excluded"
+        },
+        {
+          "name": "result"
+        },
+        {
+          "name": "duration_ms"
+        },
+        {
+          "name": "completion"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "encounter_recovery",
+      "description": "What players do after failing an encounter, by the UTC day of their first failure there. failed_installs = installs whose first failure (fail or timeout) at the encounter came before any win there. retried_installs tried again; recovered_installs won afterwards. Recovery rate = recovered / failed. Attempts to recover count from the failed attempt to the win, both included; minutes to recover go from the start of the failed attempt to the start of the winning one. Retries without recovery are the later attempts of installs that never won. Attempts excluded from pacing are ignored; unknown outcomes count as tries.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "failure_date",
+          "description": "UTC day of the install's first failure at the encounter."
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "failed_installs",
+          "metrics": [
+            {
+              "name": "recovery_failed",
+              "type": "sum",
+              "label": "Installs that failed before winning"
+            }
+          ]
+        },
+        {
+          "name": "retried_installs",
+          "metrics": [
+            {
+              "name": "recovery_retried",
+              "type": "sum",
+              "label": "Installs that tried again"
+            },
+            {
+              "name": "recovery_retry_rate",
+              "type": "number",
+              "label": "Retry rate",
+              "sql": "${recovery_retried} / NULLIF(${recovery_failed}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "recovered_installs",
+          "metrics": [
+            {
+              "name": "recovery_recovered",
+              "type": "sum",
+              "label": "Installs that won after failing"
+            }
+          ]
+        },
+        {
+          "name": "recovery_rate",
+          "description": "recovered_installs / failed_installs.",
+          "metrics": [
+            {
+              "name": "recovery_rate_metric",
+              "type": "number",
+              "label": "Recovery rate",
+              "sql": "${recovery_recovered} / NULLIF(${recovery_failed}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_attempts_to_recover",
+          "metrics": [
+            {
+              "name": "recovery_median_attempts",
+              "type": "average",
+              "label": "Median attempts to recover",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "median_minutes_to_recover",
+          "metrics": [
+            {
+              "name": "recovery_median_minutes",
+              "type": "average",
+              "label": "Median minutes to recover",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "median_retries_without_recovery",
+          "description": "Median later attempts of the installs that never won (how many tries they tolerated).",
+          "metrics": [
+            {
+              "name": "recovery_median_retries_unrecovered",
+              "type": "average",
+              "label": "Median retries before giving up",
+              "description": "Average of the daily medians."
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "playtime_sessions",
+      "description": "One row per session of an install with an observed first open: foreground seconds (session_end.duration_ms, also when recovered) and day_n (UTC server days after install). A session with no session_end counts from its session_start to its last event (estimated = 1): a lower bound that may include short background periods. Input of playtime_reach.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "session_id"
+        },
+        {
+          "name": "first_session"
+        },
+        {
+          "name": "day_n"
+        },
+        {
+          "name": "seconds"
+        },
+        {
+          "name": "estimated"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "playtime_reach",
+      "description": "For each install cohort and N in seeds/playtime_minutes.csv (1, 2, 3, 5, 10, 15, 20, 30, 45, 60): new installs whose foreground play reached N minutes in the first-open session, by the end of D0 and by the end of D1 (all sessions, UTC days) / new installs with an observed first open. Also the cohort's median play time in the first session, D0 and by D1 (installs with no time count as 0). D0 and D1 columns are empty until the day has ended. Play time is from playtime_sessions.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date",
+          "description": "UTC install day of the cohort."
+        },
+        {
+          "name": "minutes",
+          "description": "Play-time threshold N, in minutes. Sort by it."
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "playtime_cohort",
+              "type": "sum",
+              "label": "Cohort installs"
+            }
+          ]
+        },
+        {
+          "name": "reached_first_session",
+          "metrics": [
+            {
+              "name": "playtime_reached_first_session",
+              "type": "sum",
+              "label": "Reached N minutes in the first session"
+            }
+          ]
+        },
+        {
+          "name": "reached_d0",
+          "metrics": [
+            {
+              "name": "playtime_reached_d0",
+              "type": "sum",
+              "label": "Reached N minutes by end of D0"
+            },
+            {
+              "name": "playtime_cohort_d0",
+              "type": "sum",
+              "label": "Cohort installs (D0 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d0 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "reached_d1",
+          "metrics": [
+            {
+              "name": "playtime_reached_d1",
+              "type": "sum",
+              "label": "Reached N minutes by end of D1"
+            },
+            {
+              "name": "playtime_cohort_d1",
+              "type": "sum",
+              "label": "Cohort installs (D1 ended)",
+              "sql": "CASE WHEN ${TABLE}.reached_d1 IS NOT NULL THEN ${TABLE}.cohort_size END"
+            }
+          ]
+        },
+        {
+          "name": "rate_first_session",
+          "metrics": [
+            {
+              "name": "playtime_rate_first_session",
+              "type": "number",
+              "label": "Share reaching N min in the first session",
+              "sql": "${playtime_reached_first_session} / NULLIF(${playtime_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d0",
+          "metrics": [
+            {
+              "name": "playtime_rate_d0",
+              "type": "number",
+              "label": "Share reaching N min by end of D0",
+              "description": "Cohorts whose day 0 has not ended are left out.",
+              "sql": "${playtime_reached_d0} / NULLIF(${playtime_cohort_d0}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "rate_d1",
+          "metrics": [
+            {
+              "name": "playtime_rate_d1",
+              "type": "number",
+              "label": "Share reaching N min by end of D1",
+              "description": "Cohorts whose day 1 has not ended are left out.",
+              "sql": "${playtime_reached_d1} / NULLIF(${playtime_cohort_d1}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_first_session_minutes"
+        },
+        {
+          "name": "median_d0_minutes"
+        },
+        {
+          "name": "median_d1_minutes"
         },
         {
           "name": "refreshed_at"
@@ -1748,7 +2187,7 @@
     },
     {
       "name": "ad_placement_funnel_daily",
-      "description": "Ads per placement, format and UTC day: accepted offers (ad_offer), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ.",
+      "description": "Ads per placement, format and UTC day: accepted offers (ad_offer), ads displayed and failed requests (game_config.ad_show_event and ad_failure_event, with the breakdown in ad_failures_daily), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ.",
       "columns": [
         {
           "name": "app_id"
@@ -1773,6 +2212,42 @@
               "name": "ads_offers",
               "type": "sum",
               "label": "Offers accepted"
+            }
+          ]
+        },
+        {
+          "name": "displays",
+          "description": "Ads the ad network confirmed on screen (game_config.ad_show_event), whether or not a paid impression arrived. 0 when the game sends no such event.",
+          "metrics": [
+            {
+              "name": "ads_displays",
+              "type": "sum",
+              "label": "Ads displayed"
+            },
+            {
+              "name": "ads_display_rate",
+              "type": "number",
+              "label": "Displays / offers accepted",
+              "description": "Share of accepted rewarded offers that put an ad on screen. The rest failed (see failures) or were lost.",
+              "sql": "${ads_displays} / NULLIF(${ads_offers}, 0)"
+            },
+            {
+              "name": "ads_paid_display_rate",
+              "type": "number",
+              "label": "Paid impressions / displays",
+              "description": "Below 100% means ads were shown but their paid impression (the revenue callback) never reached Aries.",
+              "sql": "${ads_impressions} / NULLIF(${ads_displays}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "failures",
+          "description": "Requests that showed nothing, or closed without a reward (game_config.ad_failure_event). One player can fail several times on one offer. Reasons and error codes are in ad_failures_daily.",
+          "metrics": [
+            {
+              "name": "ads_failures",
+              "type": "sum",
+              "label": "Ad failures"
             }
           ]
         },
@@ -1857,6 +2332,565 @@
               "name": "ads_unknown",
               "type": "sum",
               "label": "Unknown follow-up"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "retention_by_version",
+      "description": "Dn retention per install cohort and the app version it was installed with (installs.app_version), with the same definition as retention: compare releases. No value until day n has ended.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "day_n"
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "version_cohort",
+              "type": "sum",
+              "label": "Installs"
+            },
+            {
+              "name": "version_cohort_finished",
+              "type": "sum",
+              "label": "Installs with day n finished",
+              "sql": "case when ${TABLE}.retained_installs is not null then ${TABLE}.cohort_size end"
+            }
+          ]
+        },
+        {
+          "name": "retained_installs",
+          "metrics": [
+            {
+              "name": "version_retained",
+              "type": "sum",
+              "label": "Retained installs"
+            },
+            {
+              "name": "version_retention_rate",
+              "type": "number",
+              "label": "Retention",
+              "description": "Filter or pivot by day_n (D1, D7) and group by app_version.",
+              "sql": "${version_retained} / NULLIF(${version_cohort_finished}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "retention"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "journey_by_version",
+      "description": "Journey funnel per install cohort and the app version it was installed with: for every step, the cohort's installs that reached it in their first session (0 when none). Summed over versions, equals journey_funnel.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "cohort_date"
+        },
+        {
+          "name": "funnel_id"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "step_index"
+        },
+        {
+          "name": "step_name"
+        },
+        {
+          "name": "follow_on"
+        },
+        {
+          "name": "cohort_size",
+          "metrics": [
+            {
+              "name": "version_journey_cohort",
+              "type": "sum",
+              "label": "Cohort",
+              "description": "Sum only within one step (filter step_index), or it counts every step."
+            }
+          ]
+        },
+        {
+          "name": "installs_reached",
+          "metrics": [
+            {
+              "name": "version_journey_reached",
+              "type": "sum",
+              "label": "Installs reached"
+            },
+            {
+              "name": "version_journey_conversion",
+              "type": "number",
+              "label": "Reached / cohort",
+              "description": "Group by step and app_version.",
+              "sql": "${version_journey_reached} / NULLIF(${version_journey_cohort}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "encounter_by_version",
+      "description": "Attempts per encounter and the app version they were played on, over all days, with the definitions of encounter_pacing_daily: compare a release's difficulty with the previous one. Attempts matching game_config.pacing_exclude are left out; a first attempt is an install's earliest included attempt at the encounter.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "encounter"
+        },
+        {
+          "name": "attempts",
+          "metrics": [
+            {
+              "name": "version_attempts",
+              "type": "sum",
+              "label": "Attempts"
+            }
+          ]
+        },
+        {
+          "name": "players",
+          "description": "Installs with an included attempt (not additive across versions)."
+        },
+        {
+          "name": "wins",
+          "metrics": [
+            {
+              "name": "version_wins",
+              "type": "sum",
+              "label": "Wins"
+            },
+            {
+              "name": "version_win_rate",
+              "type": "number",
+              "label": "Win rate",
+              "sql": "${version_wins} / NULLIF(${version_attempts}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "losses",
+          "description": "Attempts that ended in fail or timeout."
+        },
+        {
+          "name": "unknown_outcomes"
+        },
+        {
+          "name": "first_attempts",
+          "metrics": [
+            {
+              "name": "version_first_attempts",
+              "type": "sum",
+              "label": "First attempts"
+            }
+          ]
+        },
+        {
+          "name": "first_attempt_wins",
+          "metrics": [
+            {
+              "name": "version_first_attempt_wins",
+              "type": "sum",
+              "label": "First-attempt wins"
+            },
+            {
+              "name": "version_first_attempt_win_rate",
+              "type": "number",
+              "label": "First-attempt win rate",
+              "sql": "${version_first_attempt_wins} / NULLIF(${version_first_attempts}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "median_clear_seconds"
+        },
+        {
+          "name": "excluded_attempts"
+        },
+        {
+          "name": "first_date"
+        },
+        {
+          "name": "last_date"
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "startup_errors_daily",
+      "description": "Errors a game reports (game_config.error_event, with an error_code) per code, app version and UTC day. Codes boot.<stage>.<reason> are start-up failures, split into stage and reason. Only errors sent with analytics consent arrive: a game that fails before the consent prompt is answered is invisible here, so read it next to the installs whose first session is very short.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "error_code"
+        },
+        {
+          "name": "stage",
+          "description": "For boot.<stage>.<reason> codes, where the start-up failed (for example assets); empty otherwise."
+        },
+        {
+          "name": "reason",
+          "description": "For boot.<stage>.<reason> codes, why (for example timeout); empty otherwise."
+        },
+        {
+          "name": "errors",
+          "metrics": [
+            {
+              "name": "startup_errors",
+              "type": "sum",
+              "label": "Errors"
+            }
+          ]
+        },
+        {
+          "name": "players",
+          "description": "Installs with the error that day (not additive across rows).",
+          "metrics": [
+            {
+              "name": "startup_error_players",
+              "type": "sum",
+              "label": "Players with the error (sum of rows)"
+            }
+          ]
+        },
+        {
+          "name": "first_session_players",
+          "description": "Installs that hit the error in their first-open session, before they could play.",
+          "metrics": [
+            {
+              "name": "startup_error_first_session",
+              "type": "sum",
+              "label": "Players hit in their first session (sum of rows)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "tech_daily",
+      "description": "Technical health per app version and UTC day, from the spec's optional tech module: boot loads (tech.load with phase boot: count, median and 90th percentile time) and frame rate (tech.performance windows: median of fps_p50 and fps_p5, and windows whose slowest frames fall below 20 fps). No rows for a game that does not send the module.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "boot_loads",
+          "metrics": [
+            {
+              "name": "tech_boot_loads",
+              "type": "sum",
+              "label": "Boot loads"
+            }
+          ]
+        },
+        {
+          "name": "median_boot_ms",
+          "description": "Median boot load time that day and version (not additive)."
+        },
+        {
+          "name": "p90_boot_ms",
+          "description": "90th percentile boot load time (not additive)."
+        },
+        {
+          "name": "performance_windows",
+          "metrics": [
+            {
+              "name": "tech_windows",
+              "type": "sum",
+              "label": "Performance windows"
+            }
+          ]
+        },
+        {
+          "name": "median_fps"
+        },
+        {
+          "name": "median_fps_p5"
+        },
+        {
+          "name": "stutter_windows",
+          "description": "Windows whose 5th-percentile frame rate fell below 20 fps.",
+          "metrics": [
+            {
+              "name": "tech_stutter",
+              "type": "sum",
+              "label": "Stutter windows"
+            },
+            {
+              "name": "tech_stutter_rate",
+              "type": "number",
+              "label": "Stutter rate",
+              "sql": "${tech_stutter} / NULLIF(${tech_windows}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "first_session_diagnostics",
+      "description": "Installs with an observed first open, grouped by what their first session looked like: install day, app version, country, device model and OS version (from the first-open session_start, sent with or without consent), analytics consent at that first open and ever, first-session length, furthest main journey step reached in it (0: none after first open) and whether the install came back on a later day. Separates a start-up closed within seconds (by device or country), play without analytics consent (no gameplay events arrive) and measurement gaps. Counts only.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "country"
+        },
+        {
+          "name": "device_model"
+        },
+        {
+          "name": "os_version"
+        },
+        {
+          "name": "consent_at_open",
+          "description": "Analytics consent on the first-open session_start."
+        },
+        {
+          "name": "ever_consented",
+          "description": "True when any event of the install carried analytics consent."
+        },
+        {
+          "name": "first_session_length",
+          "description": "Foreground length of the first session in buckets (1 under 20 s, 2 20-60 s, 3 1-5 min, 4 5 min or more), or unknown."
+        },
+        {
+          "name": "furthest_step",
+          "description": "Furthest main journey step reached in the first session; 0 when only the first open; empty for a game without journeys."
+        },
+        {
+          "name": "returned",
+          "description": "True when the install had a session on a later day."
+        },
+        {
+          "name": "installs",
+          "metrics": [
+            {
+              "name": "fsd_installs",
+              "type": "sum",
+              "label": "Installs"
+            },
+            {
+              "name": "fsd_returned",
+              "type": "sum",
+              "label": "Installs that came back",
+              "sql": "case when ${TABLE}.returned then ${TABLE}.installs else 0 end"
+            },
+            {
+              "name": "fsd_return_rate",
+              "type": "number",
+              "label": "Came back",
+              "sql": "${fsd_returned} / NULLIF(${fsd_installs}, 0)"
+            },
+            {
+              "name": "fsd_consented",
+              "type": "sum",
+              "label": "Installs with analytics consent",
+              "sql": "case when ${TABLE}.ever_consented then ${TABLE}.installs else 0 end"
+            },
+            {
+              "name": "fsd_consent_rate",
+              "type": "number",
+              "label": "Analytics consent rate",
+              "sql": "${fsd_consented} / NULLIF(${fsd_installs}, 0)"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "rejections_daily",
+      "description": "Events the collector rejected (aries.rejected_events, 30 days) per UTC day, app, reason, event name, app version and validation detail (cut to 300 characters; the raw body is never exposed). Says which event a game sends wrong and why. ClickHouse only.",
+      "columns": [
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "reason"
+        },
+        {
+          "name": "event_name",
+          "description": "The rejected event's name, or (unparsable) when its body is not JSON."
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "detail"
+        },
+        {
+          "name": "rejected",
+          "metrics": [
+            {
+              "name": "rejected_events",
+              "type": "sum",
+              "label": "Rejected events"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "attribution_status",
+      "description": "Why installs are or are not attributed: the last status the game reported for each install's attribution lookup (game_config.attribution_status_event with a status property: tagged, organic, empty, timeout, unsupported, error…, and an optional has_campaign), per install cohort, app version and the attribution Aries finally assigned. (none) means the game reported nothing: no analytics consent, or a version without the event. lookups counts every report.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "install_date"
+        },
+        {
+          "name": "app_version"
+        },
+        {
+          "name": "status"
+        },
+        {
+          "name": "has_campaign"
+        },
+        {
+          "name": "attribution_source",
+          "description": "The attribution Aries assigned (installs.attribution_source); unknown is never organic."
+        },
+        {
+          "name": "installs",
+          "metrics": [
+            {
+              "name": "attrstatus_installs",
+              "type": "sum",
+              "label": "Installs"
+            }
+          ]
+        },
+        {
+          "name": "lookups",
+          "metrics": [
+            {
+              "name": "attrstatus_lookups",
+              "type": "sum",
+              "label": "Lookups reported"
+            }
+          ]
+        },
+        {
+          "name": "refreshed_at"
+        }
+      ]
+    },
+    {
+      "name": "ad_failures_daily",
+      "description": "Ad requests that showed nothing, or closed without a reward, per placement, format, reason, error code and UTC day (game_config.ad_failure_event, with placement, format or ad_format, failure_reason and an optional error_code). Explains the gap between accepted offers and displays: no fill, an ad still loading, an SDK not initialized, a display that failed. A load failure can repeat across taps, so failures can exceed players.",
+      "columns": [
+        {
+          "name": "app_id"
+        },
+        {
+          "name": "activity_date"
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "placement_name",
+          "description": "Display name from the catalog."
+        },
+        {
+          "name": "format"
+        },
+        {
+          "name": "failure_reason",
+          "description": "The game's reason code, or unknown when it sent none."
+        },
+        {
+          "name": "error_code",
+          "description": "The ad network's error code (as text), when the game sent one."
+        },
+        {
+          "name": "failures",
+          "metrics": [
+            {
+              "name": "adfail_failures",
+              "type": "sum",
+              "label": "Failures"
+            }
+          ]
+        },
+        {
+          "name": "players",
+          "description": "Installs with at least one such failure that day (not additive across rows).",
+          "metrics": [
+            {
+              "name": "adfail_players",
+              "type": "sum",
+              "label": "Players with a failure (sum of rows)"
             }
           ]
         },

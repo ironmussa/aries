@@ -1,7 +1,56 @@
 contentType: dashboard
-description: Dashboard 1. Are players getting stuck? The opening loop, retention by how far players got, encounter pacing (also by equipped weapons), the currency economy, and the first-session goal rate by campaign and creative.
+description: Dashboard 1. Are players getting stuck? The opening loop, follow-on milestones
+  by D1, play time reached, retention by how far players got, encounter pacing (also by equipped
+  weapons) and recovery after failure, the currency economy, and the first-session goal rate
+  by campaign and creative.
 filters:
-  dimensions: []
+  dimensions:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: journey_funnel_app_id
+      tableName: journey_funnel
+    tileTargets:
+      cohort-retention:
+        fieldId: retention_app_id
+        tableName: retention
+      economy-balance:
+        fieldId: economy_flows_daily_app_id
+        tableName: economy_flows_daily
+      economy-sources-sinks:
+        fieldId: economy_flows_daily_app_id
+        tableName: economy_flows_daily
+      encounter-clear-by-segment:
+        fieldId: encounter_pacing_daily_app_id
+        tableName: encounter_pacing_daily
+      encounter-pacing:
+        fieldId: encounter_pacing_daily_app_id
+        tableName: encounter_pacing_daily
+      encounter-recovery:
+        fieldId: encounter_recovery_app_id
+        tableName: encounter_recovery
+      follow-on-milestones-by-day:
+        fieldId: journey_follow_on_app_id
+        tableName: journey_follow_on
+      goal-rate-by-acquisition:
+        fieldId: journey_by_attribution_app_id
+        tableName: journey_by_attribution
+      opening-loop-goal-rate:
+        fieldId: journey_funnel_app_id
+        tableName: journey_funnel
+      opening-loop-steps:
+        fieldId: journey_funnel_app_id
+        tableName: journey_funnel
+      playtime-reach:
+        fieldId: playtime_reach_app_id
+        tableName: playtime_reach
+      retention-by-journey-outcome:
+        fieldId: journey_retention_app_id
+        tableName: journey_retention
+    values: []
   metrics: []
   tableCalculations: []
 name: Opening loop and retention
@@ -10,113 +59,149 @@ slug: opening-loop-and-retention
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-  - h: 9
-    properties:
-      chartName: "Opening loop: steps and drop-off"
-      chartSlug: opening-loop-steps
-      hideTitle: false
-      title: "Opening loop: where new players drop off"
-    tabSlug: null
-    tileSlug: opening-loop-steps
-    type: saved_chart
-    w: 24
-    x: 0
-    "y": 0
-  - h: 9
-    properties:
-      chartName: First-session goal rate by cohort
-      chartSlug: opening-loop-goal-rate
-      hideTitle: false
-      title: First-session goal rate
-    tabSlug: null
-    tileSlug: opening-loop-goal-rate
-    type: saved_chart
-    w: 12
-    x: 24
-    "y": 0
-  - h: 9
-    properties:
-      chartName: Retention by how far players got
-      chartSlug: retention-by-journey-outcome
-      hideTitle: false
-      title: Retention by how far players got
-    tabSlug: null
-    tileSlug: retention-by-journey-outcome
-    type: saved_chart
-    w: 18
-    x: 0
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Cohort retention
-      chartSlug: cohort-retention
-      hideTitle: false
-      title: Cohort retention (D1/D7/D30)
-    tabSlug: null
-    tileSlug: cohort-retention
-    type: saved_chart
-    w: 18
-    x: 18
-    "y": 9
-  - h: 9
-    properties:
-      chartName: Encounter pacing
-      chartSlug: encounter-pacing
-      hideTitle: false
-      title: Encounter pacing
-    tabSlug: null
-    tileSlug: encounter-pacing
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 18
-  - h: 9
-    properties:
-      chartName: Currency spent / earned
-      chartSlug: economy-balance
-      hideTitle: false
-      title: Currency spent / earned
-    tabSlug: null
-    tileSlug: economy-balance
-    type: saved_chart
-    w: 14
-    x: 0
-    "y": 27
-  - h: 9
-    properties:
-      chartName: Biggest currency sources and sinks
-      chartSlug: economy-sources-sinks
-      hideTitle: false
-      title: Biggest sources and sinks
-    tabSlug: null
-    tileSlug: economy-sources-sinks
-    type: saved_chart
-    w: 22
-    x: 14
-    "y": 27
-  - h: 9
-    properties:
-      chartName: Clear rate by equipped weapons
-      chartSlug: encounter-clear-by-segment
-      hideTitle: false
-      title: Clear rate by equipped weapons
-    tabSlug: null
-    tileSlug: encounter-clear-by-segment
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 36
-  - h: 9
-    properties:
-      chartName: First-session goal rate by campaign and creative
-      chartSlug: goal-rate-by-acquisition
-      hideTitle: false
-      title: First-session goal rate by campaign and creative
-    tabSlug: null
-    tileSlug: goal-rate-by-acquisition
-    type: saved_chart
-    w: 36
-    x: 0
-    "y": 45
+- h: 9
+  properties:
+    chartName: 'Opening loop: steps and drop-off'
+    chartSlug: opening-loop-steps
+    hideTitle: false
+    title: 'Opening loop: where new players drop off'
+  tabSlug: null
+  tileSlug: opening-loop-steps
+  type: saved_chart
+  w: 24
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: First-session goal rate by cohort
+    chartSlug: opening-loop-goal-rate
+    hideTitle: false
+    title: First-session goal rate
+  tabSlug: null
+  tileSlug: opening-loop-goal-rate
+  type: saved_chart
+  w: 12
+  x: 24
+  y: 0
+- h: 9
+  properties:
+    chartName: Retention by how far players got
+    chartSlug: retention-by-journey-outcome
+    hideTitle: false
+    title: Retention by how far players got
+  tabSlug: null
+  tileSlug: retention-by-journey-outcome
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Cohort retention
+    chartSlug: cohort-retention
+    hideTitle: false
+    title: Cohort retention (D1/D7/D30)
+  tabSlug: null
+  tileSlug: cohort-retention
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 9
+- h: 9
+  properties:
+    chartName: Encounter pacing
+    chartSlug: encounter-pacing
+    hideTitle: false
+    title: Encounter pacing
+  tabSlug: null
+  tileSlug: encounter-pacing
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Currency spent / earned
+    chartSlug: economy-balance
+    hideTitle: false
+    title: Currency spent / earned
+  tabSlug: null
+  tileSlug: economy-balance
+  type: saved_chart
+  w: 14
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Biggest currency sources and sinks
+    chartSlug: economy-sources-sinks
+    hideTitle: false
+    title: Biggest sources and sinks
+  tabSlug: null
+  tileSlug: economy-sources-sinks
+  type: saved_chart
+  w: 22
+  x: 14
+  y: 27
+- h: 9
+  properties:
+    chartName: Clear rate by equipped weapons
+    chartSlug: encounter-clear-by-segment
+    hideTitle: false
+    title: Clear rate by equipped weapons
+  tabSlug: null
+  tileSlug: encounter-clear-by-segment
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 36
+- h: 9
+  properties:
+    chartName: First-session goal rate by campaign and creative
+    chartSlug: goal-rate-by-acquisition
+    hideTitle: false
+    title: First-session goal rate by campaign and creative
+  tabSlug: null
+  tileSlug: goal-rate-by-acquisition
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 45
+- h: 6
+  properties:
+    chartName: 'Follow-on milestones: first session, D0 and D1'
+    chartSlug: follow-on-milestones-by-day
+    hideTitle: false
+    title: 'Follow-on milestones (first merge...): first session, D0 and D1'
+  tabSlug: null
+  tileSlug: follow-on-milestones-by-day
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 54
+- h: 9
+  properties:
+    chartName: Play time reached by new installs
+    chartSlug: playtime-reach
+    hideTitle: false
+    title: 'Play time reached: first session, D0 and D1'
+  tabSlug: null
+  tileSlug: playtime-reach
+  type: saved_chart
+  w: 16
+  x: 0
+  y: 60
+- h: 9
+  properties:
+    chartName: Recovery after failing an encounter
+    chartSlug: encounter-recovery
+    hideTitle: false
+    title: Recovery after failing an encounter
+  tabSlug: null
+  tileSlug: encounter-recovery
+  type: saved_chart
+  w: 20
+  x: 16
+  y: 60
 verification: null
 version: 1

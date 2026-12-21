@@ -1,0 +1,131 @@
+contentType: dashboard
+description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty
+  by app version, start-up errors, first-session diagnostics (length, consent, progress), rejected
+  events, and boot time and frame rate.
+filters:
+  dimensions:
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: retention_by_version_app_id
+      tableName: retention_by_version
+    tileTargets:
+      encounter-difficulty-by-version:
+        fieldId: encounter_by_version_app_id
+        tableName: encounter_by_version
+      first-session-diagnostics:
+        fieldId: first_session_diagnostics_app_id
+        tableName: first_session_diagnostics
+      opening-loop-by-version:
+        fieldId: journey_by_version_app_id
+        tableName: journey_by_version
+      rejected-events:
+        fieldId: rejections_daily_app_id
+        tableName: rejections_daily
+      retention-by-version:
+        fieldId: retention_by_version_app_id
+        tableName: retention_by_version
+      startup-errors:
+        fieldId: startup_errors_daily_app_id
+        tableName: startup_errors_daily
+      technical-health:
+        fieldId: tech_daily_app_id
+        tableName: tech_daily
+    values: []
+  metrics: []
+  tableCalculations: []
+name: Releases and technical health
+ownerEmail: admin@example.com
+slug: releases-and-technical-health
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+- h: 9
+  properties:
+    chartName: Retention by app version
+    chartSlug: retention-by-version
+    hideTitle: false
+    title: Retention by app version
+  tabSlug: null
+  tileSlug: retention-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 9
+  properties:
+    chartName: Opening loop by app version
+    chartSlug: opening-loop-by-version
+    hideTitle: false
+    title: Opening loop by app version
+  tabSlug: null
+  tileSlug: opening-loop-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: Encounter difficulty by app version
+    chartSlug: encounter-difficulty-by-version
+    hideTitle: false
+    title: Encounter difficulty by app version
+  tabSlug: null
+  tileSlug: encounter-difficulty-by-version
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 9
+  properties:
+    chartName: Start-up errors
+    chartSlug: startup-errors
+    hideTitle: false
+    title: Start-up errors
+  tabSlug: null
+  tileSlug: startup-errors
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Technical health by version
+    chartSlug: technical-health
+    hideTitle: false
+    title: Boot time and frame rate by version
+  tabSlug: null
+  tileSlug: technical-health
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 36
+- h: 9
+  properties:
+    chartName: 'First session: length, consent and progress'
+    chartSlug: first-session-diagnostics
+    hideTitle: false
+    title: 'First session: length, consent and progress'
+  tabSlug: null
+  tileSlug: first-session-diagnostics
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 45
+- h: 9
+  properties:
+    chartName: Rejected events
+    chartSlug: rejected-events
+    hideTitle: false
+    title: Rejected events
+  tabSlug: null
+  tileSlug: rejected-events
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 54
+verification: null
+version: 1

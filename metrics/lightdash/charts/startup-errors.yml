@@ -1,0 +1,42 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: 'Errors the game reported, by version, code, start-up stage and reason, with the
+  players hit in their first session. Only errors sent with analytics consent arrive: read it
+  next to very short first sessions. Needs game_config.error_event.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - startup_errors_daily_app_version
+  - startup_errors_daily_error_code
+  - startup_errors_daily_stage
+  - startup_errors_daily_reason
+  exploreName: startup_errors_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - startup_errors_daily_startup_errors
+  - startup_errors_daily_startup_error_first_session
+  sorts:
+  - descending: true
+    fieldId: startup_errors_daily_startup_errors
+  tableCalculations: []
+  timezone: project_timezone
+name: Start-up errors
+slug: startup-errors
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - startup_errors_daily_app_version
+  - startup_errors_daily_error_code
+  - startup_errors_daily_stage
+  - startup_errors_daily_reason
+  - startup_errors_daily_startup_errors
+  - startup_errors_daily_startup_error_first_session
+tableName: startup_errors_daily
+verification: null
+version: 1

@@ -1,0 +1,48 @@
+chartConfig:
+  config:
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: 'Boot loads and frame-rate sampling per day and version, from the tech module:
+  median and 90th percentile boot time, median frame rate, and the share of windows with visible
+  stutter (slowest frames under 20 fps).'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - tech_daily_activity_date
+  - tech_daily_app_version
+  - tech_daily_median_boot_ms
+  - tech_daily_p90_boot_ms
+  - tech_daily_median_fps
+  - tech_daily_median_fps_p5
+  exploreName: tech_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - tech_daily_tech_boot_loads
+  - tech_daily_tech_windows
+  - tech_daily_tech_stutter_rate
+  sorts:
+  - descending: true
+    fieldId: tech_daily_activity_date
+  tableCalculations: []
+  timezone: project_timezone
+name: Technical health by version
+slug: technical-health
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+  - tech_daily_activity_date
+  - tech_daily_app_version
+  - tech_daily_median_boot_ms
+  - tech_daily_p90_boot_ms
+  - tech_daily_median_fps
+  - tech_daily_median_fps_p5
+  - tech_daily_tech_boot_loads
+  - tech_daily_tech_windows
+  - tech_daily_tech_stutter_rate
+tableName: tech_daily
+verification: null
+version: 1

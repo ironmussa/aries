@@ -23,7 +23,7 @@ All settings are environment variables.
 | `ARIES_APPS` or `ARIES_APPS_FILE` | required | JSON array of registered apps (below), inline or as a file path |
 | `ARIES_LISTEN_ADDR` | `:$PORT`, else `:8080` | Listen address |
 | `ARIES_AUTO_MIGRATE` | `true` | Apply migrations at startup. Set to `false` when the collector's user cannot run DDL, and run `collector migrate` with an admin user instead. |
-| `ARIES_GEOIP_DB` | none | Path to a MaxMind-format country database, such as the free [DB-IP IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite) (CC BY 4.0) |
+| `ARIES_GEOIP_DB` | none | Path to a MaxMind-format country database, such as the free [DB-IP IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite) (CC BY 4.0). The Docker image includes it at `/geoip/country.mmdb` (IP geolocation by [DB-IP](https://db-ip.com)) |
 | `ARIES_TRUST_FORWARDED_FOR` | `false` | Use the first `X-Forwarded-For` address for the country lookup. Enable only behind a proxy you control (Railway, a load balancer). |
 | `ARIES_GEO_HEADER` | none | Trust a country header set by an edge proxy, such as `CF-IPCountry` |
 

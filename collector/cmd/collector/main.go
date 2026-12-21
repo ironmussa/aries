@@ -3,6 +3,8 @@
 //	collector          serve POST /v1/batch (applies migrations first unless ARIES_AUTO_MIGRATE=false)
 //	collector migrate      apply ClickHouse migrations and exit
 //	collector bootstrap    migrations, one ClickHouse user per component and the S3 buckets, then exit
+//	collector replay EVENT URL  send the events named EVENT rejected for schema_violation to the
+//	                            collector at URL again (ARIES_CLICKHOUSE_*, ARIES_APPS), then exit
 //	collector healthcheck  exit 0 when the local collector answers /healthz (for container health checks)
 package main
 
@@ -23,6 +25,7 @@ import (
 	"github.com/argenisleon/aries/collector/internal/config"
 	"github.com/argenisleon/aries/collector/internal/geo"
 	"github.com/argenisleon/aries/collector/internal/ingest"
+	"github.com/argenisleon/aries/collector/internal/replay"
 	"github.com/argenisleon/aries/collector/internal/store"
 	"github.com/argenisleon/aries/collector/internal/validate"
 )
@@ -35,6 +38,13 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "bootstrap" {
 		if err := runBootstrap(log); err != nil {
 			log.Error("bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "replay" {
+		if err := runReplay(log, os.Args[2:]); err != nil {
+			log.Error("replay failed", "error", err)
 			os.Exit(1)
 		}
 		return
@@ -61,6 +71,31 @@ func healthcheck() int {
 		return 1
 	}
 	return 0
+}
+
+// runReplay sends rejected events back through a collector (see package replay).
+func runReplay(log *slog.Logger, args []string) error {
+	if len(args) != 2 {
+		return errors.New("usage: collector replay EVENT_NAME COLLECTOR_URL")
+	}
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	registry, err := apps.Parse(cfg.AppsJSON)
+	if err != nil {
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	src := store.New(cfg.ClickHouseURL, cfg.ClickHouseUser, cfg.ClickHousePassword)
+	res, err := replay.Run(ctx, src, registry, &http.Client{Timeout: 60 * time.Second}, args[1], args[0])
+	if err != nil {
+		return err
+	}
+	log.Info("replay complete", "event", args[0], "found", res.Found, "accepted", res.Accepted,
+		"duplicates", res.Duplicates, "rejected", res.Rejected, "reasons", res.Reasons)
+	return nil
 }
 
 // runBootstrap prepares a fresh deployment: migrations, users and buckets (see package bootstrap).
