@@ -555,7 +555,43 @@ export function detectDevice(): Omit<EnvelopeDevice, "ad_id"> {
   let platform: EnvelopeDevice["platform"] = "web";
   if (capPlatform === "android" || /Android/i.test(ua)) platform = "android";
   else if (capPlatform === "ios" || /iPhone|iPad|iPod/i.test(ua)) platform = "ios";
-  const device: Omit<EnvelopeDevice, "ad_id"> = { platform, runtime: native ? "webview" : "browser" };
+  const device: Omit<EnvelopeDevice, "ad_id"> = { platform, runtime: native ? "webview" : "browser", ...deviceFromUserAgent(ua) };
   if (locale && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale)) device.locale = locale;
   return device;
+}
+
+/** The "; model Build/..." part after "Android 14", up to ";", " Build/" or the comment's closing ")". */
+function androidModel(rest: string): string | undefined {
+  if (!rest.startsWith(";")) return undefined;
+  let depth = 0;
+  let end = 1;
+  for (; end < rest.length; end++) {
+    const c = rest[end];
+    if (c === "(") depth++;
+    else if (c === ")" && depth-- === 0) break;
+    else if (c === ";" && depth === 0) break;
+  }
+  return rest.slice(1, end).split(" Build/")[0]!.trim() || undefined;
+}
+
+/**
+ * OS version and model from a user agent. Android WebViews keep the full user agent
+ * ("Linux; Android 14; SM-A556E Build/...; wv"); Chrome's reduced one ("Android 10; K")
+ * gives no model. iOS reports only the device family.
+ */
+export function deviceFromUserAgent(ua: string): Pick<EnvelopeDevice, "os_version" | "model"> {
+  const out: Pick<EnvelopeDevice, "os_version" | "model"> = {};
+  const android = /Android (\d+(?:\.\d+)*)/.exec(ua);
+  if (android) {
+    out.os_version = android[1]!;
+    const model = androidModel(ua.slice(android.index + android[0].length));
+    if (model && model !== "K" && model !== "wv" && !/^[a-z]{2}[-_][A-Za-z]{2}$/.test(model)) out.model = model.slice(0, 128);
+    return out;
+  }
+  const ios = /(iPhone|iPad|iPod)(?:;.*?)? OS (\d+(?:_\d+)*)/.exec(ua);
+  if (ios) {
+    out.os_version = ios[2]!.replace(/_/g, ".");
+    out.model = ios[1]!;
+  }
+  return out;
 }

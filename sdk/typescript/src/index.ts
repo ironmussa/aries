@@ -1,4 +1,4 @@
-export { Aries, CONSENT_EXEMPT_EVENTS, DEFAULT_SESSION_TIMEOUT_MS, SDK_NAME, SDK_VERSION, SPEC_VERSION, detectDevice, spendTier } from "./aries.js";
+export { Aries, CONSENT_EXEMPT_EVENTS, DEFAULT_SESSION_TIMEOUT_MS, SDK_NAME, SDK_VERSION, SPEC_VERSION, detectDevice, deviceFromUserAgent, spendTier } from "./aries.js";
 export type { AriesConfig, Audience, Consent, SpendTier } from "./aries.js";
 export { BrowserLifecycle, ManualLifecycle } from "./lifecycle.js";
 export type { Lifecycle, LifecycleState } from "./lifecycle.js";
