@@ -164,12 +164,12 @@ public class AriesPlugin extends Plugin {
         ReferrerState referrerState = new ReferrerState(new PrefsStore(
             getContext().getSharedPreferences(REFERRER_PREFS, Context.MODE_PRIVATE)));
         ReferrerState.Result kept = referrerState.beforeAsking();
-        if (kept != null) { call.resolve(toJs(kept)); return; }
+        if (kept != null) { call.resolve(toJs(kept, kept.available ? "cached" : "cached_unavailable")); return; }
 
         InstallReferrerClient client = InstallReferrerClient.newBuilder(getContext()).build();
         AtomicBoolean settled = new AtomicBoolean(false);
         Handler main = new Handler(Looper.getMainLooper());
-        Runnable timeout = () -> settle(call, client, settled, referrerState.failed());
+        Runnable timeout = () -> settle(call, client, settled, referrerState.failed(), "timeout");
         main.postDelayed(timeout, REFERRER_TIMEOUT_MS);
         try {
             client.startConnection(new InstallReferrerStateListener() {
@@ -180,32 +180,32 @@ public class AriesPlugin extends Plugin {
                         try {
                             ReferrerDetails d = client.getInstallReferrer();
                             settle(call, client, settled, referrerState.answered(
-                                d.getInstallReferrer(), d.getReferrerClickTimestampSeconds(), d.getInstallBeginTimestampSeconds()));
+                                d.getInstallReferrer(), d.getReferrerClickTimestampSeconds(), d.getInstallBeginTimestampSeconds()), "ok");
                         } catch (Exception e) {
-                            settle(call, client, settled, referrerState.failed());
+                            settle(call, client, settled, referrerState.failed(), "read_error");
                         }
                     } else if (code == InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED) {
-                        settle(call, client, settled, referrerState.notSupported());
+                        settle(call, client, settled, referrerState.notSupported(), "unsupported");
                     } else {
-                        settle(call, client, settled, referrerState.failed());
+                        settle(call, client, settled, referrerState.failed(), "service_error");
                     }
                 }
 
                 @Override
                 public void onInstallReferrerServiceDisconnected() {
-                    settle(call, client, settled, referrerState.failed());
+                    settle(call, client, settled, referrerState.failed(), "disconnected");
                 }
             });
         } catch (Exception e) {
             main.removeCallbacks(timeout);
-            settle(call, client, settled, referrerState.failed());
+            settle(call, client, settled, referrerState.failed(), "connection_error");
         }
     }
 
     /** Resolves the call exactly once and closes the connection. */
-    private static void settle(PluginCall call, InstallReferrerClient client, AtomicBoolean settled, ReferrerState.Result result) {
+    private static void settle(PluginCall call, InstallReferrerClient client, AtomicBoolean settled, ReferrerState.Result result, String reason) {
         if (!settled.compareAndSet(false, true)) return;
-        call.resolve(toJs(result));
+        call.resolve(toJs(result, reason));
         try {
             client.endConnection();
         } catch (Exception ignored) {
@@ -213,8 +213,13 @@ public class AriesPlugin extends Plugin {
         }
     }
 
-    private static JSObject toJs(ReferrerState.Result r) {
+    /** Why the answer is what it is: see {@code InstallReferrer.reason} in definitions.ts. */
+    private static JSObject toJs(ReferrerState.Result r, String reason) {
         JSObject o = new JSObject().put("available", r.available);
+        o.put("reason", reason);
+        if (android.util.Log.isLoggable("AriesReferrer", android.util.Log.DEBUG)) {
+            android.util.Log.d("AriesReferrer", "result=" + reason + " available=" + r.available);
+        }
         if (r.available) o.put("referrer", r.referrer).put("clickTs", r.clickTs).put("installTs", r.installTs);
         return o;
     }

@@ -1,0 +1,121 @@
+name: Release packages
+
+# Publishes the SDKs as GitHub Releases, without any package registry. A release is created when a
+# push to main carries a version (in the package's package.json) that has no release yet; pushes
+# that keep the version publish nothing. To release, raise "version" and merge to main.
+#
+#   Package                      Tag                       Install
+#   sdk/typescript   @aries/sdk        sdk-typescript-v<ver>     npm: the .tgz URL of the release
+#   bridge/capacitor @aries/capacitor  bridge-capacitor-v<ver>   npm: the .tgz URL of the release
+#   sdk/unity        com.aries.sdk     sdk-unity-v<ver>          Unity: <repo>.git#sdk-unity-v<ver>
+#
+# The Unity tag points at a commit holding only the package (with .meta files) at its root, so
+# Unity's "Add package from git URL" works without ?path=.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - sdk/typescript/**
+      - bridge/capacitor/**
+      - sdk/unity/**
+      - spec/**
+      - .github/scripts/unity-package.mjs
+      - .github/workflows/release-packages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write # create tags and releases
+
+concurrency:
+  group: release-packages
+  cancel-in-progress: false
+
+jobs:
+  typescript:
+    name: TypeScript SDK and Capacitor bridge
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint --workspace @aries/sdk --workspace @aries/capacitor
+      - run: npm test --workspace @aries/sdk --workspace @aries/capacitor
+      # The SDK first: the bridge's peer dependency names the SDK version.
+      - name: Release new versions
+        run: |
+          set -euo pipefail
+          repo_url="${{ github.server_url }}/${{ github.repository }}"
+          release() { # <dir> <tag prefix>
+            local dir=$1 prefix=$2 name version tag file
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            tag="$prefix-v$version"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$name $version: already released ($tag)"
+              return
+            fi
+            file=$(cd "$dir" && npm pack --silent --pack-destination "$RUNNER_TEMP")
+            url="$repo_url/releases/download/$tag/$file"
+            printf '%s\n' \
+              "\`$name\` $version, built from ${{ github.sha }}." "" \
+              "Install with npm (no registry or token needed):" "" \
+              '```sh' "npm install --save-exact $url" '```' > "$RUNNER_TEMP/notes.md"
+            gh release create "$tag" "$RUNNER_TEMP/$file" --target "${{ github.sha }}" \
+              --title "$name $version" --notes-file "$RUNNER_TEMP/notes.md"
+            echo "$name $version: released $url"
+          }
+          release sdk/typescript sdk-typescript
+          release bridge/capacitor bridge-capacitor
+
+  unity:
+    name: Unity SDK
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test sdk/unity/DotNetTests/Aries.Unity.Tests.csproj
+      - name: Release new version
+        run: |
+          set -euo pipefail
+          name=$(node -p "require('./sdk/unity/package.json').name")
+          version=$(node -p "require('./sdk/unity/package.json').version")
+          tag="sdk-unity-v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "$name $version: already released ($tag)"
+            exit 0
+          fi
+          pkg="$RUNNER_TEMP/upm"
+          node .github/scripts/unity-package.mjs "$pkg"
+
+          # A commit with only the package at its root, outside every branch; the tag keeps it.
+          git -C "$pkg" init -q
+          git -C "$pkg" add -A
+          git -C "$pkg" -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "$name $version (Unity package, from ${{ github.sha }})"
+          git -C "$pkg" push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" \
+            "HEAD:refs/tags/$tag"
+
+          file=$(cd "$pkg" && npm pack --silent --pack-destination "$RUNNER_TEMP")
+          git_url="${{ github.server_url }}/${{ github.repository }}.git#$tag"
+          printf '%s\n' \
+            "\`$name\` $version, built from ${{ github.sha }}." "" \
+            "In Unity: **Window → Package Manager → + → Add package from git URL…**:" "" \
+            '```' "$git_url" '```' "" \
+            "or add it to \`Packages/manifest.json\`:" "" \
+            '```json' "\"$name\": \"$git_url\"" '```' "" \
+            "The attached \`.tgz\` installs offline with **Add package from tarball…**." > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$RUNNER_TEMP/$file" --verify-tag \
+            --title "$name $version (Unity)" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "$name $version: released $git_url"

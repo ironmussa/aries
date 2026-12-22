@@ -29,6 +29,12 @@ The first example of this process is [`aries-event-spec-v0-1`](openspec/changes/
 
 Bug reports, clarifications and typo fixes in the specification can be sent as regular pull requests when they do not change any requirement.
 
+## Releasing the SDKs
+
+The TypeScript SDK, the Capacitor bridge and the Unity SDK are published as GitHub Releases by `.github/workflows/release-packages.yml`; there is no package registry. To release one, raise `version` in its `package.json` and merge to `main`: the workflow tests it and creates the release (`sdk-typescript-v<version>`, `bridge-capacitor-v<version>` or `sdk-unity-v<version>`). A push that keeps the version releases nothing, and a released version is never rebuilt.
+
+When the SDK version changes, update the bridge's `@aries/sdk` peer and dev dependency to match.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).

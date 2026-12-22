@@ -10,6 +10,14 @@ It takes care of everything the game should not have to build by hand:
 - **Consent:** without analytics consent only `session_start`, `session_end` and `purchase` are sent; the advertising ID is sent only with ad consent and a general audience.
 - **Delivery:** events are persisted in IndexedDB, sent in gzip batches of up to 500 events, retried with exponential backoff, and flushed with a beacon when the page is hidden.
 
+## Install
+
+The SDK is published as a [GitHub Release](https://github.com/ironmussa/aries/releases) (tag `sdk-typescript-v<version>`), not on an npm registry:
+
+```sh
+npm install --save-exact https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.1.0/aries-sdk-0.1.0.tgz
+```
+
 ## Quick start
 
 ```ts
