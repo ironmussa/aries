@@ -12,12 +12,16 @@ It handles everything the game should not have to build by hand:
 
 ## Installation (Unity Package Manager)
 
-### Via Git URL
-In Unity, open **Window → Package Manager → + → Add package from git URL...** and enter:
+### Via Git URL (a release)
+Each release has a tag `sdk-unity-v<version>` (see [Releases](https://github.com/ironmussa/aries/releases)) that holds only the package, with its `.meta` files. In Unity, open **Window → Package Manager → + → Add package from git URL...** and enter:
 
 ```
-https://github.com/<org>/aries.git?path=/sdk/unity
+https://github.com/ironmussa/aries.git#sdk-unity-v0.1.0
 ```
+
+or add it to `Packages/manifest.json`: `"com.aries.sdk": "https://github.com/ironmussa/aries.git#sdk-unity-v0.1.0"`. The release also attaches a `.tgz` for **Add package from tarball...**.
+
+Do not point Unity at `?path=/sdk/unity` on a branch: the source folder has no `.meta` files (the release adds them) and includes the .NET test project.
 
 ### Via local path
 Open **Window → Package Manager → + → Add package from disk...** and select `sdk/unity/package.json`.

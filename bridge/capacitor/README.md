@@ -16,12 +16,16 @@ Its only native dependency is Google's small Install Referrer library. It does n
 
 ## Install
 
-In a Capacitor 8 app:
+The packages are published as [GitHub Releases](https://github.com/ironmussa/aries/releases), not on an npm registry. In a Capacitor 8 app, install the `.tgz` of each release (tags `sdk-typescript-v<version>` and `bridge-capacitor-v<version>`):
 
 ```sh
-npm install @aries/sdk @aries/capacitor
+npm install --save-exact \
+  https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.1.0/aries-sdk-0.1.0.tgz \
+  https://github.com/ironmussa/aries/releases/download/bridge-capacitor-v0.1.0/aries-capacitor-0.1.0.tgz
 npx cap sync android
 ```
+
+Do not run `npm install @aries/sdk` without the URL: the `@aries` scope on the npm registry belongs to someone else.
 
 `cap sync` registers the native plugin (`Aries`). No Android code is needed.
 

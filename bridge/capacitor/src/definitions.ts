@@ -52,6 +52,12 @@ export interface InstallReferrer {
   referrer?: string;
   clickTs?: number;
   installTs?: number;
+  /**
+   * Why the answer is what it is, for diagnostics: `ok` (Play answered), `cached` /
+   * `cached_unavailable` (kept from an earlier read), `timeout`, `unsupported`, `read_error`,
+   * `service_error`, `disconnected` or `connection_error`. Absent from older native builds.
+   */
+  reason?: "ok" | "cached" | "cached_unavailable" | "timeout" | "unsupported" | "read_error" | "service_error" | "disconnected" | "connection_error";
 }
 
 /**
