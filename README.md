@@ -57,6 +57,23 @@ The first reference implementation is being built for an HTML5 game packaged wit
 
 The template deploys the whole stack with no manual step; it asks only for the dashboard admin's email. Edit `ARIES_APPS` on the `collector` service to register your game's app id. What it contains: [deploy/railway/template.md](deploy/railway/template.md). To run the same stack anywhere with Docker: [deploy/](deploy/).
 
+## Skills for AI agents
+
+Skills for Claude Code (and other agents that read `SKILL.md`) live in [`.agents/skills/`](.agents/skills/):
+
+| Skill | What it does |
+|---|---|
+| [`aries-integrate`](.agents/skills/aries-integrate/SKILL.md) | Adds Aries to a game (HTML5/Capacitor or Unity): installs the SDK from GitHub Releases, registers the app in the collector, maps the game's events, tests them against the schemas and verifies they arrive. Also updates a game to a new release. |
+| [`aries-player-report`](.agents/skills/aries-player-report/SKILL.md) | Writes a player behavior report from a game's Aries metrics (needs the `aries` MCP server). |
+
+They load automatically when Claude Code runs in this repository. To use one in a game's repository, copy it into the game's `.claude/skills/`:
+
+```sh
+npx degit ironmussa/aries/.agents/skills/aries-integrate .claude/skills/aries-integrate
+```
+
+Then ask, for example, "integrate Aries into this game".
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
