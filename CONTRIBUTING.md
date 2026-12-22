@@ -35,6 +35,15 @@ The TypeScript SDK, the Capacitor bridge and the Unity SDK are published as GitH
 
 When the SDK version changes, update the bridge's `@aries/sdk` peer and dev dependency to match.
 
+### After a release
+
+A release changes nothing in a game until the game updates to it:
+
+- **TypeScript SDK and Capacitor bridge:** install the new `.tgz` URLs of the releases with `npm install --save-exact <url> <url>` (Duck vs Bread does this with `npm run aries:update`), run the game's tests, run `npx cap sync android` (the bridge's Java comes with the package), and try it on a device.
+- **Unity SDK:** change the tag in the game's `Packages/manifest.json` to the new release, for example `"com.aries.sdk": "https://github.com/ironmussa/aries.git#sdk-unity-v0.2.0"`, and let Unity resolve it.
+
+Fix Aries code, its Java included, here and release it; never edit it inside a game's `node_modules` or package cache, where the next install overwrites it.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
