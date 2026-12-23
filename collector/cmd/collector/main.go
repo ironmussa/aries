@@ -149,7 +149,10 @@ func run(log *slog.Logger, args []string) error {
 		}
 		switch a.Attestation.Type {
 		case "firebase_app_check":
-			verifiers[a.Key] = attest.NewFirebaseAppCheck(a.Attestation.ProjectNumber)
+			if len(a.Attestation.FirebaseAppIDs) == 0 {
+				log.Warn("attestation accepts tokens from every app of the Firebase project; set firebase_app_ids to limit it", "app_id", a.AppID)
+			}
+			verifiers[a.Key] = attest.NewFirebaseAppCheck(a.Attestation.ProjectNumber, a.Attestation.FirebaseAppIDs...)
 		default:
 			return fmt.Errorf("app %s: unknown attestation type %q", a.AppID, a.Attestation.Type)
 		}

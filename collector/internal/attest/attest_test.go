@@ -12,6 +12,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -105,5 +106,97 @@ func TestInvalidTokensAreRejected(t *testing.T) {
 		if err := v.Verify(context.Background(), tok); !errors.Is(err, ErrInvalid) {
 			t.Errorf("%s: got %v, want ErrInvalid", name, err)
 		}
+	}
+}
+
+func TestTokenOfAnotherAppIsRejected(t *testing.T) {
+	v, s, now, _ := setup(t)
+	v.AppIDs = []string{"1:123456:ios:def", "1:123456:android:abc"}
+	for sub, ok := range map[any]bool{"1:123456:android:abc": true, "1:123456:web:other": false, "": false, nil: false} {
+		claims := validClaims(now)
+		claims["sub"] = sub
+		if err := v.Verify(context.Background(), s.token(t, header, claims)); (err == nil) != ok || (err != nil && !errors.Is(err, ErrInvalid)) {
+			t.Errorf("sub %v: got %v", sub, err)
+		}
+	}
+}
+
+// Anyone can send unknown key ids: they must not delay valid tokens or cause many fetches.
+func TestUnknownKeyIDsDoNotBlockValidTokens(t *testing.T) {
+	v, s, now, _ := setup(t)
+	valid := s.token(t, header, validClaims(now))
+	unknown := s.token(t, map[string]any{"alg": "RS256", "typ": "JWT", "kid": "nope"}, validClaims(now))
+	if err := v.Verify(context.Background(), valid); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(2 * refetchAfter)
+	v.Now = func() time.Time { return now }
+
+	var fetches atomic.Int32
+	started, release := make(chan struct{}, 100), make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fetches.Add(1)
+		started <- struct{}{}
+		<-release
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"keys":[]}`))
+	}))
+	defer slow.Close()
+	v.JWKSURL = slow.URL
+
+	results := make(chan error, 20)
+	for range 20 {
+		go func() { results <- v.Verify(context.Background(), unknown) }()
+	}
+	<-started
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := v.Verify(ctx, valid); err != nil {
+		t.Errorf("valid token during a fetch: %v", err)
+	}
+	// A request that gives up stops waiting.
+	gone, giveUp := context.WithCancel(context.Background())
+	giveUp()
+	if err := v.Verify(gone, unknown); !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled request: %v", err)
+	}
+	close(release)
+	for range 20 {
+		if err := <-results; !errors.Is(err, ErrInvalid) {
+			t.Errorf("unknown key id: %v", err)
+		}
+	}
+	if err := v.Verify(context.Background(), unknown); !errors.Is(err, ErrInvalid) {
+		t.Errorf("unknown key id after the fetch: %v", err)
+	}
+	if n := fetches.Load(); n != 1 {
+		t.Errorf("fetched keys %d times, want 1", n)
+	}
+}
+
+func TestKeyRotationAndUnavailableKeyServer(t *testing.T) {
+	v, s, now, _ := setup(t)
+	good := v.JWKSURL
+	down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(500) }))
+	defer down.Close()
+	tok := s.token(t, header, validClaims(now))
+	v.JWKSURL = down.URL
+	// Not ErrInvalid: the producer must retry.
+	if err := v.Verify(context.Background(), tok); err == nil || errors.Is(err, ErrInvalid) {
+		t.Fatalf("key server down: %v", err)
+	}
+	v.JWKSURL = good
+	if err := v.Verify(context.Background(), tok); err != nil {
+		t.Fatalf("key server back: %v", err)
+	}
+	// A key that appears later is found once refetchAfter has passed.
+	v.keys = map[string]*rsa.PublicKey{"old": &s.key.PublicKey}
+	if err := v.Verify(context.Background(), tok); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("within refetchAfter: %v", err)
+	}
+	now = now.Add(refetchAfter)
+	v.Now = func() time.Time { return now }
+	if err := v.Verify(context.Background(), tok); err != nil {
+		t.Fatalf("after rotation: %v", err)
 	}
 }

@@ -37,12 +37,12 @@ Registered apps:
     "key": "public-key-2",
     "app_id": "com.example.other",
     "require_attestation": true,
-    "attestation": { "type": "firebase_app_check", "project_number": "123456789" }
+    "attestation": { "type": "firebase_app_check", "project_number": "123456789", "firebase_app_ids": ["1:123456789:android:0a1b2c3d"] }
   }
 ]
 ```
 
-App keys are public: they ship inside the game. Attestation is what proves a batch comes from your real app.
+App keys are public: they ship inside the game. Attestation is what proves a batch comes from your real app. List the app's Firebase app IDs (Firebase console → Project settings → Your apps) in `firebase_app_ids`: without them, a token from any other app of the same Firebase project is accepted too, and the collector logs a warning at startup.
 
 ## Endpoints
 
