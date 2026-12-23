@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -24,6 +25,13 @@ const (
 	MaxBatchEvents = 500
 	MaxBatchBytes  = 1024 * 1024
 )
+
+// ClientClockYears is how far client_ts may be from the receiver's clock, in either
+// direction. aries.events is partitioned by the month of client_ts and ClickHouse refuses
+// an insert block that touches more than 100 partitions. It also merges concurrent inserts
+// into one block, so limiting each batch is not enough: every event the receiver accepts
+// has to fall in the same set of fewer than 100 months. Three years each way is at most 73.
+const ClientClockYears = 3
 
 // ConsentExempt lists events accepted without analytics consent.
 var ConsentExempt = map[string]bool{"session_start": true, "session_pause": true, "session_end": true, "purchase": true}
@@ -223,6 +231,11 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 			reject(id, validate.ReasonConsentNotGranted, "analytics consent is not granted", nil)
 			continue
 		}
+		// The event is recorded without its data: the ad id rules have not been applied yet.
+		if ts, err := millis(event, "time", "client_ts"); err != nil || !clientClockInRange(ts, now) {
+			reject(id, validate.ReasonSchemaViolation, fmt.Sprintf("time.client_ts must be within %d years of the receiver's clock", ClientClockYears), nil)
+			continue
+		}
 		if seen[id] {
 			res.Duplicates++
 			continue
@@ -274,6 +287,10 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 	}
 	h.Log.Info("batch", "app_id", app.AppID, "accepted", res.Accepted, "duplicates", res.Duplicates, "rejected", len(res.Rejected))
 	return res, nil
+}
+
+func clientClockInRange(ts, now time.Time) bool {
+	return !ts.Before(now.AddDate(-ClientClockYears, 0, 0)) && !ts.After(now.AddDate(ClientClockYears, 0, 0))
 }
 
 // enrich sets receiver fields and enforces the privacy rules on a valid event.

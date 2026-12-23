@@ -342,6 +342,42 @@ func TestConsent(t *testing.T) {
 	}
 }
 
+func setClientTS(ev map[string]any, ts time.Time) map[string]any {
+	ev["time"].(map[string]any)["client_ts"] = ts.UnixMilli()
+	return ev
+}
+
+func TestClientClockRange(t *testing.T) {
+	store := newMemStore()
+	h := newHandler(t, store, defaultApps, nil)
+	oldest, newest := now.AddDate(-ClientClockYears, 0, 0), now.AddDate(ClientClockYears, 0, 0)
+	evs := events(t, 6, "session_end.basic")
+	for i, ts := range []time.Time{oldest, now, newest, oldest.Add(-time.Millisecond), newest.Add(time.Millisecond), time.UnixMilli(0)} {
+		setClientTS(evs[i], ts)
+	}
+	rec, res := post(t, h, "/v1/batch", body(evs))
+	if rec.Code != 200 || res.Accepted != 3 || len(res.Rejected) != 3 {
+		t.Fatalf("got %d %+v", rec.Code, res)
+	}
+	for i, r := range res.Rejected {
+		if r.EventID != evs[i+3]["event_id"] || r.Reason != "schema_violation" || !strings.Contains(r.Detail, "client_ts") {
+			t.Fatalf("rejection %d: %+v", i, r)
+		}
+	}
+}
+
+// Every month the receiver accepts must fit in one insert block, whatever the date.
+func TestClientClockRangeFitsOneInsertBlock(t *testing.T) {
+	const maxPartitionsPerInsertBlock = 100 // ClickHouse default
+	for day := 0; day < 4*366; day++ {
+		at := now.AddDate(0, 0, day)
+		lo, hi := at.AddDate(-ClientClockYears, 0, 0), at.AddDate(ClientClockYears, 0, 0)
+		if months := (hi.Year()-lo.Year())*12 + int(hi.Month()) - int(lo.Month()) + 1; months > maxPartitionsPerInsertBlock {
+			t.Fatalf("%s accepts %d months", at, months)
+		}
+	}
+}
+
 func TestIdempotentDelivery(t *testing.T) {
 	store := newMemStore()
 	h := newHandler(t, store, defaultApps, nil)
