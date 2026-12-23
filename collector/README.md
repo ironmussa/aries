@@ -9,7 +9,7 @@ The reference Aries receiver, written in Go. It implements `POST /v1/batch` from
 3. **Validates each event** and rejects it with a protocol reason: `unsupported_version`, `invalid_event_id`, `oversized`, `unknown_property`, `schema_violation`, `app_mismatch` or `consent_not_granted`. An event whose `time.client_ts` is more than 3 years from the collector's clock is a `schema_violation`: events are partitioned by that month, and ClickHouse refuses inserts that touch more than 100 partitions. Valid events in the same batch are still stored.
 4. **Deduplicates** by `event_id`, within the batch and against stored events.
 5. **Enriches and protects:** sets `time.server_ts`, derives `geo.country` from the connection (the IP address is never stored or logged), and removes `device.ad_id` when ad consent is missing or the audience is not `general`.
-6. **Stores** accepted events in `aries.events` and rejected ones in `aries.rejected_events` (kept 30 days). Events rejected for missing consent are recorded without their data.
+6. **Stores** accepted events in `aries.events` and rejected ones in `aries.rejected_events` (kept 30 days). Rejected events follow the same consent rules: without analytics consent only the reason is recorded, and the advertising id and raw attribution are left out unless they may be kept.
 7. **Answers** `200` with `accepted`, `duplicates` and the `rejected` list. If ClickHouse is unavailable it answers `503` with `Retry-After`, so producers retry.
 
 ## Configuration

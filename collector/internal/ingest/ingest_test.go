@@ -342,6 +342,55 @@ func TestConsent(t *testing.T) {
 	}
 }
 
+// An event can be rejected for its schema before consent is looked at: what is kept of it
+// must follow the same consent rules.
+func TestRejectedRawFollowsConsent(t *testing.T) {
+	event := func(analytics, ads any, audience string) map[string]any {
+		ev := baseEvent(t, "install_attribution.play_referrer")
+		ev["device"].(map[string]any)["ad_id"] = "AD-ID"
+		props := ev["properties"].(map[string]any)
+		props["referrer"], props["click_id"] = "REFERRER", "CLICK"
+		ev["privacy"] = map[string]any{"consent": map[string]any{"analytics": analytics, "ads": ads}, "audience": audience}
+		ev["not_in_the_schema"] = 1
+		return ev
+	}
+	noPrivacy := event(true, true, "general")
+	delete(noPrivacy, "privacy")
+	exempt := event(false, true, "child")
+	exempt["event_name"] = "purchase"
+	oversized := event(true, false, "general")
+	oversized["properties"].(map[string]any)["campaign"] = strings.Repeat("x", 20000)
+	for name, c := range map[string]struct {
+		ev           map[string]any
+		kept, adData bool
+	}{
+		"full consent":                {event(true, true, "general"), true, true},
+		"no ad consent":               {event(true, false, "general"), true, false},
+		"child audience":              {event(true, true, "child"), true, false},
+		"no analytics consent":        {event(false, true, "general"), false, false},
+		"consent is not a boolean":    {event("yes", true, "general"), false, false},
+		"ad consent is not a boolean": {event(true, "yes", "general"), true, false},
+		"no privacy object":           {noPrivacy, false, false},
+		"exempt event":                {exempt, true, false},
+		"oversized":                   {oversized, true, false},
+	} {
+		store := newMemStore()
+		h := newHandler(t, store, defaultApps, nil)
+		if _, res := post(t, h, "/v1/batch", body([]map[string]any{c.ev})); len(res.Rejected) != 1 || res.Rejected[0].Reason == "consent_not_granted" {
+			t.Fatalf("%s: %+v", name, res)
+		}
+		raw, _ := store.rejected[0]["raw"].(string)
+		if (raw != "") != c.kept {
+			t.Errorf("%s: raw kept = %v, want %v", name, raw != "", c.kept)
+		}
+		for _, secret := range []string{"AD-ID", "REFERRER", "CLICK"} {
+			if strings.Contains(raw, secret) != c.adData {
+				t.Errorf("%s: %s kept = %v, want %v", name, secret, !c.adData, c.adData)
+			}
+		}
+	}
+}
+
 func setClientTS(ev map[string]any, ts time.Time) map[string]any {
 	ev["time"].(map[string]any)["client_ts"] = ts.UnixMilli()
 	return ev
