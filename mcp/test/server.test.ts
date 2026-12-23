@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
+import { connect as openSocket, type AddressInfo } from "node:net";
 import { checkReadOnlySql, type QueryRunner } from "../src/clickhouse";
 import { createServer, suspectVersion, table, telemetryLines, versionKey } from "../src/server";
-import { authorized } from "../src/main";
+import { authorized, handler } from "../src/main";
 
 /** Answers by matching SQL fragments; records every query and its parameters. */
 function fakeDb(answers: [RegExp, unknown[][], string[]?][]) {
@@ -226,5 +229,29 @@ describe("helpers", () => {
     expect(authorized(`Bearer ${t}y`, t)).toBe(false);
     expect(authorized(t, t)).toBe(false);
     expect(authorized(undefined, t)).toBe(false);
+  });
+});
+
+describe("HTTP", () => {
+  it("answers malformed request targets without a token, and keeps running", async () => {
+    const db: QueryRunner = { query: async () => ({ columns: [], rows: [], truncated: false }) };
+    const http = createHttpServer(handler(db, "a-token-of-at-least-24-chars")).listen(0, "127.0.0.1");
+    await once(http, "listening");
+    const { port } = http.address() as AddressInfo;
+    // fetch normalizes the target, so write the request by hand.
+    const status = async (target: string) => {
+      const socket = openSocket(port, "127.0.0.1");
+      socket.end(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`);
+      let answer = "";
+      for await (const chunk of socket) answer += chunk;
+      return Number(answer.split(" ")[1]);
+    };
+    try {
+      for (const target of ["//", "//[", "/\\", "//a:b/", "http://["]) expect(await status(target), target).toBe(404);
+      expect(await status("/mcp?x=1")).toBe(401);
+      expect(await status("/healthz?x=1")).toBe(200);
+    } finally {
+      http.close();
+    }
   });
 });
