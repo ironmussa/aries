@@ -43,6 +43,10 @@ aries.attemptEnd({ result: "timeout", completion: 0.74, score: 15230 });
 aries.track("custom.round_physics_summary", { shots: 120, hits: 98 });
 ```
 
+### Several games on one web origin
+
+Browsers share storage between all pages of an origin (`https://games.example.com/a` and `/b`). The SDK keeps each `app_id` apart: the first game to start on an origin uses the storage names `aries`, and any other uses `aries:<app_id>`. If you pass your own `store` or `queue`, give each game a different name.
+
 ## API
 
 | Method | Event |
