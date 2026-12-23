@@ -17,7 +17,8 @@ export interface ClickHouseOptions {
 /**
  * ClickHouse over HTTP, read-only. Safety does not rest on parsing SQL: the user should be one
  * whose role can only read aries_metrics (the `lightdash` user, role aries_reader), and every
- * request runs with readonly=2, a time limit and a row limit.
+ * request runs with a time limit and a row limit. readonly=1, not 2, is what makes those hold:
+ * with 2, a SETTINGS clause in the SQL can turn them off.
  */
 export class ClickHouse implements QueryRunner {
   private readonly maxRows: number;
@@ -34,7 +35,8 @@ export class ClickHouse implements QueryRunner {
     const url = new URL(this.opts.url);
     const settings: Record<string, string> = {
       database: this.opts.database ?? "aries_metrics",
-      readonly: "2",
+      readonly: "1",
+      cancel_http_readonly_queries_on_client_close: "1", // do not outlive the abort below
       max_execution_time: String(this.timeout),
       max_result_rows: String(this.maxRows + 1),
       result_overflow_mode: "break",

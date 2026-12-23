@@ -4,7 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
 import { connect as openSocket, type AddressInfo } from "node:net";
-import { checkReadOnlySql, type QueryRunner } from "../src/clickhouse";
+import { checkReadOnlySql, ClickHouse, type QueryRunner } from "../src/clickhouse";
 import { createServer, suspectVersion, table, telemetryLines, versionKey } from "../src/server";
 import { authorized, handler } from "../src/main";
 
@@ -253,5 +253,20 @@ describe("HTTP", () => {
     } finally {
       http.close();
     }
+  });
+
+  it("sends limits that the SQL cannot change", async () => {
+    let sent: URL | undefined;
+    const db = new ClickHouse({
+      url: "http://clickhouse.test", user: "u", password: "p",
+      fetch: async (url) => {
+        sent = url as URL;
+        return new Response(JSON.stringify({ meta: [], data: [] }));
+      },
+    });
+    await db.query("SELECT 1 SETTINGS max_execution_time = 0");
+    expect(sent!.searchParams.get("readonly")).toBe("1"); // 2 would let SETTINGS override the rest
+    expect(sent!.searchParams.get("max_execution_time")).toBe("15");
+    expect(sent!.searchParams.get("max_result_rows")).toBe("1001");
   });
 });
