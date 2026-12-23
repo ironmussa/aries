@@ -45,7 +45,7 @@ namespace Aries.Unity
                 Shutdown();
             }
 
-            string baseDir = Path.Combine(Application.persistentDataPath, "aries");
+            string baseDir = StorageDirectory();
             if (config.Store == null)
             {
                 config.Store = new FileKeyValueStore(Path.Combine(baseDir, "state.json"));
@@ -90,6 +90,36 @@ namespace Aries.Unity
             _host.Bind(_client, _lifecycle, config.FlushIntervalMs);
 
             return _client;
+        }
+
+        /// <summary>
+        /// Where state and queue live. On Android persistentDataPath can be shared storage, which
+        /// other apps can read on Android 9 and earlier, so the app's internal storage is used and
+        /// files of earlier SDK versions are moved there. If anything fails, the old place is kept.
+        /// </summary>
+        private static string StorageDirectory()
+        {
+            string shared = Path.Combine(Application.persistentDataPath, "aries");
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var files = activity.Call<AndroidJavaObject>("getFilesDir"))
+                {
+                    string filesDir = files.Call<string>("getAbsolutePath");
+                    if (!string.IsNullOrEmpty(filesDir))
+                    {
+                        return StorageMigration.Move(shared, Path.Combine(filesDir, "aries"));
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Aries] Internal storage is unavailable: " + e.Message);
+            }
+#endif
+            return shared;
         }
 
         public static Task<FlushSummary> FlushAsync()
