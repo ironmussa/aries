@@ -174,10 +174,11 @@ Never add `LIGHTDASH_LICENSE_KEY` (see [`../lightdash/LICENSING.md`](../lightdas
 | `LIGHTDASH_ADMIN_PASSWORD` | `Aries-${{ secret(24) }}-1` (Lightdash requires a letter and a digit) |
 | `ARIES_DBT_INTERVAL_SECONDS` | `3600` |
 
-The job runs as soon as it is deployed. Its first runs retry every minute until ClickHouse (after `bootstrap`) and Lightdash answer. The first successful run:
-1. Registers `LIGHTDASH_ADMIN_EMAIL` as the Lightdash admin.
-2. Creates the project *Aries metrics*.
-3. Uploads the *Aries overview* dashboard.
+The job runs as soon as it is deployed. It registers `LIGHTDASH_ADMIN_EMAIL` as the Lightdash admin as soon as Lightdash answers, because the first account to register becomes the admin and the URL is public. Its log then says `registered the Lightdash admin`. If that line never appears and the job cannot sign in, someone else registered first: delete the `lightdash-db` volume and deploy again.
+
+Its first runs retry every minute until ClickHouse (after `bootstrap`) answers. The first successful run:
+1. Creates the project *Aries metrics*.
+2. Uploads the *Aries overview* dashboard.
 
 After that it refreshes every hour. Each run signs in as the admin, uses a personal access token that expires in an hour, and revokes it at the end.
 

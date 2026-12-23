@@ -47,6 +47,9 @@ python tools/test_fetch_exchange_rates.py
 python tools/test_ad_spend.py
 python tools/test_fetch_ad_spend.py
 
+echo "== Lightdash admin claim"
+python tools/test_lightdash_claim.py
+
 echo "== Lightdash charts use existing fields"
 python tools/check_lightdash.py
 

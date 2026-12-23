@@ -41,7 +41,7 @@ lightdash_login() {
 PROJECT_NAME="${LIGHTDASH_PROJECT_NAME:-Aries metrics}"
 
 publish() {
-  lightdash_login "$1"
+  lightdash_login "$1" || return 1 # callers test the result, which turns off `set -e`
   lightdash_env ld deploy --project "$1" --profiles-dir . \
     --target "$ARIES_DBT_TARGET" --select path:models/core --non-interactive --assume-yes
 }
@@ -60,8 +60,30 @@ create_project() {
   echo "LIGHTDASH_PROJECT_UUID=$uuid"
 }
 
+uses_admin() {
+  [ -n "${LIGHTDASH_URL:-}" ] && [ -z "${LIGHTDASH_API_KEY:-}" ] &&
+    [ -n "${LIGHTDASH_ADMIN_EMAIL:-}" ] && [ -n "${LIGHTDASH_ADMIN_PASSWORD:-}" ]
+}
+
+# On a fresh Lightdash the first account to register becomes the admin, and its URL is public.
+# Claim it in the background as soon as it answers, without waiting for (or failing with) dbt.
+CLAIM_PID=""
+start_claim() {
+  if uses_admin; then
+    python3 /app/docker/lightdash_admin.py claim &
+    CLAIM_PID=$!
+  fi
+}
+finish_claim() {
+  if [ -n "$CLAIM_PID" ]; then
+    wait "$CLAIM_PID" || echo "could not check or claim the Lightdash admin"
+    CLAIM_PID=""
+  fi
+}
+
 # Publishes with the admin account: a token for this run only, revoked afterwards.
 publish_as_admin() {
+  finish_claim # never two registrations at once
   creds=$(python3 /app/docker/lightdash_admin.py token) || return 1
   LIGHTDASH_API_KEY="${creds% *}"
   export LIGHTDASH_API_KEY
@@ -105,19 +127,24 @@ refresh() {
   [ -n "${LIGHTDASH_URL:-}" ] || return 0
   if [ -n "${LIGHTDASH_API_KEY:-}" ] && [ -n "${LIGHTDASH_PROJECT_UUID:-}" ]; then
     publish "$LIGHTDASH_PROJECT_UUID"
-  elif [ -z "${LIGHTDASH_API_KEY:-}" ] && [ -n "${LIGHTDASH_ADMIN_EMAIL:-}" ] && [ -n "${LIGHTDASH_ADMIN_PASSWORD:-}" ]; then
+  elif uses_admin; then
     publish_as_admin
   fi
 }
 
 case "$MODE" in
   once)
-    refresh
+    start_claim
+    status=0
+    refresh || status=$?
+    finish_claim # when dbt failed, before the container exits
+    exit "$status"
     ;;
   loop)
     # Until the first refresh succeeds (on a fresh deployment the database or Lightdash may
     # still be starting), retry every ARIES_DBT_RETRY_SECONDS instead of waiting a full interval.
     ok=""
+    start_claim
     while true; do
       if refresh; then
         ok=1

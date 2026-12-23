@@ -3,13 +3,14 @@
 Used by run.sh when LIGHTDASH_ADMIN_EMAIL and LIGHTDASH_ADMIN_PASSWORD are set and
 LIGHTDASH_API_KEY is not, as in the Railway template.
 
+  lightdash_admin.py claim            on a Lightdash with no users yet, register the admin and
+                                      name the organization; otherwise do nothing
   lightdash_admin.py token            print "<token> <token uuid>": a personal access token
-                                      that expires in an hour. On a Lightdash with no users yet,
-                                      first registers the admin and names the organization.
+                                      that expires in an hour. Claims a fresh Lightdash first.
   lightdash_admin.py project <name>   print the uuid of the project called <name>, or nothing
   lightdash_admin.py revoke <uuid>    delete the token with that uuid
 
-Every call reads LIGHTDASH_URL; project authenticates with LIGHTDASH_API_KEY, token and
+Every call reads LIGHTDASH_URL; project authenticates with LIGHTDASH_API_KEY, claim, token and
 revoke with the admin's email and password.
 Only the Python standard library is used. Secrets are never printed except the token on
 stdout, which run.sh captures.
@@ -75,7 +76,7 @@ def wait_healthy(opener, timeout):
         except (LightdashError, OSError) as e:
             if time.time() > deadline:
                 raise LightdashError(f"Lightdash did not answer at {URL}: {e}") from None
-            time.sleep(5)
+            time.sleep(1)
 
 
 def session_opener():
@@ -87,20 +88,26 @@ def login(opener):
         "email": os.environ["LIGHTDASH_ADMIN_EMAIL"], "password": os.environ["LIGHTDASH_ADMIN_PASSWORD"]})
 
 
-def token():
-    email = os.environ["LIGHTDASH_ADMIN_EMAIL"]
-    password = os.environ["LIGHTDASH_ADMIN_PASSWORD"]
-    opener = session_opener()
+def claim(opener):
+    """Registers the admin on a Lightdash with no users yet; returns whether it did.
+
+    The first account to register becomes the admin, whoever creates it, so run.sh does this as
+    soon as Lightdash answers instead of after the first dbt build."""
     health = wait_healthy(opener, int(os.environ.get("LIGHTDASH_WAIT_SECONDS", "600")))
-    if health.get("requiresOrgRegistration"):
-        # A fresh Lightdash: the first account to register becomes the admin, so claim it now.
-        request(opener, "POST", "/api/v1/user", {
-            "firstName": os.environ.get("LIGHTDASH_ADMIN_FIRST_NAME", "Aries"),
-            "lastName": os.environ.get("LIGHTDASH_ADMIN_LAST_NAME", "Admin"),
-            "email": email, "password": password})
-        request(opener, "PUT", "/api/v1/org", {"name": os.environ.get("LIGHTDASH_ORGANIZATION_NAME", "Aries")})
-        print("registered the Lightdash admin", file=sys.stderr)
-    else:
+    if not health.get("requiresOrgRegistration"):
+        return False
+    request(opener, "POST", "/api/v1/user", {
+        "firstName": os.environ.get("LIGHTDASH_ADMIN_FIRST_NAME", "Aries"),
+        "lastName": os.environ.get("LIGHTDASH_ADMIN_LAST_NAME", "Admin"),
+        "email": os.environ["LIGHTDASH_ADMIN_EMAIL"], "password": os.environ["LIGHTDASH_ADMIN_PASSWORD"]})
+    request(opener, "PUT", "/api/v1/org", {"name": os.environ.get("LIGHTDASH_ORGANIZATION_NAME", "Aries")})
+    print("registered the Lightdash admin", file=sys.stderr)
+    return True
+
+
+def token():
+    opener = session_opener()
+    if not claim(opener):
         login(opener)
     expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)
     pat = request(opener, "POST", "/api/v1/user/me/personal-access-tokens", {
@@ -133,7 +140,9 @@ def main(argv):
     if not URL:
         sys.exit("LIGHTDASH_URL is required")
     try:
-        if argv[:1] == ["token"]:
+        if argv[:1] == ["claim"]:
+            claim(session_opener())
+        elif argv[:1] == ["token"]:
             token()
         elif argv[:1] == ["project"] and len(argv) == 2:
             project(argv[1])
