@@ -45,7 +45,7 @@ lightdash download --project <project uuid>           # save changes made in the
 |---|---|---|
 | Cohort retention | Table pivoted by day, color scale (darker is better) | `retention` |
 | Onboarding funnel | Funnel | `onboarding_funnel` |
-| Difficulty walls | Bar: stalled share per context | `stall_summary` |
+| Difficulty by level | Bar and line, levels in play order: players per level and stalled share | `stall_summary` |
 | Attempts per user | Line | `attempts_daily` |
 | Ad fatigue | Line: next-day churn by ads seen | `ad_fatigue` |
 | Revenue | Stacked bar: ad and purchase revenue | `revenue_daily` |
