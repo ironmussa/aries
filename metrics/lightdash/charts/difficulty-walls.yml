@@ -6,19 +6,34 @@ chartConfig:
             xRef:
               field: stall_summary_context_key
             yRef:
-              field: stall_summary_stalled_rate
+              field: stall_summary_context_installs
           type: bar
+          yAxisIndex: 0
+        - encode:
+            xRef:
+              field: stall_summary_context_key
+            yRef:
+              field: stall_summary_stalled_rate
+          type: line
+          yAxisIndex: 1
+      xAxis:
+        - name: Level
+      yAxis:
+        - name: Players
+        - name: Stalled share
     layout:
       flipAxes: false
       showIncompletePeriod: true
       xField: stall_summary_context_key
       yField:
+        - stall_summary_context_installs
         - stall_summary_stalled_rate
   type: cartesian
 contentType: chart
 description: >-
-  Share of players stalled in each context (no improvement in their last N
-  attempts).
+  Levels in the order they are played. Bars: players who finished at least one attempt in the
+  level, so a big step down is where players drop off. Line: share of them stalled there (no
+  improvement in their last N attempts). Late levels have few players, so their share is noisy.
 metricQuery:
   additionalMetrics: []
   customDimensions: []
@@ -29,21 +44,23 @@ metricQuery:
   limit: 500
   metricOverrides: {}
   metrics:
-    - stall_summary_stalled_rate
     - stall_summary_context_installs
+    - stall_summary_stalled_rate
+    - stall_summary_context_position
   sorts:
-    - descending: true
-      fieldId: stall_summary_stalled_rate
+    - descending: false
+      fieldId: stall_summary_context_position
   tableCalculations: []
   timezone: project_timezone
-name: Difficulty walls
+name: Difficulty by level
 slug: difficulty-walls
 spaceSlug: aries-starter-dashboards
 tableConfig:
   columnOrder:
     - stall_summary_context_key
-    - stall_summary_stalled_rate
     - stall_summary_context_installs
+    - stall_summary_stalled_rate
+    - stall_summary_context_position
 tableName: stall_summary
 verification: null
 version: 1

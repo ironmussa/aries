@@ -27,7 +27,8 @@
 - {model: attempt_stall, where: {install_id: inst-I1}, expect: {stalled: true, attempts: 8, previous_best: 0.7, recent_best: 0.7}}
 - {model: attempt_stall, where: {install_id: inst-I2}, expect: {stalled: false, recent_best: 0.62, previous_best: 0.6}}
 - {model: attempt_stall, where: {install_id: inst-I3}, expect: {stalled: false, attempts: 4}}
-- {model: stall_summary, where: {context_key: "3"}, expect: {installs: 3, stalled_installs: 1}}
+- {model: stall_summary, where: {context_key: "3"}, expect: {installs: 3, stalled_installs: 1, context_mode: (none), context_order: 3000000}}
+- {model: stall_summary, where: {context_key: pick_1_1}, expect: {context_mode: pick, context_order: 1000001}}
 
 - {model: ads_daily, where: {activity_date: "2026-11-01"}, expect: {impressions: 17, impressions_per_user: 1.7, ad_revenue: 0.161}}
 - {model: ad_placements_daily, where: {placement: rv_offline_x2}, expect: {placement_name: Double offline earnings, impressions: 9}}
