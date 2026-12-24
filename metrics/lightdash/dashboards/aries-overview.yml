@@ -70,6 +70,26 @@ filters:
         fieldId: revenue_daily_app_version
         tableName: revenue_daily
     values: []
+  - id: filter-context-mode
+    label: Game mode (difficulty by level)
+    operator: equals
+    required: false
+    target:
+      fieldId: stall_summary_context_mode
+      tableName: stall_summary
+    tileTargets:
+      ad-fatigue: false
+      attempts-per-user: false
+      cohort-retention: false
+      live-events: false
+      onboarding-funnel: false
+      retention-by-campaign: false
+      revenue: false
+      difficulty-walls:
+        fieldId: stall_summary_context_mode
+        tableName: stall_summary
+    values:
+    - adventure
   metrics: []
   tableCalculations: []
 name: Aries overview
@@ -104,10 +124,10 @@ tiles:
   y: 0
 - h: 9
   properties:
-    chartName: Difficulty walls
+    chartName: Difficulty by level
     chartSlug: difficulty-walls
     hideTitle: false
-    title: Difficulty walls
+    title: Difficulty by level
   tabSlug: null
   tileSlug: difficulty-walls
   type: saved_chart

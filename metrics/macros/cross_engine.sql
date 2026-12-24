@@ -92,3 +92,13 @@
 {% macro contains_text(h, n) %}{{ return(adapter.dispatch('contains_text', 'aries_metrics')(h, n)) }}{% endmacro %}
 {% macro clickhouse__contains_text(h, n) %}(position({{ h }}, {{ n }}) > 0){% endmacro %}
 {% macro default__contains_text(h, n) %}(strpos({{ h }}, {{ n }}) > 0){% endmacro %}
+
+{#- The letters an encounter name starts with (adventure_1_2 -> adventure): its game mode. -#}
+{% macro encounter_mode(s) %}{{ return(adapter.dispatch('encounter_mode', 'aries_metrics')(s)) }}{% endmacro %}
+{% macro clickhouse__encounter_mode(s) %}coalesce(nullif(extract({{ s }}, '^[A-Za-z]+'), ''), '(none)'){% endmacro %}
+{% macro default__encounter_mode(s) %}coalesce(nullif(regexp_extract({{ s }}, '^[A-Za-z]+'), ''), '(none)'){% endmacro %}
+
+{#- The n-th (1-based) whole number in a text, 0 when absent. -#}
+{% macro number_in(s, n) %}{{ return(adapter.dispatch('number_in', 'aries_metrics')(s, n)) }}{% endmacro %}
+{% macro clickhouse__number_in(s, n) %}coalesce(toFloat64OrNull(arrayElement(extractAll({{ s }}, '[0-9]+'), {{ n }})), 0){% endmacro %}
+{% macro default__number_in(s, n) %}coalesce(TRY_CAST(regexp_extract_all({{ s }}, '[0-9]+')[{{ n }}] AS DOUBLE), 0){% endmacro %}

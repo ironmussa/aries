@@ -406,12 +406,27 @@
           "name": "context_key"
         },
         {
+          "name": "context_mode",
+          "description": "The letters the context's name starts with (adventure_1_2: adventure), or '(none)'."
+        },
+        {
+          "name": "context_order",
+          "description": "Sorts contexts by the first two numbers in their name (1_2 before 1_3 before 10_1).",
+          "metrics": [
+            {
+              "name": "context_position",
+              "type": "min",
+              "label": "Level order"
+            }
+          ]
+        },
+        {
           "name": "installs",
           "metrics": [
             {
               "name": "context_installs",
               "type": "sum",
-              "label": "Installs"
+              "label": "Players"
             }
           ]
         },
