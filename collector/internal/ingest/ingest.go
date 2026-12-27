@@ -15,6 +15,7 @@ import (
 	"github.com/argenisleon/aries/collector/internal/apps"
 	"github.com/argenisleon/aries/collector/internal/attest"
 	"github.com/argenisleon/aries/collector/internal/geo"
+	"github.com/argenisleon/aries/collector/internal/metaref"
 	"github.com/argenisleon/aries/collector/internal/validate"
 )
 
@@ -46,6 +47,8 @@ type Handler struct {
 	Geo       geo.Resolver
 	Now       func() time.Time
 	Log       *slog.Logger
+	// MetaReferrerKeys decrypt the Meta Install Referrer of install_attribution events, by app_id.
+	MetaReferrerKeys metaref.Keys
 }
 
 // Rejected is one entry of the response's rejected list.
@@ -246,6 +249,11 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 			if existing[a.id] {
 				res.Duplicates++
 				continue
+			}
+			// Before enrich, which removes the raw referrer without ad consent: the campaign
+			// fields decrypted from it are kept, like the other normalized fields.
+			if err := metaref.Fill(a.event, h.MetaReferrerKeys[app.AppID]); err != nil && !errors.Is(err, metaref.ErrNotMeta) {
+				h.Log.Warn("meta install referrer not decrypted", "app_id", app.AppID, "error", err)
 			}
 			row, err := toRow(enrich(a.event, now, country))
 			if err != nil {

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -13,6 +15,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -22,6 +25,7 @@ import (
 	"github.com/argenisleon/aries/collector/internal/apps"
 	"github.com/argenisleon/aries/collector/internal/attest"
 	"github.com/argenisleon/aries/collector/internal/geo"
+	"github.com/argenisleon/aries/collector/internal/metaref"
 	"github.com/argenisleon/aries/collector/internal/validate"
 )
 
@@ -408,6 +412,74 @@ func TestRawAttributionNeedsAdConsent(t *testing.T) {
 		}
 		if props["network"] != "google" || props["campaign"] != "launch_us" {
 			t.Errorf("%s: normalized fields lost: %v", name, props)
+		}
+	}
+}
+
+// metaReferrer is the Play referrer of a Meta ad install, encrypted as Meta does (AES-256-GCM,
+// tag appended, hex), with a made-up key and ids.
+func metaReferrer(t *testing.T, key []byte) string {
+	t.Helper()
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gcm, _ := cipher.NewGCM(block)
+	nonce := make([]byte, 12)
+	plain := `{"ad_id":"120200000000003","adgroup_name":"Video M","campaign_id":"120200000000002",` +
+		`"campaign_name":"Broad BR","campaign_group_id":"120200000000001","campaign_group_name":"Meta Launch","account_id":"100000000000001"}`
+	content, _ := json.Marshal(map[string]any{"app": 1234567890, "t": 1763579400, "source": map[string]string{
+		"data": hex.EncodeToString(gcm.Seal(nil, nonce, []byte(plain), nil)), "nonce": hex.EncodeToString(nonce)}})
+	return "utm_source=apps.facebook.com&utm_campaign=fb4a&utm_content=" + url.QueryEscape(string(content))
+}
+
+func TestMetaInstallReferrerIsDecrypted(t *testing.T) {
+	key := bytes.Repeat([]byte{7}, 32)
+	metaEvent := func(ads bool) map[string]any {
+		ev := baseEvent(t, "install_attribution.play_referrer")
+		ev["privacy"].(map[string]any)["consent"] = map[string]any{"analytics": true, "ads": ads}
+		ev["properties"] = map[string]any{"source": "play_referrer", "network": "apps.facebook.com", "campaign": "fb4a",
+			"touch_type": "click", "referrer": metaReferrer(t, key)}
+		return ev
+	}
+	stored := func(store *memStore, ev map[string]any) map[string]any {
+		var e map[string]any
+		_ = json.Unmarshal([]byte(store.events[ev["event_id"].(string)]["raw"].(string)), &e)
+		return e["properties"].(map[string]any)
+	}
+
+	store := newMemStore()
+	h := newHandler(t, store, defaultApps, nil)
+	h.MetaReferrerKeys = metaref.Keys{appID: key}
+	withAds, withoutAds := metaEvent(true), metaEvent(false)
+	if _, res := post(t, h, "/v1/batch", body([]map[string]any{withAds, withoutAds})); res.Accepted != 2 {
+		t.Fatalf("got %+v", res)
+	}
+	for name, ev := range map[string]map[string]any{"ads": withAds, "no ads": withoutAds} {
+		p := stored(store, ev)
+		if p["campaign"] != "Meta Launch" || p["campaign_id"] != "120200000000001" || p["adgroup"] != "Broad BR" ||
+			p["adgroup_id"] != "120200000000002" || p["creative"] != "Video M" || p["creative_id"] != "120200000000003" {
+			t.Errorf("%s: not decrypted: %v", name, p)
+		}
+		if p["network"] != "apps.facebook.com" || p["account_id"] != nil {
+			t.Errorf("%s: network changed or extra field kept: %v", name, p)
+		}
+		if _, has := p["referrer"]; has != (name == "ads") {
+			t.Errorf("%s: referrer present=%v", name, has)
+		}
+	}
+
+	// Without the app's key, or with another key, the event is stored as sent.
+	for name, keys := range map[string]metaref.Keys{"no key": nil, "wrong key": {appID: bytes.Repeat([]byte{8}, 32)}} {
+		store := newMemStore()
+		h := newHandler(t, store, defaultApps, nil)
+		h.MetaReferrerKeys = keys
+		ev := metaEvent(true)
+		if _, res := post(t, h, "/v1/batch", body([]map[string]any{ev})); res.Accepted != 1 {
+			t.Fatalf("%s: got %+v", name, res)
+		}
+		if p := stored(store, ev); p["campaign"] != "fb4a" || p["creative_id"] != nil {
+			t.Errorf("%s: changed: %v", name, p)
 		}
 	}
 }

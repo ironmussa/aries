@@ -174,7 +174,7 @@ func run(log *slog.Logger, args []string) error {
 	mux := http.NewServeMux()
 	mux.Handle("/v1/batch", &ingest.Handler{
 		Apps: registry, Verifiers: verifiers, Validator: validator, Store: events,
-		Geo: resolvers, Now: time.Now, Log: log,
+		Geo: resolvers, Now: time.Now, Log: log, MetaReferrerKeys: cfg.MetaReferrerKeys,
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
