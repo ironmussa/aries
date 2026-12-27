@@ -9,6 +9,11 @@ Write in the user's language. Every table carries counts, not only rates. Mark e
 
 **Conclusión:** <los dos o tres problemas que más jugadores cuestan, en una frase cada uno>.
 
+## Cambios desde el informe anterior
+<informe anterior: fecha e instalaciones que cubría; "Primer informe" y nada más si no lo hay>
+| Métrica | Antes (n) | Ahora (n) | Versión responsable |
+<cada cifra principal del informe anterior; versión responsable solo si el cambio se ve dentro de cada red, si no "mezcla de canales" o "ventana distinta">
+
 ## 1. Resumen
 | Métrica | Valor | n | Valoración |
 <retención D1, minutos de juego alcanzados (5/10/30), fin del ciclo de apertura, muro de dificultad principal, recuperación tras fallo>

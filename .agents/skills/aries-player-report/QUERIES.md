@@ -132,8 +132,11 @@ select currency_name, direction, reason, sum(amount) as amount, sum(players) as 
 from aries_metrics.economy_flows_daily where app_id = 'APP'
 group by currency_name, direction, reason order by currency_name, direction, amount desc;
 
-select activity_date, dau, ad_revenue, purchase_revenue, arpdau, payers, payer_conversion
-from aries_metrics.revenue_daily where app_id = 'APP' order by activity_date;
+select r.activity_date, any(s.users) as n_users, sum(r.ad_revenue) as ad_rev, sum(r.purchase_revenue) as purchase_rev,  -- revenue_daily is split by app_version: sum its revenue, take DAU from sessions_daily
+       (sum(r.ad_revenue) + sum(r.purchase_revenue)) / any(s.users) as arpdau_all, sum(r.payers) as payer_version_days
+from aries_metrics.revenue_daily r
+left join aries_metrics.sessions_daily s on s.app_id = r.app_id and s.activity_date = r.activity_date
+where r.app_id = 'APP' group by r.activity_date order by r.activity_date;
 
 select day_n, sum(cohort_size) as cohort, sum(ad_revenue + purchase_revenue) / sum(cohort_size) as rev_per_install
 from aries_metrics.cohort_revenue where app_id = 'APP' and ad_revenue is not null group by day_n order by day_n;
@@ -154,6 +157,14 @@ select network, campaign, sum(spend_usd) as spend, sum(network_installs) as inst
        sum(attributed_installs) as installs_attributed, sum(spend_usd) / sum(network_installs) as cpi,
        sum(revenue_d7) / sum(spend_usd) as roas_d7
 from aries_metrics.acquisition_spend_daily where app_id = 'APP' group by network, campaign;
+
+select * from (  -- installs per day as the network reports them and as Aries attributes them
+  select 'network' as side, spend_date as day, network as net, toInt64(sum(network_installs)) as n_installs
+  from aries_metrics.acquisition_spend_daily where app_id = 'APP' group by spend_date, network
+  union all
+  select 'aries' as side, cohort_date as day, network as net, toInt64(sum(installs)) as n_installs
+  from aries_metrics.acquisition_cohorts where app_id = 'APP' group by cohort_date, network
+) order by day, side, net;
 ```
 
 ```sql
@@ -161,6 +172,8 @@ select app_version, status, has_campaign, attribution_source, sum(installs) as n
 from aries_metrics.attribution_status where app_id = 'APP'
 group by app_version, status, has_campaign, attribution_source order by n_installs desc;
 ```
+
+The two sides name networks differently (the spend file uses the ad network, Aries the attribution's network, often a referrer domain): map each Aries network to its ad network before comparing; the same mismatch is why `attributed_installs` stays 0. A network reporting many more installs than Aries attributes to it on the same day is lost attribution (read `attribution_status`) or installs that never opened the game; a gap that opens on one day points to a release or a consent change.
 
 All installs `unknown` means the game sends no `install_attribution`; `attribution_status` says why (`empty`, `timeout`, `(none)` = no report, usually no consent). No rows in `acquisition_spend_daily` means no spend file was loaded (`ARIES_AD_SPEND_CSV`). Both go to *Qué falta medir*.
 
@@ -178,6 +191,11 @@ select encounter, app_version, sum(attempts) as n_attempts, sum(first_attempts) 
        sum(first_attempt_wins) / sum(first_attempts) as first_attempt_clear
 from aries_metrics.encounter_by_version where app_id = 'APP'
 group by encounter, app_version having sum(attempts) >= 20 order by encounter, app_version;
+
+select funnel_id, attribution_source, network, app_version, sum(cohort_size) as cohort, sum(goal_reached) as n_goal,  -- opening loop by network and version: compare versions inside each network
+       sum(goal_reached) / sum(cohort_size) as goal_rate
+from aries_metrics.journey_by_attribution where app_id = 'APP'
+group by funnel_id, attribution_source, network, app_version order by funnel_id, attribution_source, network, app_version;
 ```
 
 Compare versions only over cohorts whose day has ended, and give each version's `n`: a new release has few, recent installs.
