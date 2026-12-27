@@ -19,7 +19,8 @@ def rows(text):
 
 
 def meta_item(day, ad, country, spend, installs=None, **extra):
-    item = {"date_start": day, "date_stop": day, "campaign_name": "Launch BR", "adset_name": "Broad", "ad_name": ad,
+    item = {"date_start": day, "date_stop": day, "campaign_id": "1201", "campaign_name": "Launch BR", "adset_id": "1202",
+            "adset_name": "Broad", "ad_id": "1203", "ad_name": ad,
             "country": country, "account_currency": "BRL", "spend": spend, "impressions": "1000", **extra}
     if installs is not None:
         item["actions"] = [{"action_type": "link_click", "value": "40"}, {"action_type": "mobile_app_install", "value": installs}]
@@ -43,7 +44,9 @@ def test_meta_pages_and_windows():
     assert len(calls) == 3 and "/act_1/insights" in calls[0] and "breakdowns=country" in calls[0]
     assert out[0] == {"app_id": APP, "spend_date": "2026-12-16", "network": "facebook", "campaign": "Launch BR",
                       "adgroup": "Broad", "creative": "Video A", "country": "BR", "currency": "BRL", "spend": "12.3",
-                      "impressions": "1000", "clicks": "55", "installs": "7"}
+                      "impressions": "1000", "clicks": "55", "installs": "7",
+                      "campaign_id": "1201", "adgroup_id": "1202", "creative_id": "1203"}
+    assert "ad_id" in calls[0] and "adset_id" in calls[0]
     assert out[1]["installs"] == "" and out[1]["clicks"] == "" and out[1]["country"] == "MX"
 
 
@@ -58,7 +61,7 @@ def test_windows_cover_the_range_without_overlap():
 
 
 def g(day, campaign, adgroup, cost, impr, clicks, conv, country=None):
-    r = {"segments": {"date": day}, "campaign": {"name": campaign}, "adGroup": {"name": adgroup},
+    r = {"segments": {"date": day}, "campaign": {"id": "71", "name": campaign}, "adGroup": {"id": "72", "name": adgroup},
          "metrics": {"costMicros": str(cost), "impressions": str(impr), "clicks": str(clicks), "conversions": conv}}
     if country is None:
         r["customer"] = {"currencyCode": "MXN"}
@@ -77,6 +80,7 @@ def test_google_splits_by_country_and_keeps_unplaced_spend():
     assert set(by) == {"MX", "US", ""}
     assert by["MX"]["spend"] == "7.5" and by["MX"]["impressions"] == "600" and by["MX"]["installs"] == "4"
     assert by[""]["spend"] == "0.5" and by[""]["impressions"] == "100" and by[""]["currency"] == "MXN"
+    assert {(r["campaign_id"], r["adgroup_id"], r["creative_id"]) for r in out} == {("71", "72", "")}
     assert abs(sum(float(r["spend"]) for r in out) - 10.0) < 1e-9
 
 
@@ -97,7 +101,7 @@ def test_google_fetch_requests():
         assert "/v26/customers/1234567890/googleAds:searchStream" in url
         q = data["query"]
         if "FROM ad_group" in q:
-            assert "BETWEEN '2026-12-01' AND '2026-12-17'" in q
+            assert "BETWEEN '2026-12-01' AND '2026-12-17'" in q and "campaign.id" in q and "ad_group.id" in q
             return [{"results": [g("2026-12-16", "App MX", "G1", 1_000_000, 10, 1, 1.0)]}]
         if "FROM user_location_view" in q:
             return [{"results": [g("2026-12-16", "App MX", "G1", 1_000_000, 10, 1, 1.0, "2484")]}]

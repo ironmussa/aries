@@ -30,7 +30,7 @@
 - {model: stall_summary, where: {context_key: "3"}, expect: {installs: 3, stalled_installs: 1}}
 
 - {model: ads_daily, where: {activity_date: "2026-11-01"}, expect: {impressions: 17, impressions_per_user: 1.7, ad_revenue: 0.161}}
-- {model: ad_placements_daily, where: {placement: rv_offline_x2}, expect: {placement_name: Double offline earnings, impressions: 9}}
+- {model: ad_placements_daily, where: {placement: rv_offline_x2, activity_date: "2026-11-01"}, expect: {placement_name: Double offline earnings, impressions: 9}}
 - {model: ad_placements_daily, where: {placement: main_menu}, expect: {placement_name: main_menu, impressions: 1}}
 - {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 1}, expect: {players: 5, churned_players: 1, next_day_churn: 0.2}}
 - {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 2}, expect: {players: 4, next_day_churn: 0.25}}
@@ -38,7 +38,7 @@
 - {model: ad_fatigue, where: {activity_date: "2026-11-01", k: 5}, expect: {players: 1, next_day_churn: 1.0}}
 
 - {model: revenue_daily, where: {activity_date: "2026-11-01"}, expect: {ad_revenue: 0.161, purchase_revenue: 8.97, purchase_revenue_server: 4.99, arpdau: 0.9131, arpdau_server: 0.5151, payers: 2, payer_conversion: 0.2, payers_server: 1, payer_conversion_server: 0.1}}
-- {model: revenue_daily, where: {activity_date: "2026-11-02"}, expect: {purchase_revenue: 0, arpdau: 0}}
+- {model: revenue_daily, where: {activity_date: "2026-11-02"}, expect: {purchase_revenue: 0, ad_revenue: 0.03, arpdau: 0.0033333333333333335}}
 
 - {model: event_loss_daily, where: {activity_date: "2026-11-01"}, expect: {received_events: 115, missing_events: 2, loss_rate: 0.017094017094017096}}
 - {model: event_loss_daily, where: {activity_date: "2026-11-03"}, expect: {received_events: 3, missing_events: 2, loss_rate: 0.4}}
@@ -49,7 +49,10 @@
 
 # Install attribution (precedence mmp > play_referrer > other > organic; earliest within a source).
 - {model: install_attribution, where: {install_id: inst-I1}, expect: {attribution_source: play_referrer, network: google, campaign: launch_us}}
-- {model: install_attribution, where: {install_id: inst-I2}, expect: {attribution_source: mmp, provider: appsflyer, network: meta, campaign: meta_launch}}
+- {model: install_attribution, where: {install_id: inst-I2}, expect: {attribution_source: mmp, provider: appsflyer, network: facebook, campaign: meta_launch}}
+# J3 comes from a Meta ad: its Play referrer network apps.facebook.com is normalized to facebook, and
+# the campaign, ad set and ad ids are the ones the collector decrypted from the Meta Install Referrer.
+- {model: install_attribution, where: {install_id: inst-J3}, expect: {attribution_source: play_referrer, network: facebook, campaign: Meta Launch, campaign_id: "120200000000001", adgroup_id: "120200000000002", creative: Video M, creative_id: "120200000000003"}}
 - {model: install_attribution, where: {install_id: inst-I3}, expect: {attribution_source: organic, network: google-play, campaign: null}}
 - {model: install_attribution, where: {install_id: inst-J2}, expect: {attribution_source: other, network: tiktok}}
 - {model: installs, where: {install_id: inst-I4}, expect: {install_date: "2026-11-01", attribution_source: play_referrer, campaign: launch_us}}
@@ -140,7 +143,7 @@
 # Realized revenue per install cohort (day 0 to day n; empty until day n has ended).
 - {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-01", day_n: 7}, expect: {cohort_size: 10, ad_revenue: 0.161, purchase_revenue: 8.97, purchase_revenue_server: 4.99, payers: 2, payers_server: 1, revenue_per_install: 0.9131}}
 - {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-01", day_n: 30}, expect: {cohort_size: 10, ad_revenue: null, revenue_per_install: null}}
-- {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-02", day_n: 7}, expect: {cohort_size: 5, revenue_per_install: 0.0, payers: 0}}
+- {model: cohort_revenue, where: {app_id: com.example.idle, cohort_date: "2026-11-02", day_n: 7}, expect: {cohort_size: 5, revenue_per_install: 0.006, payers: 0}}
 - {model: cohort_revenue, where: {app_id: com.example.journey, app_version: "1.4.2", day_n: 7}, expect: {cohort_size: 5, revenue_per_install: null}}
 - {model: cohort_revenue, where: {app_id: com.example.journey, app_version: "1.5.0", day_n: 7}, expect: {cohort_size: 1, revenue_per_install: null}}
 
@@ -164,12 +167,14 @@
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, app_version: "1.5.0", placement: double_reward}, expect: {format: rewarded, offers_accepted: 0, displays: 1, failures: 1, impressions: 1, rewards_verified: 0, rewards_granted: 0, viewers: 1, exited_60s: 0, stayed_60s: 0, unknown_follow_up: 1}}
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: load_failed}, expect: {activity_date: "2026-11-05", placement: double_reward, format: rewarded, error_code: "-1009", failures: 1, players: 1}}
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: not_ready}, expect: {error_code: null, failures: 1, players: 1}}
-- {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2, activity_date: "2026-11-01"}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}
 
 # Acquisition cohorts (same definitions as retention and cohort_revenue, by creative too).
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: play_referrer}, expect: {campaign: launch_us, installs: 2, retained_d1: 2, retained_d7: 2, retained_d30: null, revenue_d7: 5.04, revenue_d30: null}}
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: mmp}, expect: {installs: 1, retained_d1: 1, retained_d7: 0, revenue_d7: 4.0}}
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: unknown}, expect: {installs: 6, retained_d1: 0, revenue_d7: 0.051}}
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: mmp}, expect: {network: facebook, campaign_id: (none), creative_id: (none)}}
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-02", attribution_source: play_referrer}, expect: {network: facebook, campaign: Meta Launch, campaign_id: "120200000000001", creative_id: "120200000000003", installs: 1, revenue_d7: 0.03}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, creative: video_a}, expect: {installs: 1, retained_d1: 1, retained_d7: null, revenue_d7: null}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, app_version: "1.4.2", attribution_source: unknown}, expect: {installs: 3, retained_d1: 1}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, app_version: "1.5.0", attribution_source: unknown}, expect: {installs: 1, retained_d1: 0}}
@@ -183,14 +188,18 @@
 # (I1, I4) earned 5.04 USD by D7 (ROAS D7 0.504). Journey 11-05: 10 BRL on facebook = 2 USD (rate 0.2);
 # google/dvb_launch creatives match one attributed install each; D7 has not ended.
 - {model: acquisition_spend_daily, where: {app_id: com.example.idle, campaign: launch_us}, expect: {spend_usd: 10.0, network_installs: 3.0, attributed_installs: 2, revenue_d7: 5.04, revenue_d30: null}}
-- {model: acquisition_spend_daily, where: {app_id: com.example.journey, network: facebook}, expect: {spend_usd: 2.0, attributed_installs: 0}}
+- {model: acquisition_spend_daily, where: {app_id: com.example.journey, network: facebook}, expect: {spend_usd: 2.0, attributed_installs: 0, creative_id: null}}
+# Idle 11-02: 5 USD of Meta spend (network Facebook, normalized) for ad 120200000000003 under a renamed campaign;
+# J3's decrypted referrer has that ad id, so it matches by id: 1 install and its 0.03 USD by D7.
+- {model: acquisition_spend_daily, where: {app_id: com.example.idle, network: facebook}, expect: {spend_date: "2026-11-02", campaign: meta launch br v2, creative: video m v2, campaign_id: "120200000000001", creative_id: "120200000000003", spend_usd: 5.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: 0.03, revenue_d30: null}}
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.idle, spend_date: "2026-11-01"}, expect: {spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.idle, spend_date: "2026-11-02"}, expect: {spend_usd: 10.0, network_installs: 22.0, installs: 5, revenue_d7: 0.03}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.journey, spend_date: "2026-11-05"}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.journey, spend_date: "2026-11-07"}, expect: {spend_usd: 3.0, network_installs: 8.0, installs: 1, revenue_d7: null}}
 # Telemetry gaps: Aries installs against network-reported installs on days with spend (threshold 0.5, at least 5 network installs).
 - {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-01"}, expect: {network_installs: 3.0, installs: 10, install_ratio: 3.3333333333333335, gap_status: too_few_installs, telemetry_gap: false}}
-- {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-02"}, expect: {spend_usd: 5.0, network_installs: 20.0, installs: 5, missing_installs: 15.0, install_ratio: 0.25, gap_threshold: 0.5, gap_status: gap, telemetry_gap: true}}
+- {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-02"}, expect: {spend_usd: 10.0, network_installs: 22.0, installs: 5, missing_installs: 17.0, install_ratio: 0.22727272727272727, gap_threshold: 0.5, gap_status: gap, telemetry_gap: true}}
 - {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-03"}, expect: {network_installs: null, installs: 1, missing_installs: null, install_ratio: null, gap_status: no_network_installs, telemetry_gap: false}}
 - {model: telemetry_gaps_daily, where: {app_id: com.example.journey, spend_date: "2026-11-05"}, expect: {network_installs: 4.0, installs: 6, missing_installs: 0.0, gap_status: too_few_installs, telemetry_gap: false}}
 - {model: telemetry_gaps_daily, where: {app_id: com.example.journey, spend_date: "2026-11-07"}, expect: {network_installs: 8.0, installs: 1, missing_installs: 7.0, install_ratio: 0.125, gap_status: gap, telemetry_gap: true}}
@@ -226,10 +235,11 @@
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, first_session_length: 1 under 20 s, furthest_step: 0}, expect: {app_version: "1.4.2", attribution_source: unknown, network: (none), returned: false, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {attribution_source: play_referrer, network: google}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {attribution_source: unknown, network: (none)}}
-- {model: first_session_diagnostics, where: {app_id: com.example.idle, network: meta}, expect: {attribution_source: mmp, first_session_length: 4 5 min or more, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: mmp}, expect: {network: facebook, first_session_length: 4 5 min or more, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: organic}, expect: {network: google-play, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: unknown, install_date: "2026-11-01"}, expect: {network: (none), first_session_length: 2 20-60 s, installs: 6}}
-- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer}, expect: {network: google, installs: 2}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer, network: google}, expect: {installs: 2}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer, network: facebook}, expect: {install_date: "2026-11-02", installs: 1}}
 # Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}

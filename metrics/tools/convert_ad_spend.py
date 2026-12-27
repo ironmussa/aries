@@ -22,7 +22,7 @@ import sys
 from datetime import datetime
 
 FIELDS = ["app_id", "spend_date", "network", "campaign", "adgroup", "creative", "country", "currency",
-          "spend", "impressions", "clicks", "installs"]
+          "spend", "impressions", "clicks", "installs", "campaign_id", "adgroup_id", "creative_id"]
 
 # Header aliases per field, lower-cased, English and Spanish exports.
 ALIASES = {
@@ -37,6 +37,9 @@ ALIASES = {
         "impressions": ["impressions", "impresiones"],
         "clicks": ["link clicks", "clics en el enlace", "clicks (all)", "clics (todos)"],
         "installs": ["app installs", "mobile app installs", "instalaciones de la app", "instalaciones de la aplicación"],
+        "campaign_id": ["campaign id", "identificador de la campaña"],
+        "adgroup_id": ["ad set id", "identificador del conjunto de anuncios"],
+        "creative_id": ["ad id", "identificador del anuncio"],
     },
     "google_ads": {
         "day": ["day", "día", "dia"],
@@ -49,6 +52,9 @@ ALIASES = {
         "impressions": ["impr.", "impressions", "impresiones"],
         "clicks": ["clicks", "clics"],
         "installs": ["installs", "instalaciones", "conversions", "conversiones"],
+        "campaign_id": ["campaign id", "id de campaña"],
+        "adgroup_id": ["ad group id", "id del grupo de anuncios"],
+        "creative_id": ["ad id", "id del anuncio"],
     },
 }
 REQUIRED = ["day", "campaign", "spend"]
@@ -151,6 +157,8 @@ def convert(text, network, app_id, attribution_network=None, default_currency="U
                 "currency": (get("currency").strip().upper() or (currency_in_header.group(1) if currency_in_header else default_currency)),
                 "spend": f"{spend or 0:.6f}".rstrip("0").rstrip("."),
             }
+            for f in ("campaign_id", "adgroup_id", "creative_id"):
+                record[f] = get(f).strip()
             for f in ("impressions", "clicks", "installs"):
                 v = number(get(f), count=True)
                 record[f] = "" if v is None else f"{v:g}"

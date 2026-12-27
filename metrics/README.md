@@ -130,7 +130,16 @@ Meta reports installs as the `mobile_app_install` action. Google Ads has no ad-l
 App campaigns, so its rows have creative `(none)`, and its installs are the account's
 conversions: keep installs as the only primary conversion of App campaigns. Spend that Google's
 user-location report does not place in a country is kept with an empty country, so totals match
-the account. Per-campaign ROAS needs the campaign names to match the ones in `install_attribution`.
+the account.
+
+Per-campaign ROAS (`acquisition_spend_daily`) needs spend and installs to meet. Rows are matched
+by ad id when the spend has one: `fetch_ad_spend` reads Meta's campaign, ad set and ad ids, and
+the collector decrypts the same ids from the Meta Install Referrer when it has the app's key
+(`ARIES_META_INSTALL_REFERRER_KEYS`, see the collector README). Rows without an ad id (Google
+Ads, or a CSV without the `campaign_id,adgroup_id,creative_id` columns) are matched by campaign
+and creative names, which must match those in `install_attribution`. Networks are normalized on
+both sides: Meta's `apps.facebook.com`, `apps.instagram.com`, `instagram`, `meta`... are all
+`facebook`.
 
 ## Running
 

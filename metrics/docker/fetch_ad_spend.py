@@ -11,7 +11,7 @@ Common:
   ARIES_AD_SPEND_APP_ID      the game's app_id in Aries, for accounts listed without one
   ARIES_AD_SPEND_SINCE       first day to read, YYYY-MM-DD (default: 180 days ago)
 
-Meta (Marketing API, Insights by day, ad and country):
+Meta (Marketing API, Insights by day, ad and country, with the campaign, ad set and ad ids):
   ARIES_META_ACCESS_TOKEN    a system user token with ads_read on the ad accounts
   ARIES_META_AD_ACCOUNTS     ad account ids, comma-separated, each optionally =app_id
                              (act_123,act_456=com.other.game)
@@ -122,6 +122,10 @@ def meta_row(item, app_id, network):
         "impressions": count(item.get("impressions")),
         "clicks": count(item.get("inline_link_clicks")),
         "installs": count(installs),
+        # Meta's ids: the Install Referrer carries the same ones, so installs match spend by ad id.
+        "campaign_id": str(item.get("campaign_id") or ""),
+        "adgroup_id": str(item.get("adset_id") or ""),
+        "creative_id": str(item.get("ad_id") or ""),
     }
 
 
@@ -135,7 +139,7 @@ def fetch_meta(account, app_id, since, until, token, network="facebook", version
             "time_increment": "1",
             "breakdowns": "country",
             "time_range": json.dumps({"since": start.isoformat(), "until": end.isoformat()}),
-            "fields": "date_start,campaign_name,adset_name,ad_name,account_currency,spend,impressions,inline_link_clicks,actions",
+            "fields": "date_start,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,account_currency,spend,impressions,inline_link_clicks,actions",
             "limit": "500",
         }
         url = f"https://graph.facebook.com/{version}/{account}/insights?{urllib.parse.urlencode(params)}"
@@ -180,10 +184,11 @@ def google_rows(totals, by_country, countries, app_id, network):
     def add(a, b):
         return [x + y for x, y in zip(a, b)]
 
-    currency, total = {}, {}
+    currency, total, ids = {}, {}, {}
     for r in totals:
         total[key(r)] = add(total.get(key(r), [0, 0, 0, 0.0]), metrics(r))
         currency[key(r)] = (r.get("customer") or {}).get("currencyCode", "USD")
+        ids[key(r)] = (str(r["campaign"].get("id") or ""), str((r.get("adGroup") or {}).get("id") or ""))
     placed = {}
     for r in by_country:
         code = countries.get(str((r.get("userLocationView") or {}).get("countryCriterionId", "")), "")
@@ -206,6 +211,8 @@ def google_rows(totals, by_country, countries, app_id, network):
             "currency": currency.get((day, campaign, adgroup), "USD").upper(),
             "spend": fmt(max(m[0], 0) / 1e6), "impressions": count(max(m[1], 0)),
             "clicks": count(max(m[2], 0)), "installs": count(round(max(m[3], 0.0), 6)),
+            "campaign_id": ids.get((day, campaign, adgroup), ("", ""))[0],
+            "adgroup_id": ids.get((day, campaign, adgroup), ("", ""))[1], "creative_id": "",
         })
     return out
 
@@ -215,7 +222,7 @@ def fetch_google(customer, app_id, since, until, creds, network="google", versio
     search = lambda q: google_search(customer, q, access, creds["developer_token"], creds.get("login_customer_id"), version, post)
     between = f"segments.date BETWEEN '{since.isoformat()}' AND '{until.isoformat()}'"
     metrics = "metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions"
-    totals = search(f"SELECT segments.date, campaign.name, ad_group.name, customer.currency_code, {metrics} FROM ad_group WHERE {between}")
+    totals = search(f"SELECT segments.date, campaign.id, campaign.name, ad_group.id, ad_group.name, customer.currency_code, {metrics} FROM ad_group WHERE {between}")
     try:
         by_country = search(f"SELECT segments.date, campaign.name, ad_group.name, user_location_view.country_criterion_id, {metrics} FROM user_location_view WHERE {between}")
         geo = search("SELECT geo_target_constant.id, geo_target_constant.country_code FROM geo_target_constant WHERE geo_target_constant.target_type = 'Country'")

@@ -10,9 +10,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import convert_ad_spend as c  # noqa: E402
 import merge_ad_spend as m  # noqa: E402
 
-META_EN = """Day,Campaign name,Ad set name,Ad name,Country,Amount spent (USD),Impressions,Link clicks,App installs
-2026-12-01,Launch BR,Broad,Video A,BR,"1,234.50","10,000",120,45
-2026-12-01,Launch BR,Broad,Video B,MX,10.00,800,,3
+META_EN = """Day,Campaign ID,Campaign name,Ad set name,Ad ID,Ad name,Country,Amount spent (USD),Impressions,Link clicks,App installs
+2026-12-01,1201,Launch BR,Broad,1203,Video A,BR,"1,234.50","10,000",120,45
+2026-12-01,1201,Launch BR,Broad,1204,Video B,MX,10.00,800,,3
 """
 META_ES = """Día,Nombre de la campaña,Nombre del conjunto de anuncios,Nombre del anuncio,País,Importe gastado (BRL),Impresiones,Clics en el enlace,Instalaciones de la app
 01/12/2026,Lanzamiento,Amplio,Video A,BR,"1.234,50",10.000,120,45
@@ -36,7 +36,8 @@ def test_meta_english_export():
     assert (written, skipped) == (2, 0)
     assert r[0] == {"app_id": "com.example.game", "spend_date": "2026-12-01", "network": "facebook", "campaign": "Launch BR",
                     "adgroup": "Broad", "creative": "Video A", "country": "BR", "currency": "USD", "spend": "1234.5",
-                    "impressions": "10000", "clicks": "120", "installs": "45"}
+                    "impressions": "10000", "clicks": "120", "installs": "45",
+                    "campaign_id": "1201", "adgroup_id": "", "creative_id": "1203"}
     assert r[1]["clicks"] == "" and r[1]["country"] == "MX"
 
 
@@ -68,6 +69,15 @@ def test_missing_required_column_is_reported():
         assert "spend" in str(e)
     else:
         raise AssertionError("expected an error")
+
+
+def test_merge_accepts_the_header_without_ids():
+    legacy = ",".join(m.LEGACY_FIELDS) + "\n"
+    out, added, skipped = m.merge(",".join(m.FIELDS) + "\n", legacy + "com.a,2026-12-01,google,c1,,,BR,USD,12,,,\n")
+    assert (added, skipped) == (1, 0)
+    assert rows(out)[0]["creative"] == "(none)" and rows(out)[0]["creative_id"] == ""
+    out, added, _ = m.merge(out, ",".join(m.FIELDS) + "\n" + "com.a,2026-12-01,facebook,c1,,Ad,BR,USD,1,,,,11,12,13\n")
+    assert added == 1 and [r["creative_id"] for r in rows(out)] == ["13", ""]
 
 
 def test_merge_replaces_by_key_and_skips_bad_rows():

@@ -23,7 +23,9 @@ select
     campaign,
     campaign_id,
     adgroup,
+    adgroup_id,
     creative,
+    creative_id,
     medium,
     event_date as attribution_date,
     {{ refreshed_at() }} as refreshed_at
