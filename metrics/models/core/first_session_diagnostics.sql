@@ -1,6 +1,7 @@
 -- Installs with an observed first open, grouped by what their first session looked like: install
 -- day, app version, country, device model and OS version (from the first-open session_start, which
--- is sent with or without analytics consent), whether analytics consent was granted at that first
+-- is sent with or without analytics consent), the install's attribution source and network (from
+-- install_attribution through installs; 'unknown' is not organic: nothing was reported), whether analytics consent was granted at that first
 -- open or ever, how long the first session lasted, the furthest main journey step reached in it,
 -- and whether the install came back on a later day. Separates the reasons an install never reached
 -- game ready: a start-up that stalls or is closed within seconds (often on particular devices or
@@ -46,6 +47,8 @@ per_install as (
         coalesce(nullif(f.country, ''), '(unknown)') as country,
         coalesce(nullif(f.device_model, ''), '(unknown)') as device_model,
         coalesce(nullif(f.os_version, ''), '(unknown)') as os_version,
+        coalesce(i.attribution_source, 'unknown') as attribution_source,
+        coalesce(i.network, '(none)') as network,
         coalesce(f.consent_analytics, false) as consent_at_open,
         coalesce(c.ever_consented, 0) = 1 as ever_consented,
         case
@@ -58,16 +61,17 @@ per_install as (
         j.furthest_step as furthest_step,
         coalesce(r.returned, 0) = 1 as returned
     from first_open f
+    left join {{ ref('installs') }} i on i.app_id = f.app_id and i.install_id = f.install_id
     left join consent c on c.app_id = f.app_id and c.install_id = f.install_id
     left join first_seconds s on s.app_id = f.app_id and s.install_id = f.install_id
     left join returned r on r.app_id = f.app_id and r.install_id = f.install_id
     left join furthest j on j.app_id = f.app_id and j.install_id = f.install_id
 )
 select
-    app_id, install_date, app_version, country, device_model, os_version, consent_at_open, ever_consented,
+    app_id, install_date, app_version, country, device_model, os_version, attribution_source, network, consent_at_open, ever_consented,
     first_session_length, furthest_step, returned,
     count(*) as installs,
     {{ refreshed_at() }} as refreshed_at
 from per_install
-group by app_id, install_date, app_version, country, device_model, os_version, consent_at_open, ever_consented,
+group by app_id, install_date, app_version, country, device_model, os_version, attribution_source, network, consent_at_open, ever_consented,
          first_session_length, furthest_step, returned

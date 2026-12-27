@@ -196,6 +196,13 @@
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, consent_at_open: false}, expect: {ever_consented: true, first_session_length: 3 1-5 min, furthest_step: 1, returned: true, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {device_model: SM-A556E, first_session_length: 3 1-5 min, furthest_step: 2, returned: false}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {first_session_length: 4 5 min or more, returned: true, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, first_session_length: 1 under 20 s, furthest_step: 0}, expect: {app_version: "1.4.2", attribution_source: unknown, network: (none), returned: false, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {attribution_source: play_referrer, network: google}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {attribution_source: unknown, network: (none)}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, network: meta}, expect: {attribution_source: mmp, first_session_length: 4 5 min or more, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: organic}, expect: {network: google-play, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: unknown, install_date: "2026-11-01"}, expect: {network: (none), first_session_length: 2 20-60 s, installs: 6}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer}, expect: {network: google, installs: 2}}
 # Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}

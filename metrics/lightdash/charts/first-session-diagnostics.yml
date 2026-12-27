@@ -6,7 +6,8 @@ contentType: chart
 description: New installs by first-session length, analytics consent (at first open and ever)
   and the furthest journey step reached, with how many came back. Installs at step 0 that leave
   in under 20 s point to a start-up problem; long sessions without consent are players whose
-  gameplay Aries cannot see. Group by country or device_model to find where it concentrates.
+  gameplay Aries cannot see. Group by country, device_model, app_version or network to find where
+  it concentrates (unknown attribution is never organic).
 metricQuery:
   additionalMetrics: []
   customDimensions: []
