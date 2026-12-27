@@ -77,6 +77,11 @@
 - {model: journey_funnel, where: {app_id: com.example.journey, app_version: "1.5.0", step_index: 5}, expect: {step_name: first_merge, follow_on: true, installs_reached: 1, conversion: 1.0, median_seconds_from_first_open: 40.0}}
 - {model: journey_progress, where: {install_id: inst-P2, step_index: 3}, expect: {seconds_from_previous: 160.0, seconds_from_first_open: 260.0}}
 - {model: journey_progress, where: {install_id: inst-P3, step_index: 5}, expect: {follow_on: true, seconds_from_first_open: 40.0}}
+# Late consent: P7 (1.6.0, cohort 2026-11-07) is ready before granting consent; its custom.ready_after_consent (12 s) reaches game_ready, its later boot load (14 s) does not count twice.
+- {model: journey_funnel, where: {app_id: com.example.journey, app_version: "1.6.0", step_index: 1}, expect: {cohort_date: "2026-11-07", step_name: game_ready, installs_reached: 1, cohort_size: 1, previous_reached: 1, dropped_installs: 0, conversion: 1.0, median_seconds_from_previous: 12.0}}
+- {model: journey_funnel, where: {app_id: com.example.journey, app_version: "1.6.0", step_index: 2}, expect: {installs_reached: 0, dropped_installs: 1, conversion: 0.0}}
+- {model: journey_progress, where: {install_id: inst-P7, step_index: 1}, expect: {step_name: game_ready, seconds_from_previous: 12.0, seconds_from_first_open: 12.0}}
+- {model: journey_progress, where: {install_id: inst-P4, step_index: 1}, expect: {step_name: game_ready, seconds_from_first_open: 20.0}}
 # Cohort 11-01 of the first app: I1's attempts carry its second session's id, so only I2 and I3 count.
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 1}, expect: {installs_reached: 2, cohort_size: 10}}
 - {model: journey_funnel, where: {app_id: com.example.idle, cohort_date: "2026-11-01", step_index: 3}, expect: {installs_reached: 0, dropped_installs: 1, conversion: 0.0}}
@@ -84,7 +89,8 @@
 - {model: journey_follow_on, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 5}, expect: {step_name: first_merge, cohort_size: 4, reached_first_session: 1, reached_d0: 1, reached_d1: 2, rate_first_session: 0.25, rate_d0: 0.25, rate_d1: 0.5}}
 - {model: journey_follow_on, where: {app_id: com.example.journey, app_version: "1.5.0", step_index: 5}, expect: {step_name: first_merge, cohort_size: 1, reached_first_session: 1, reached_d0: 1, reached_d1: 1, rate_first_session: 1.0, rate_d1: 1.0, median_seconds_from_first_open_d1: 40.0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 1}, expect: {furthest_step_name: second_weapon, cohort_size: 1, retention: 1.0}}
-- {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 1, day_n: 1}, expect: {retained_installs: 1}}
+- {model: journey_retention, where: {app_id: com.example.journey, app_version: "1.4.2", furthest_step_index: 1, day_n: 1}, expect: {retained_installs: 1}}
+- {model: journey_retention, where: {app_id: com.example.journey, app_version: "1.6.0", furthest_step_index: 1, day_n: 1}, expect: {furthest_step_name: game_ready, cohort_size: 1, retained_installs: 0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 3, day_n: 1}, expect: {retained_installs: 0}}
 - {model: journey_retention, where: {app_id: com.example.journey, furthest_step_index: 4, day_n: 7}, expect: {retained_installs: null}}
 
@@ -193,7 +199,8 @@
 # First-session diagnostics, cohort 11-05 (P1-P5): P5 opens from Germany on a low-end phone and leaves in 15 s;
 # P4 opens without analytics consent (its session_start is exempt) and grants it later.
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, country: DE}, expect: {install_date: "2026-11-05", device_model: SM-A055F, os_version: "14", consent_at_open: true, first_session_length: 1 under 20 s, furthest_step: 0, returned: false, installs: 1}}
-- {model: first_session_diagnostics, where: {app_id: com.example.journey, consent_at_open: false}, expect: {ever_consented: true, first_session_length: 3 1-5 min, furthest_step: 1, returned: true, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.4.2", consent_at_open: false}, expect: {ever_consented: true, first_session_length: 3 1-5 min, furthest_step: 1, returned: true, installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.6.0"}, expect: {consent_at_open: false, ever_consented: true, first_session_length: 2 20-60 s, furthest_step: 1, returned: false, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {device_model: SM-A556E, first_session_length: 3 1-5 min, furthest_step: 2, returned: false}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, furthest_step: 4}, expect: {first_session_length: 4 5 min or more, returned: true, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.journey, first_session_length: 1 under 20 s, furthest_step: 0}, expect: {app_version: "1.4.2", attribution_source: unknown, network: (none), returned: false, installs: 1}}

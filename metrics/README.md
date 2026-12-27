@@ -73,11 +73,18 @@ com.game,opening_loop,1,game_ready,tech.load,phase,eq,boot,false
 com.game,opening_loop,1,game_ready,custom.ready_after_consent,,,,false
 ```
 
+- Rows of a step that name the same event are one condition set (AND); rows naming different events are alternatives (OR). A CSV with one event per step needs no change.
 - `property` is looked up at the top level of `properties` (where `custom.*` parameters are), then in `properties.context`.
 - `eq` compares text; `gte` is a numeric minimum. A row with no `property` matches the event name alone.
 - Main steps are numbered 1..n. Step k is the earliest matching event after step k−1 in the install's first-open session. Step 0, the first-open `session_start`, is implicit, and the cohort is the installs where it was observed.
 - `follow_on` steps are milestones reached in the same session in any order, such as the first merge.
 - The `journey_steps_valid` test rejects malformed funnels.
+
+### Late consent
+
+With a late consent prompt (shown after the game is ready), a player who grants analytics consent only then never sends `tech.load phase=boot`: it is not consent-exempt, so it is dropped before consent and has no meaning after it. Only the first-open `session_start` (exempt) arrives. To count those players at `game_ready`, the game sends a custom event once consent is granted, for example `custom.ready_after_consent`, and its funnel lists that event as an alternative of the step (the two rows above). The step is reached at the earliest of its events, so a game that sends both counts the player once.
+
+We chose alternative events over a `late_consent` property on `tech.load`: core events cannot carry properties the spec does not list, a load sent after consent would report a duration and a time that did not happen, and the same mechanism serves any step that a game can reach in more than one way. The consent must still arrive in the first-open session: the step is a first-session step, and a player who grants consent only in a later session has no first-session events beyond `session_start`.
 
 Seeds are recreated on every refresh (`dbt seed --full-refresh`, in `docker/run.sh` and CI), so a new setting column never meets a table created by an older version.
 

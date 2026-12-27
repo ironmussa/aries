@@ -349,6 +349,15 @@ def journey(events: list):
     p6.session_start(at(30))
     boot(p6, 35)
 
+    # P7 (release 1.6.0, cohort 2026-11-07) grants analytics consent after the game is ready.
+    # The game reports readiness once consent arrives (custom.ready_after_consent), then also
+    # sends its boot load: game_ready counts once, at the earliest of its two events.
+    p7 = Install("inst-P7", events, JOURNEY_APP, version="1.6.0", device=phone)
+    p7.session_start(at(0, day=2), first_open=True, consent=False)  # consent-exempt, sent before the prompt
+    p7.emit("custom.ready_after_consent", at(12, day=2), {"ready": True})
+    p7.emit("tech.load", at(14, day=2), {"phase": "boot", "duration_ms": 1500})
+    p7.session_end(at(30, day=2), 30)
+
 
 def main():
     out = HERE / "events.jsonl"
