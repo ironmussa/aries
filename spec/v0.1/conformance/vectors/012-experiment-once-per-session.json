@@ -54,6 +54,12 @@
         }
       },
       {
+        "event_name": "session_pause",
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
         "event_name": "session_end"
       },
       {

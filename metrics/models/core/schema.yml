@@ -702,7 +702,7 @@ models:
       - name: refreshed_at
 
   - name: playtime_sessions
-    description: "One row per session of an install with an observed first open: foreground seconds (session_end.duration_ms, also when recovered) and day_n (UTC server days after install). A session with no session_end counts from its session_start to its last event (estimated = 1): a lower bound that may include short background periods. Input of playtime_reach."
+    description: "One row per session of an install with an observed first open: foreground seconds (session_end.duration_ms, also when recovered) and day_n (UTC server days after install). A session with no session_end takes the largest session_pause.duration_ms, its foreground time up to the last move to the background (estimated = 0). With neither, it counts from its session_start to its last event (estimated = 1): a lower bound that may include short background periods. Input of playtime_reach."
     columns:
       - name: app_id
       - name: app_version
@@ -965,7 +965,7 @@ models:
       - name: refreshed_at
 
   - name: ad_placement_funnel_daily
-    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), ads displayed and failed requests (game_config.ad_show_event and ad_failure_event, with the breakdown in ad_failures_daily), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
+    description: "Ads per placement, format and UTC day: accepted offers (ad_offer), ads displayed and failed requests (game_config.ad_show_event and ad_failure_event, with the breakdown in ad_failures_daily), paid impressions (ad_impression), verified rewards (ad_reward), rewards the game confirmed it gave (game_config.ad_grant_event), and the 60 seconds after each impression in its session: exited (session_end within 60 s), stayed (activity past 60 s) or unknown (nothing later observed, never counted as an exit; a session_pause alone is not a follow-up). Post-ad exit rate = exited / (exited + stayed). Offers and rewards carry the game's placement and impressions the ad network's: map them in the catalog when they differ."
     columns:
       - name: app_id
       - name: app_version

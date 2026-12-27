@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BrowserLifecycle } from "../src/lifecycle";
 import { conforms, pendingEvents, rig } from "./harness";
 
 const MIN = 60_000;
@@ -26,7 +27,7 @@ describe("sessions (core-events requirements)", () => {
     r.lifecycle.set("foreground");
     r.aries.milestone({ milestone_type: "player_level", value: 2 });
     const events = await pendingEvents(r);
-    expect(names(events)).toEqual(["session_start", "milestone"]);
+    expect(names(events)).toEqual(["session_start", "session_pause", "milestone"]);
     expect(new Set(events.map((e) => e.identity.session_id)).size).toBe(1);
   });
 
@@ -37,12 +38,48 @@ describe("sessions (core-events requirements)", () => {
     const hiddenAt = r.clock.t;
     r.clock.advance(45 * MIN);
     r.lifecycle.set("foreground");
-    const [start, end, next] = await pendingEvents(r);
-    expect(names([start!, end!, next!])).toEqual(["session_start", "session_end", "session_start"]);
+    const [start, pause, end, next] = await pendingEvents(r);
+    expect(names([start!, pause!, end!, next!])).toEqual(["session_start", "session_pause", "session_end", "session_start"]);
     expect(end!.identity.session_id).toBe(start!.identity.session_id);
     expect(end!.properties).toEqual({ duration_ms: 2 * MIN });
     expect(end!.time.client_ts).toBe(hiddenAt);
     expect(next!.identity.session_id).not.toBe(start!.identity.session_id);
+  });
+
+  it("emits session_pause with the accumulated foreground time on every move to the background", async () => {
+    const r = await rig();
+    r.clock.advance(3 * MIN);
+    r.lifecycle.set("background");
+    r.clock.advance(10 * MIN);
+    r.lifecycle.set("foreground");
+    r.clock.advance(4 * MIN);
+    r.lifecycle.set("background");
+    const events = await pendingEvents(r);
+    expect(names(events)).toEqual(["session_start", "session_pause", "session_pause"]);
+    expect(events.slice(1).map((e) => e.properties)).toEqual([{ duration_ms: 3 * MIN }, { duration_ms: 7 * MIN }]);
+    expect(new Set(events.map((e) => e.identity.session_id)).size).toBe(1);
+    for (const e of events) expect(conforms(e)).toEqual([]);
+  });
+
+  it("emits one session_pause when visibilitychange and pagehide both fire", async () => {
+    const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    const win = new EventTarget();
+    const r = await rig({ lifecycle: new BrowserLifecycle(doc as unknown as Document, win as unknown as Window) });
+    r.clock.advance(MIN);
+    doc.visibilityState = "hidden";
+    doc.dispatchEvent(new Event("visibilitychange"));
+    r.clock.advance(50);
+    win.dispatchEvent(new Event("pagehide"));
+    const events = await pendingEvents(r);
+    expect(names(events)).toEqual(["session_start", "session_pause"]);
+    expect(events[1]!.properties).toEqual({ duration_ms: MIN });
+  });
+
+  it("emits session_pause without analytics consent", async () => {
+    const r = await rig({ consent: { analytics: false, ads: false } });
+    r.clock.advance(MIN);
+    r.lifecycle.set("background");
+    expect(names(await pendingEvents(r))).toEqual(["session_start", "session_pause"]);
   });
 
   it("counts foreground time only", async () => {

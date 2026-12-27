@@ -1,0 +1,72 @@
+{
+  "name": "025-session-pause-then-killed",
+  "description": "An app killed in the background after a session_pause still recovers its session_end on the next launch, timed at the pause.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 90000
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "relaunch",
+      "after_ms": 86400000
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 90000
+          }
+        },
+        "properties": {
+          "duration_ms": 90000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_end",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 90000
+          }
+        },
+        "properties": {
+          "duration_ms": 90000,
+          "recovered": true
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_start",
+        "properties": {
+          "first_open": false
+        },
+        "identity": {
+          "session_id": "$s2"
+        }
+      }
+    ]
+  }
+}

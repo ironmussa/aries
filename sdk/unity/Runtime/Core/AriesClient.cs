@@ -219,7 +219,8 @@ namespace Aries
 
                 if (state == LifecycleState.Background)
                 {
-                    if (_session.ForegroundSince.HasValue)
+                    bool wasForeground = _session.ForegroundSince.HasValue;
+                    if (wasForeground)
                     {
                         _session.ForegroundMs += now - _session.ForegroundSince.Value;
                     }
@@ -227,10 +228,17 @@ namespace Aries
                     _session.HiddenAt = now;
                     _session.LastActivity = now;
                     SaveSession(_session);
-                    return;
+                    if (wasForeground)
+                    {
+                        EmitInternal(
+                            "session_pause",
+                            new Dictionary<string, object>(StringComparer.Ordinal)
+                            {
+                                ["duration_ms"] = Math.Max(0L, _session.ForegroundMs)
+                            });
+                    }
                 }
-
-                if (_session.HiddenAt.HasValue && now - _session.HiddenAt.Value > _config.SessionTimeoutMs)
+                else if (_session.HiddenAt.HasValue && now - _session.HiddenAt.Value > _config.SessionTimeoutMs)
                 {
                     EmitInternal(
                         "session_end",
@@ -248,6 +256,7 @@ namespace Aries
                     _session.LastActivity = now;
                     SaveSession(_session);
                 }
+                // Also on the way to the background: the player may never come back.
                 shouldFlush = _config.FlushIntervalMs > 0;
             }
 

@@ -5,9 +5,9 @@ The reference Aries producer for HTML5 games, running in browsers and in WebView
 It takes care of everything the game should not have to build by hand:
 
 - **Envelope:** UUIDv7 `event_id`, the per-install `seq`, identity scopes, the `state` snapshot and the `privacy` block.
-- **Sessions:** `session_start` and `session_end` are automatic, including the 30-minute background timeout and recovery after the operating system kills the app.
+- **Sessions:** `session_start`, `session_pause` (every time the app goes to the background, with the foreground time so far) and `session_end` are automatic, including the 30-minute background timeout and recovery after the operating system kills the app.
 - **Attempts and runs:** `attempt_id` and `run_id` are attached to every event while active; an attempt left open by a crash is closed as `interrupted` on the next launch.
-- **Consent:** without analytics consent only `session_start`, `session_end` and `purchase` are sent; the advertising ID is sent only with ad consent and a general audience.
+- **Consent:** without analytics consent only `session_start`, `session_pause`, `session_end` and `purchase` are sent; the advertising ID is sent only with ad consent and a general audience.
 - **Delivery:** events are persisted in IndexedDB, sent in gzip batches of up to 500 events, retried with exponential backoff, and flushed with a beacon when the page is hidden.
 
 ## Install

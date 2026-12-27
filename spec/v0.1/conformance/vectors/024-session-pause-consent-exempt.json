@@ -1,0 +1,55 @@
+{
+  "name": "024-session-pause-consent-exempt",
+  "description": "session_pause is consent-exempt, like session_start and session_end.",
+  "config": {
+    "consent": {
+      "analytics": false,
+      "ads": false
+    }
+  },
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 45000
+    },
+    {
+      "op": "background"
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 45000
+          }
+        },
+        "properties": {
+          "duration_ms": 45000
+        },
+        "identity": {
+          "session_id": "$s1"
+        },
+        "seq": 2,
+        "privacy": {
+          "consent": {
+            "analytics": false,
+            "ads": false
+          }
+        }
+      }
+    ]
+  }
+}

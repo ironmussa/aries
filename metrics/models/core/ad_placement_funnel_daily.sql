@@ -5,6 +5,8 @@
 --   stayed     the session went on past 60 s (any later event in it after that);
 --   unknown    nothing later was observed in the session (the app may have been killed, or the
 --              events lost): never counted as an exit.
+-- session_pause counts as neither: a fullscreen ad can itself send the app to the background, and
+-- ignoring it keeps the rates comparable with SDK versions that do not send it.
 -- Rewards granted: events named by game_config.ad_grant_event (with a placement property) that
 -- meet game_config.ad_grant_success (key=value), the game's confirmation that the reward was given.
 -- Reward delivery rate = granted / verified.
@@ -76,11 +78,11 @@ impressions as (
     where event_name = 'ad_impression'
 ),
 follow_up as (
-    -- For each impression: the earliest session_end after it, and the latest other event in the session.
+    -- For each impression: the earliest session_end after it, and the latest other event in the session (session_pause aside).
     select
         i.app_id as app_id, i.install_id as install_id, i.seq as seq,
         min(case when e.event_name = 'session_end' and e.seq > i.seq then {{ epoch_ms('e.client_ts') }} end) as end_ms,
-        max(case when e.event_name <> 'session_end' and e.seq > i.seq then {{ epoch_ms('e.client_ts') }} end) as last_ms
+        max(case when e.event_name not in ('session_end', 'session_pause') and e.seq > i.seq then {{ epoch_ms('e.client_ts') }} end) as last_ms
     from impressions i
     join {{ ref('stg_events') }} e
         on e.app_id = i.app_id and e.install_id = i.install_id and e.session_id = i.session_id

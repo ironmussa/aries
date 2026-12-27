@@ -26,7 +26,7 @@ const (
 )
 
 // ConsentExempt lists events accepted without analytics consent.
-var ConsentExempt = map[string]bool{"session_start": true, "session_end": true, "purchase": true}
+var ConsentExempt = map[string]bool{"session_start": true, "session_pause": true, "session_end": true, "purchase": true}
 
 // Store persists accepted and rejected events.
 type Store interface {
