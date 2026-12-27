@@ -133,21 +133,27 @@ describe("transport (ingestion-protocol, producer side)", () => {
     expect(url.searchParams.get("attestation")).toBe("tok");
     expect(beacons[0]!.data.type).toBe("text/plain;charset=utf-8");
     const body = JSON.parse(await beacons[0]!.data.text());
-    // session_pause (seq 4) goes first, then the older events.
+    // session_pause (seq 4) goes first, then the older events (session_start was already delivered).
     expect(body.events.map((e: { seq: number }) => e.seq)).toEqual([4, 2, 3]);
     // Events stay queued; if the beacon arrived, the next flush reports them as duplicates.
     expect((await pendingEvents(r)).map((e) => e.seq)).toEqual([2, 3, 4]);
   });
 
-  it("puts session_pause in the beacon even when the queue exceeds the beacon size", async () => {
+  it("puts session_pause and its session_start in the beacon even when the queue exceeds the beacon size", async () => {
     const beacons: Blob[] = [];
     const r = await rig({ sendBeacon: (_url, data) => (beacons.push(data), true) });
     level(r, 300);
     r.lifecycle.set("background");
-    expect(beacons[0]!.size).toBeLessThanOrEqual(MAX_BEACON_BYTES);
-    const { events } = JSON.parse(await beacons[0]!.text()) as { events: { event_name: string }[] };
-    expect(events[0]!.event_name).toBe("session_pause");
-    expect(events.length).toBeLessThan(302); // not everything fits
+    r.clock.advance(31 * 60_000);
+    r.lifecycle.set("foreground"); // a second session, whose start is queued after everything else
+    r.lifecycle.set("background");
+    const last = beacons.at(-1)!;
+    expect(last.size).toBeLessThanOrEqual(MAX_BEACON_BYTES);
+    const { events } = JSON.parse(await last.text()) as { events: { event_name: string; seq: number; identity: { session_id: string } }[] };
+    expect(events.slice(0, 2).map((e) => e.event_name)).toEqual(["session_pause", "session_start"]);
+    expect(events[1]!.identity.session_id).toBe(events[0]!.identity.session_id);
+    expect(new Set(events.map((e) => e.seq)).size).toBe(events.length);
+    expect(events.length).toBeLessThan(300); // not everything fits
   });
 
   it("parses Retry-After as seconds or an HTTP date", () => {

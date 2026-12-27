@@ -258,8 +258,10 @@ export class Aries {
       this.saveSession();
       const older = [...this.unsent.values()];
       const pause = wasForeground ? this.emit("session_pause", { duration_ms: Math.max(0, s.foregroundMs) }) : null;
-      // First in the beacon: its size is limited, and the player may never come back.
-      this.transport.beacon(pause ? [pause, ...older] : older);
+      // The beacon's size is limited and the player may never come back: the pause goes first, with
+      // its session's start, without which the metrics layer cannot use it.
+      const isStart = (e: AriesEvent) => e.event_name === "session_start" && e.identity.session_id === s.id;
+      this.transport.beacon(pause ? [pause, ...older.filter(isStart), ...older.filter((e) => !isStart(e))] : older);
       return;
     }
     if (s.hiddenAt !== null && now - s.hiddenAt > this.timeoutMs) {

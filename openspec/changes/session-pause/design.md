@@ -19,7 +19,7 @@ Sending a provisional `session_end` on every move to the background was rejected
 
 ### 3. First in the beacon
 
-Browsers cap pending beacons at 64 KB, and the SDK fills its beacon from the oldest event. With a long offline queue the pause would be left out, so it goes first. Batches have no required order: `seq` gives it.
+Browsers cap pending beacons at 64 KB, and the SDK fills its beacon from the oldest event. With a long offline queue the pause would be left out, so it goes first, followed by its session's `session_start` if that is still unsent: without the start the metrics layer has no session to attach it to. Batches have no required order: `seq` gives it.
 
 ### 4. One pause per move to the background
 
