@@ -40,6 +40,12 @@ from aries_metrics.first_session_diagnostics
 where app_id = 'APP' and first_session_length = '1 under 20 s' and coalesce(furthest_step, 0) = 0
 group by device_model, country, app_version order by n_installs desc limit 20;
 
+select app_version, attribution_source, network, sum(installs) as n_installs,  -- very short first sessions with no progress by version and acquisition network: a release or a change in traffic mix?
+       sumIf(installs, first_session_length = '1 under 20 s' and coalesce(furthest_step, 0) = 0) as n_quick_exits,
+       n_quick_exits / n_installs as quick_exit_share
+from aries_metrics.first_session_diagnostics where app_id = 'APP'
+group by app_version, attribution_source, network order by app_version, n_installs desc;
+
 select app_version, error_code, stage, reason, sum(errors) as n_errors, sum(first_session_players) as first_session  -- errors the game reported (game_config.error_event), boot.* are start-up failures
 from aries_metrics.startup_errors_daily where app_id = 'APP'
 group by app_version, error_code, stage, reason order by n_errors desc limit 20;

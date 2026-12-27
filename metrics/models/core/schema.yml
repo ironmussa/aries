@@ -1141,7 +1141,7 @@ models:
       - name: refreshed_at
 
   - name: first_session_diagnostics
-    description: "Installs with an observed first open, grouped by what their first session looked like: install day, app version, country, device model and OS version (from the first-open session_start, sent with or without consent), analytics consent at that first open and ever, first-session length, furthest main journey step reached in it (0: none after first open) and whether the install came back on a later day. Separates a start-up closed within seconds (by device or country), play without analytics consent (no gameplay events arrive) and measurement gaps. Counts only."
+    description: "Installs with an observed first open, grouped by what their first session looked like: install day, app version, country, device model and OS version (from the first-open session_start, sent with or without consent), attribution source and network (unknown is never organic), analytics consent at that first open and ever, first-session length, furthest main journey step reached in it (0: none after first open) and whether the install came back on a later day. Separates a start-up closed within seconds (by device, country, version or acquisition network), play without analytics consent (no gameplay events arrive) and measurement gaps. Counts only."
     columns:
       - name: app_id
       - name: install_date
@@ -1150,6 +1150,10 @@ models:
       - name: country
       - name: device_model
       - name: os_version
+      - name: attribution_source
+        description: The install's attribution source (installs.attribution_source, from install_attribution); unknown means none was reported and is never organic.
+      - name: network
+        description: The install's attribution network (installs.network), or (none).
       - name: consent_at_open
         description: Analytics consent on the first-open session_start.
       - name: ever_consented
