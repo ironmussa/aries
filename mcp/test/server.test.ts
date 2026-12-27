@@ -46,6 +46,20 @@ describe("tools", () => {
     expect(missing.isError).toBe(true);
   });
 
+  it("list_metrics shows how many first attempts pacing excludes, per encounter", async () => {
+    const client = await connect(fakeDb([]).db);
+    for (const [table, metric] of [
+      ["encounter_pacing_daily", "encounter_excluded_first_share"],
+      ["encounter_by_version", "version_excluded_first_share"],
+    ]) {
+      const out = textOf(await client.callTool({ name: "list_metrics", arguments: { table } }));
+      expect(out).toContain("excluded_first_attempts");
+      expect(out).toContain("all_first_attempts");
+      expect(out).toContain(metric);
+      expect(out).toMatch(/above 50%/i);
+    }
+  });
+
   it("kpi_summary uses query parameters, ratios of sums, and excludes unfinished retention days from both sides", async () => {
     const { db, calls } = fakeDb([
       [/FROM installs/, [[15, 9]]],

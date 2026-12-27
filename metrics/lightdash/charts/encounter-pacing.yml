@@ -10,6 +10,15 @@ chartConfig:
           min: 0
         target:
           fieldId: encounter_pacing_daily_encounter_first_clear_rate
+      - applyTo: cell
+        color:
+          end: "#E03131"
+          start: "#FFFFFF"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: encounter_pacing_daily_encounter_excluded_first_share
     showColumnCalculation: false
   type: table
 contentType: chart
@@ -17,7 +26,9 @@ description: >-
   Per encounter (Adventure stage and area, Pick arena...): attempts, first-attempt
   clear rate, clear and timeout rates, exits and returns, attempts with an unknown
   outcome (started, never ended), median active clear time and median progress at
-  timeout. Separates hard encounters from slow ones.
+  timeout. Separates hard encounters from slow ones. The share of first attempts
+  excluded (game_config.pacing_exclude, for example resumed rounds) should stay low:
+  above 50% the first-attempt clear rate rests on few installs and is not reliable.
 metricQuery:
   additionalMetrics: []
   customDimensions: []
@@ -30,6 +41,7 @@ metricQuery:
   metrics:
     - encounter_pacing_daily_encounter_attempts
     - encounter_pacing_daily_encounter_first_clear_rate
+    - encounter_pacing_daily_encounter_excluded_first_share
     - encounter_pacing_daily_encounter_clear_rate
     - encounter_pacing_daily_encounter_timeout_rate
     - encounter_pacing_daily_encounter_quits
@@ -49,6 +61,7 @@ tableConfig:
     - encounter_pacing_daily_encounter
     - encounter_pacing_daily_encounter_attempts
     - encounter_pacing_daily_encounter_first_clear_rate
+    - encounter_pacing_daily_encounter_excluded_first_share
     - encounter_pacing_daily_encounter_clear_rate
     - encounter_pacing_daily_encounter_timeout_rate
     - encounter_pacing_daily_encounter_quits

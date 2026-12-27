@@ -102,6 +102,12 @@
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: pick_1_1, segment: "2"}, expect: {encounter: pick_1_1, attempts: 1, wins: 1, first_attempts: 0, median_clear_seconds: 60.0}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: adventure_1_1}, expect: {segment: "2", attempts: 0, first_attempts: 0, median_clear_seconds: null, excluded_attempts: 1}}
 - {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: pick_1_1}, expect: {attempts: 0, excluded_attempts: 1}}
+# boss_1_1: the game marks P1's and P4's first rounds resumed=true by mistake; P6's first attempt (11-05) is included.
+# 2 of 3 first attempts are excluded, so dq_first_attempts_excluded warns. On pick_1_1, P4's resumed round is 1 of 4 first attempts.
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-05", encounter: boss_1_1}, expect: {segment: "1", attempts: 1, wins: 1, first_attempts: 1, first_attempt_wins: 1, excluded_attempts: 0, all_first_attempts: 1, excluded_first_attempts: 0}}
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: boss_1_1, segment: "2"}, expect: {attempts: 1, fails: 0, wins: 1, first_attempts: 1, first_attempt_wins: 1, excluded_attempts: 1, all_first_attempts: 1, excluded_first_attempts: 1}}
+- {model: encounter_pacing_daily, where: {app_id: com.example.journey, activity_date: "2026-11-06", encounter: boss_1_1, segment: "1"}, expect: {attempts: 0, first_attempts: 0, excluded_attempts: 1, all_first_attempts: 1, excluded_first_attempts: 1}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", encounter: boss_1_1}, expect: {attempts: 2, players: 2, first_attempts: 2, first_attempt_wins: 2, excluded_attempts: 2, all_first_attempts: 3, excluded_first_attempts: 2}}
 
 # First-session goal by acquisition (P1 and P2: same campaign, different creatives).
 - {model: journey_by_attribution, where: {app_id: com.example.journey, creative: video_a}, expect: {attribution_source: play_referrer, campaign: dvb_launch, cohort_size: 1, goal_reached: 1}}
@@ -195,8 +201,8 @@
 - {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 1}, expect: {step_name: game_ready, cohort_size: 4, installs_reached: 3}}
 - {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", step_index: 2}, expect: {installs_reached: 2}}
 - {model: journey_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", step_index: 3}, expect: {step_name: pick_clear, cohort_size: 1, installs_reached: 0}}
-- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", encounter: pick_1_1}, expect: {attempts: 3, players: 2, wins: 2, losses: 1, first_attempts: 2, first_attempt_wins: 1, median_clear_seconds: 75.0, excluded_attempts: 1}}
-- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", encounter: pick_1_1}, expect: {attempts: 1, wins: 0, unknown_outcomes: 1, first_attempts: 1, first_attempt_wins: 0}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", encounter: pick_1_1}, expect: {attempts: 3, players: 2, wins: 2, losses: 1, first_attempts: 2, first_attempt_wins: 1, median_clear_seconds: 75.0, excluded_attempts: 1, all_first_attempts: 3, excluded_first_attempts: 1}}
+- {model: encounter_by_version, where: {app_id: com.example.journey, app_version: "1.5.0", encounter: pick_1_1}, expect: {attempts: 1, wins: 0, unknown_outcomes: 1, first_attempts: 1, first_attempt_wins: 0, all_first_attempts: 1, excluded_first_attempts: 0}}
 # Start-up errors (game_config.error_event): P5 times out loading assets in its first session; P2 reports a later error.
 - {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: boot.assets.timeout}, expect: {activity_date: "2026-11-05", app_version: "1.4.2", stage: assets, reason: timeout, errors: 1, players: 1, first_session_players: 1}}
 - {model: startup_errors_daily, where: {app_id: com.example.journey, error_code: uncaught_error}, expect: {stage: null, reason: null, errors: 1, first_session_players: 1}}

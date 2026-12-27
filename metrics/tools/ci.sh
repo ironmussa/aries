@@ -35,8 +35,8 @@ echo "== Broken fixture reports data-quality warnings without failing"
 ARIES_DUCKDB_PATH=ci_broken.duckdb python tools/load_fixture.py duckdb fixtures/events_broken.jsonl
 ARIES_DUCKDB_PATH=ci_broken.duckdb ARIES_DBT_TARGET=duckdb dbt seed --full-refresh --profiles-dir . --quiet
 out=$(ARIES_DUCKDB_PATH=ci_broken.duckdb ARIES_DBT_TARGET=duckdb dbt build --profiles-dir . --vars "$VARS")
-echo "$out" | grep -q "WARN=2" || { echo "$out" | tail -5; echo "expected 2 data-quality warnings"; exit 1; }
-echo "ok   2 warnings, run completed"
+echo "$out" | grep -q "WARN=3" || { echo "$out" | tail -5; echo "expected 3 data-quality warnings"; exit 1; }
+echo "ok   3 warnings, run completed"
 
 echo "== Deployment catalog and journey merge"
 python tools/test_merge_catalog.py

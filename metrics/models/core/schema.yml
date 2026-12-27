@@ -756,7 +756,7 @@ models:
       - name: refreshed_at
 
   - name: encounter_pacing_daily
-    description: "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts. The encounter is the context value named by game_config.encounter_key (for example level), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts."
+    description: "Attempts per encounter, segment and UTC start day. Attempts matching game_config.pacing_exclude are left out and counted in excluded_attempts; excluded_first_attempts / all_first_attempts is the share of installs whose first attempt at the encounter was excluded (above 50% the first-attempt clear rate is not reliable). The encounter is the context value named by game_config.encounter_key (for example level), or the whole context. A start without an end is an unknown outcome, never a quit. First-attempt clear rate = installs whose first attempt at the encounter was a win / installs with a first attempt there. Median clear time is over wins (duration_ms, active time when the game reports it); median completion at timeout is over timeouts."
     columns:
       - name: app_id
       - name: app_version
@@ -819,6 +819,17 @@ models:
         meta:
           metrics:
             encounter_excluded: {type: sum, label: Excluded attempts}
+      - name: all_first_attempts
+        description: "Installs whose earliest attempt at the encounter, included or not, started that day (one per install and encounter, so it adds up across days)."
+        meta:
+          metrics:
+            encounter_all_first_attempts: {type: sum, label: First attempts (incl. excluded)}
+      - name: excluded_first_attempts
+        description: "Of all_first_attempts, those matching game_config.pacing_exclude. Above half of all_first_attempts, the first-attempt clear rate rests on few installs and may show a wall that is not there: check how the game marks its attempts (the dq_first_attempts_excluded test warns)."
+        meta:
+          metrics:
+            encounter_excluded_first_attempts: {type: sum, label: Excluded first attempts}
+            encounter_excluded_first_share: {type: number, label: Share of first attempts excluded, format: percent, sql: "${encounter_excluded_first_attempts} / NULLIF(${encounter_all_first_attempts}, 0)", description: "Above 50% the first-attempt clear rate is not reliable."}
       - name: refreshed_at
 
   - name: economy_flows_daily
@@ -1049,7 +1060,7 @@ models:
       - name: refreshed_at
 
   - name: encounter_by_version
-    description: "Attempts per encounter and the app version they were played on, over all days, with the definitions of encounter_pacing_daily: compare a release's difficulty with the previous one. Attempts matching game_config.pacing_exclude are left out; a first attempt is an install's earliest included attempt at the encounter."
+    description: "Attempts per encounter and the app version they were played on, over all days, with the definitions of encounter_pacing_daily: compare a release's difficulty with the previous one. Attempts matching game_config.pacing_exclude are left out; a first attempt is an install's earliest included attempt at the encounter. excluded_first_attempts / all_first_attempts is the share of installs whose earliest attempt was excluded: above 50%, check how the game marks its attempts."
     columns:
       - name: app_id
       - name: app_version
@@ -1079,6 +1090,18 @@ models:
             version_first_attempt_win_rate: {type: number, label: First-attempt win rate, format: percent, sql: "${version_first_attempt_wins} / NULLIF(${version_first_attempts}, 0)"}
       - name: median_clear_seconds
       - name: excluded_attempts
+        description: "Attempts matching game_config.pacing_exclude, left out of every other column except the two below."
+      - name: all_first_attempts
+        description: "Installs whose earliest attempt at the encounter, included or not, was on this version (additive across versions)."
+        meta:
+          metrics:
+            version_all_first_attempts: {type: sum, label: First attempts (incl. excluded)}
+      - name: excluded_first_attempts
+        description: "Of all_first_attempts, those matching game_config.pacing_exclude. Above half, the first-attempt win rate is not reliable (the dq_first_attempts_excluded test warns)."
+        meta:
+          metrics:
+            version_excluded_first_attempts: {type: sum, label: Excluded first attempts}
+            version_excluded_first_share: {type: number, label: Share of first attempts excluded, format: percent, sql: "${version_excluded_first_attempts} / NULLIF(${version_all_first_attempts}, 0)"}
       - name: first_date
       - name: last_date
       - name: refreshed_at

@@ -280,6 +280,10 @@ def journey(events: list):
     # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
     p[1].session_start(at(0, day=1))
     pick(p[1], 5, 5, day=1, weapons=2, level="adventure_1_1", mode="adventure", entry_type="sweep")
+    # A boss whose first rounds the game marks resumed=true by mistake: P1's first try (a failure)
+    # and P4's are excluded, so 2 of its 3 first attempts are (dq_first_attempts_excluded warns).
+    pick(p[1], 10, 20, result="fail", day=1, weapons=2, level="boss_1_1", mode="boss", resumed=True)
+    pick(p[1], 25, 40, day=1, attempt=2, weapons=2, level="boss_1_1", mode="boss")
     p[1].session_end(at(45, day=1), 45)
     p[1].session(3 + 4, 45)
 
@@ -340,6 +344,7 @@ def journey(events: list):
     p[4].emit("custom.referrer_status", at(5, day=1), {"status": "empty", "has_campaign": False})
     pick(p[4], 10, 55, day=1, resumed=True)  # resumed after a restart: excluded from pacing
     merge(p[4], 60, day=1)  # its first merge, after the first session: counts by D1, not in it
+    pick(p[4], 70, 90, day=1, level="boss_1_1", mode="boss", resumed=True)
     p[4].session_end(at(100, day=1), 100)
 
     # P5 never reaches game ready: the start-up times out loading assets 12 s in.
@@ -355,6 +360,7 @@ def journey(events: list):
     p6.seq = 1
     p6.session_start(at(30))
     boot(p6, 35)
+    pick(p6, 50, 80, level="boss_1_1", mode="boss")  # the boss's only included first attempt on 11-05
 
     # P7 (release 1.6.0, cohort 2026-11-07) grants analytics consent after the game is ready.
     # The game reports readiness once consent arrives (custom.ready_after_consent), then also
