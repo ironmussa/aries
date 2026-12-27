@@ -247,3 +247,13 @@
 - {model: attribution_status, where: {app_id: com.example.journey, status: tagged}, expect: {install_date: "2026-11-05", app_version: "1.4.2", has_campaign: true, attribution_source: play_referrer, installs: 2, lookups: 2}}
 - {model: attribution_status, where: {app_id: com.example.journey, status: empty}, expect: {has_campaign: false, attribution_source: unknown, installs: 1, lookups: 2}}
 - {model: attribution_status, where: {app_id: com.example.journey, status: (none), app_version: "1.4.2"}, expect: {attribution_source: unknown, installs: 2, lookups: 0}}
+# Version warnings (com.example.versions, game_config fallback_versions 0.1.0;1.0 and min_version 2.0.0):
+# 2.0.0 on 11-05, 2.1.0 on 11-06/07, 2.10.0 on 11-08 (the latest, although "2.9.0" sorts after it as text).
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-11", app_version: "0.1.0"}, expect: {installs: 2, suspect: true, suspect_reason: fallback, latest_version: "2.10.0", latest_version_since: "2026-11-08", previous_install_date: null}}
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-12", app_version: "2.0.0"}, expect: {installs: 1, suspect: true, suspect_reason: reappeared, version_first_install_date: "2026-11-05", previous_install_date: "2026-11-05", days_since_previous: 7}}
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-12", app_version: "1.9.0"}, expect: {suspect: true, suspect_reason: below_minimum}}
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-09", app_version: "2.9.0"}, expect: {suspect: true, suspect_reason: reappeared, latest_version: "2.10.0", previous_install_date: null}}
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-12", app_version: "2.1.0"}, expect: {suspect: false, suspect_reason: null, days_since_previous: 5}}
+- {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-08", app_version: "2.10.0"}, expect: {suspect: false, latest_version: "2.10.0"}}
+# The journey app's first day brings 1.4.2 and 1.5.0 at once: neither is flagged.
+- {model: version_installs_daily, where: {app_id: com.example.journey, app_version: "1.4.2"}, expect: {install_date: "2026-11-05", installs: 5, inferred_installs: 1, latest_version: "1.5.0", suspect: false}}

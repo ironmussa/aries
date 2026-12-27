@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 APP = "com.example.idle"
 JOURNEY_APP = "com.example.journey"
+VERSIONS_APP = "com.example.versions"
 DAY0 = datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc)
 
 
@@ -186,6 +187,7 @@ def build(broken: bool = False) -> list:
     k1.session(3, 45)
 
     journey(events)
+    versions(events)
 
     if broken:
         # An attempt_end with no attempt_start, and an event without server_ts.
@@ -376,6 +378,24 @@ def journey(events: list):
     p7.emit("custom.ready_after_consent", at(12, day=2), {"ready": True})
     p7.emit("tech.load", at(14, day=2), {"phase": "boot", "duration_ms": 1500})
     p7.session_end(at(30, day=2), 30)
+
+
+def versions(events: list):
+    """A third app whose installs exercise the version warnings (version_installs_daily). Its
+    game_config row sets fallback_versions 0.1.0;1.0 and min_version 2.0.0. Each install opens the
+    game once, on days the first app leaves empty."""
+    plan = [  # (install, day after 11-01, version)
+        ("V1", 4, "2.0.0"), ("V2", 4, "2.0.0"),  # 11-05: the old release
+        ("V3", 5, "2.1.0"), ("V4", 6, "2.1.0"),  # 11-06 and 11-07: the next one
+        ("V10", 7, "2.10.0"),                    # 11-08: newer than 2.9.0, although it sorts first as text
+        ("V11", 8, "2.9.0"),                     # 11-09: older than the latest, never seen before: reappeared
+        ("V6", 10, "0.1.0"), ("V7", 10, "0.1.0"),  # 11-11: a release whose bridge returned no version name
+        ("V5", 11, "2.0.0"),                     # 11-12: 2.0.0 again after 7 days without installs: reappeared
+        ("V8", 11, "1.9.0"),                     # 11-12: below the minimum
+        ("V9", 11, "2.1.0"),                     # 11-12: older than 2.10.0 but installed 5 days ago: a trickle, not flagged
+    ]
+    for name, day, version in plan:
+        Install(f"inst-{name}", events, VERSIONS_APP, version=version).session(day, 30, first_open=True)
 
 
 def main():

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { checkReadOnlySql, type QueryRunner } from "../src/clickhouse";
-import { createServer, table, telemetryLines } from "../src/server";
+import { createServer, suspectVersion, table, telemetryLines, versionKey } from "../src/server";
 import { authorized } from "../src/main";
 
 /** Answers by matching SQL fragments; records every query and its parameters. */
@@ -121,6 +121,49 @@ describe("tools", () => {
     expect(textOf(out)).not.toContain("Telemetry");
   });
 
+  it("kpi_summary warns about new installs on suspect versions, and says nothing when there are none", async () => {
+    const answers: [RegExp, unknown[][], string[]?][] = [
+      [/FROM installs/, [[12, 0]]],
+      [/FROM daily_active_users/, [[3, 8]]],
+      [/FROM retention/, []],
+      [/FROM sessions_daily/, [[10, 10]]],
+      [/FROM revenue_daily/, [[0, 0, 10, 0]]],
+    ];
+    const { db, calls } = fakeDb([
+      ...answers,
+      [/FROM version_installs_daily/, [["2026-11-11", "0.1.0", "fallback", 2, "2.10.0", null], ["2026-11-12", "2.0.0", "reappeared", 1, "2.10.0", 7], ["2026-11-12", "2.9.0", "reappeared", 1, "2.10.0", null]]],
+    ]);
+    const out = textOf(await (await connect(db)).callTool({ name: "kpi_summary", arguments: { app_id: "com.game", from: "2026-11-01", to: "2026-11-12" } }));
+    expect(out).toContain("Warning: new installs on suspect app versions");
+    expect(out).toContain("- 2026-11-11: 2 installs on 0.1.0, a fallback version (the build may not be reporting its own); latest version 2.10.0");
+    expect(out).toContain("- 2026-11-12: 1 installs on 2.0.0, an older version back after 7 days without installs");
+    expect(out).toContain("2.9.0, an older version never installed before");
+    expect(out).toContain("telemetry_gaps_daily");
+    const suspects = calls.find((c) => /version_installs_daily/.test(c.sql))!;
+    expect(suspects.sql).toMatch(/AND suspect /);
+    expect(suspects.params).toEqual({ app: "com.game", from: "2026-11-01", to: "2026-11-12" });
+    // No suspect rows, or no such table yet (an older deployment): no warning, the summary still answers.
+    for (const extra of [[[/FROM version_installs_daily/, []]] as [RegExp, unknown[][]][], []]) {
+      const quiet = textOf(await (await connect(fakeDb([...answers, ...extra]).db)).callTool({ name: "kpi_summary", arguments: { app_id: "com.game", from: "2026-11-01", to: "2026-11-12" } }));
+      expect(quiet).toContain("Installs: 12");
+      expect(quiet).not.toContain("Warning");
+    }
+  });
+
+  it("live_events warns when a fallback or below-minimum version is sending", async () => {
+    const { db, calls } = fakeDb([
+      [/FROM aries\.live_event_counts/, [["0.1.0", "session_start", 4, "2026-11-20 21:01:00"], ["1.9.0", "session_start", 1, "2026-11-20 21:00:00"], ["2.10.0", "session_start", 9, "2026-11-20 21:01:00"]], ["app_version", "event_name", "events", "last_seen_utc"]],
+      [/FROM aries\.live_rejection_counts/, [], ["reason"]],
+      [/FROM game_config/, [["0.1.0;1.0", "2.0.0"]]],
+    ]);
+    const out = textOf(await (await connect(db)).callTool({ name: "live_events", arguments: { app_id: "com.game" } }));
+    expect(out).toContain("Warning: suspect app versions are sending:");
+    expect(out).toContain("- 0.1.0: a fallback version");
+    expect(out).toContain("- 1.9.0: below the game's minimum version 2.0.0");
+    expect(out).not.toContain("- 2.10.0:");
+    expect(calls.find((c) => /game_config/.test(c.sql))!.params).toEqual({ app: "com.game" });
+  });
+
   it("kpi_summary rejects bad dates before querying", async () => {
     const { db, calls } = fakeDb([]);
     const client = await connect(db);
@@ -150,6 +193,16 @@ describe("helpers", () => {
     expect(telemetryLines([["2026-11-05", 4, 6, "too_few_installs"], ["2026-11-12", 30, 2, "day_not_finished"]])[0]).toMatch(/none judged \(2 days with spend/);
     expect(telemetryLines([["2026-11-05", 10, 12, "ok"]])[0]).toBe("- Telemetry gaps: none. Aries saw 12 of 10 network-reported installs (120.0%) on 1 judged day");
     expect(telemetryLines([["2026-11-07", 8, 0, "gap"]])[0]).toContain("2026-11-07 (0 of 8, 0.0%)");
+  });
+
+  it("orders versions as releases and flags them by the game's settings", () => {
+    expect(versionKey("2.10.0")).toBeGreaterThan(versionKey("2.9.1"));
+    expect(versionKey("2.9")).toBe(versionKey("2.9.0-debug"));
+    expect(suspectVersion("1.0", "0.1.0;1.0", "")).toMatch(/fallback/);
+    expect(suspectVersion("(unknown)", "", "")).toMatch(/fallback/);
+    expect(suspectVersion("1.9.9", "", "2.0.0")).toMatch(/minimum version 2.0.0/);
+    expect(suspectVersion("2.0.0", "0.1.0", "2.0.0")).toBeNull();
+    expect(suspectVersion("1.0.0", "", "")).toBeNull();
   });
 
   it("formats tables and escapes pipes", () => {

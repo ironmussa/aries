@@ -31,6 +31,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `encounter_recovery` | Per encounter: installs that failed before ever winning, how many tried again and won afterwards, median attempts and minutes to recover, and retries before giving up |
 | `encounter_pacing_daily` | Per encounter and segment (such as equipped weapons): attempts, first-attempt clear rate, wins, timeouts, exits, unknown outcomes, median clear time, median progress at timeout; excluded attempts (sweeps, resumed rounds) counted apart |
 | `retention_by_version`, `journey_by_version`, `encounter_by_version` | Retention, the first-session journey funnel and encounter difficulty (win and first-attempt win rates) by app version, to compare releases |
+| `version_installs_daily` | New installs per day and app version, flagged when the version is suspect: a fallback version (`game_config.fallback_versions`, or unknown), below `game_config.min_version`, or an older version that reappears after a gap (see "Fallback and stale versions") |
 | `startup_errors_daily` | Errors the game reports (`game_config.error_event`) by code, version and day; `boot.<stage>.<reason>` codes split into stage and reason, with the players hit in their first session |
 | `tech_daily` | Boot load time (median, p90) and frame rate (median, slowest frames, stutter windows) by version and day, from the `tech` module |
 | `tech_by_device` | The same frame-rate figures by version, day, device model, OS version (from the session's `session_start`) and the window's context `scene` and `mode`: where stutter concentrates |
@@ -51,7 +52,7 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `catalog.csv` | Display names for codes (`item`, `currency`, `placement`, `product`, `offer`). Renaming an entry never splits history. |
 
 **Game catalogs belong to each game.** A deployment adds its game's display names without changing this repository: set `ARIES_CATALOG_FILE`, or `ARIES_CATALOG_CSV` with the CSV itself (easier on platforms such as Railway). Either one uses the header `app_id,kind,code,display_name`. Before every refresh, the metrics job merges those rows into `catalog.csv`, replacing rows with the same `(app_id, kind, code)`. Invalid rows are skipped with a warning and never stop the refresh. Games should generate this file from their own content so it cannot drift.
-| `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`, or two separated by `;` (`power_level;equipped_count` gives segments such as `3 / 2`).<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true` (if most first attempts of an encounter match, the `dq_first_attempts_excluded` test warns: check how the game marks its attempts).<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>• `ad_grant_event` and `ad_grant_success`: the event a game sends when a rewarded ad's reward is actually given (with a `placement`), and its success condition, such as `success=1`.<br>• `ad_show_event` and `ad_failure_event`: the events a game sends when the ad network confirms an ad on screen, and when a request shows nothing or closes without a reward (with `placement`, `format` or `ad_format`, `failure_reason` and an optional `error_code`). They add displays and failures to `ad_placement_funnel_daily` and feed `ad_failures_daily`. <br>• `error_event`: the event a game sends when it reports an error, with an `error_code` (`boot.<stage>.<reason>` for start-up failures), for `startup_errors_daily`.<br>• `attribution_status_event`: the event a game sends after each install-attribution lookup, with a `status` (`tagged`, `organic`, `empty`, `timeout`…) and an optional `has_campaign`, for `attribution_status`.<br>• `telemetry_gap_ratio`: the share of the installs the ad networks report below which a day is flagged as a telemetry gap in `telemetry_gaps_daily` (above 0, at most 1; default 0.5, or the `telemetry_gap_ratio` variable).<br>Headers that stop after `ad_grant_success`, `ad_failure_event`, `error_event` or `attribution_status_event` are still accepted.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
+| `game_config.csv` | Per app:<br>• `stall_attempts` (default 5, or the `stall_attempts` variable).<br>• `encounter_key`: the `context` key that names an encounter for `encounter_pacing_daily` and `attempt_stall` (empty: the whole context).<br>• `segment_key`: a `context` key that splits encounter pacing, such as `equipped_count`, or two separated by `;` (`power_level;equipped_count` gives segments such as `3 / 2`).<br>• `pacing_exclude`: `key=value` pairs separated by `;` that leave attempts out of pacing, such as `entry_type=sweep;resumed=true` (if most first attempts of an encounter match, the `dq_first_attempts_excluded` test warns: check how the game marks its attempts).<br>• `campaign_key`: the property that names a live-event campaign (empty: `campaign_id`).<br>• `ad_grant_event` and `ad_grant_success`: the event a game sends when a rewarded ad's reward is actually given (with a `placement`), and its success condition, such as `success=1`.<br>• `ad_show_event` and `ad_failure_event`: the events a game sends when the ad network confirms an ad on screen, and when a request shows nothing or closes without a reward (with `placement`, `format` or `ad_format`, `failure_reason` and an optional `error_code`). They add displays and failures to `ad_placement_funnel_daily` and feed `ad_failures_daily`. <br>• `error_event`: the event a game sends when it reports an error, with an `error_code` (`boot.<stage>.<reason>` for start-up failures), for `startup_errors_daily`.<br>• `attribution_status_event`: the event a game sends after each install-attribution lookup, with a `status` (`tagged`, `organic`, `empty`, `timeout`…) and an optional `has_campaign`, for `attribution_status`.<br>• `telemetry_gap_ratio`: the share of the installs the ad networks report below which a day is flagged as a telemetry gap in `telemetry_gaps_daily` (above 0, at most 1; default 0.5, or the `telemetry_gap_ratio` variable).<br>• `fallback_versions`: the placeholder versions a build may send when it cannot read its own, such as `0.1.0;1.0` (up to 10, separated by `;`).<br>• `min_version`: the lowest version in production, `major.minor.patch` (such as `2.0.0`). New installs on either are flagged in `version_installs_daily`.<br>Headers that stop after `ad_grant_success`, `ad_failure_event`, `error_event`, `attribution_status_event` or `telemetry_gap_ratio` are still accepted.<br>Deployments pass their game's row with `ARIES_GAME_CONFIG_CSV` or `ARIES_GAME_CONFIG_FILE`. |
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
 | `ad_spend.csv` | Paid acquisition spend per day, network, campaign, ad group, creative and country, in the billing currency. Deployments read it from the Meta and Google Ads APIs on every refresh (see "Ad spend from the networks"), or pass it with `ARIES_AD_SPEND_CSV` or `ARIES_AD_SPEND_FILE`. The seed's example rows (`com.example.*`) are dropped in deployments. `tools/convert_ad_spend.py` converts Meta Ads Manager and Google Ads exports (English or Spanish) into this format. |
 | `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels (one event per step), and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
@@ -140,6 +141,39 @@ Ads, or a CSV without the `campaign_id,adgroup_id,creative_id` columns) are matc
 and creative names, which must match those in `install_attribution`. Networks are normalized on
 both sides: Meta's `apps.facebook.com`, `apps.instagram.com`, `instagram`, `meta`... are all
 `facebook`.
+
+## Fallback and stale versions
+
+A release can reach players without Aries seeing it under its own version: its native bridge returns
+no version name and the SDK sends a fallback one (such as `0.1.0`), or the build sends nothing at all.
+Its installs then hide among those of real old versions, or are missing. `version_installs_daily`
+counts new installs per day and version (`installs.app_version`) and sets `suspect_reason`:
+
+| Reason | When |
+|---|---|
+| `fallback` | The version is one of the game's `fallback_versions`, or `(unknown)` |
+| `below_minimum` | The version is below the game's `min_version` |
+| `reappeared` | The version is older (by `major.minor.patch`, so `2.10.0` > `2.9.0`) than the latest version, which was first installed on an earlier day, and it had no new installs for at least `version_reappear_days` days (dbt variable, default 7), or never before |
+
+The latest version of a day leaves out fallback and below-minimum versions. A steady trickle of
+installs on an older version (players who cannot update) is not flagged, nor are the versions of a
+game's first day of data. Without `game_config` settings only `reappeared` (and `(unknown)`) can
+fire. The MCP tools `kpi_summary` (days in its range) and `live_events` (fallback and below-minimum
+versions sending now) repeat the warning.
+
+**With the network's installs.** A release that sends nothing leaves no row here; the ad network
+still counts its installs. `telemetry_gaps_daily` flags the days when Aries saw far fewer installs
+than the networks report (`gap_status` `gap`): that is the day of the hole, and this model gives its
+version: either the suspect version that took those installs, or no row for the new release at
+all. For example:
+
+```sql
+select g.spend_date, g.network_installs, g.installs, g.gap_status, v.app_version, v.installs as version_installs, v.suspect_reason
+from telemetry_gaps_daily g
+left join version_installs_daily v on v.app_id = g.app_id and v.install_date = g.spend_date
+where g.app_id = 'com.game' and g.spend_date >= today() - 30
+order by g.spend_date, v.app_version
+```
 
 ## Running
 
