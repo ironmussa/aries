@@ -111,9 +111,16 @@ group by encounter having sum(failed_installs) >= 10 order by failed desc;
 
 select context_key, installs, stalled_installs, stalled_share
 from aries_metrics.stall_summary where app_id = 'APP' and installs >= 20 order by stalled_share desc limit 15;
+
+select encounter, sum(all_first_attempts) as n_first_any, sum(excluded_first_attempts) as n_first_excluded,  -- first attempts left out by game_config.pacing_exclude
+       sum(excluded_first_attempts) / sum(all_first_attempts) as excluded_first_share, sum(excluded_attempts) as n_excluded
+from aries_metrics.encounter_by_version where app_id = 'APP'
+group by encounter having sum(excluded_attempts) > 0 order by excluded_first_share desc limit 20;
 ```
 
 `n_players` sums daily distinct players, so a player active on two days counts twice: quote `n_first` (installs with a first attempt) as the player count. If every `segment` is `(all)`, the game has no `segment_key` configured: a *Qué falta medir* item. When segments exist, compare first-attempt clear across them for the same encounter: a large gap says what players lack.
+
+Flag every encounter whose `excluded_first_share` is above 0.5 (with `n_first_any` ≥ 3; the dbt test `dq_first_attempts_excluded` warns on the same rule): its first-attempt clear rests on the few installs left, so do not call it a wall. Report it under *Qué falta medir* as a game that marks real first rounds as excluded (for example `resumed=true` on every first try), naming the encounter and the share.
 
 ## Ads
 
