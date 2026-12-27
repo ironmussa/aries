@@ -1,6 +1,6 @@
 {
   "name": "@aries/capacitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Aries Capacitor bridge: durable SDK state, native lifecycle and the Play Install Referrer for Aries in Android apps",
   "license": "Apache-2.0",
@@ -17,11 +17,11 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@aries/sdk": "0.1.0",
+    "@aries/sdk": "0.2.0",
     "@capacitor/core": "^8.0.0"
   },
   "devDependencies": {
-    "@aries/sdk": "0.1.0",
+    "@aries/sdk": "0.2.0",
     "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "typescript": "5.9.3",

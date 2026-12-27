@@ -20,8 +20,8 @@ The packages are published as [GitHub Releases](https://github.com/ironmussa/ari
 
 ```sh
 npm install --save-exact \
-  https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.1.0/aries-sdk-0.1.0.tgz \
-  https://github.com/ironmussa/aries/releases/download/bridge-capacitor-v0.1.0/aries-capacitor-0.1.0.tgz
+  https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.2.0/aries-sdk-0.2.0.tgz \
+  https://github.com/ironmussa/aries/releases/download/bridge-capacitor-v0.2.0/aries-capacitor-0.2.0.tgz
 npx cap sync android
 ```
 

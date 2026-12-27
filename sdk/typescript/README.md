@@ -15,7 +15,7 @@ It takes care of everything the game should not have to build by hand:
 The SDK is published as a [GitHub Release](https://github.com/ironmussa/aries/releases) (tag `sdk-typescript-v<version>`), not on an npm registry:
 
 ```sh
-npm install --save-exact https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.1.0/aries-sdk-0.1.0.tgz
+npm install --save-exact https://github.com/ironmussa/aries/releases/download/sdk-typescript-v0.2.0/aries-sdk-0.2.0.tgz
 ```
 
 ## Quick start

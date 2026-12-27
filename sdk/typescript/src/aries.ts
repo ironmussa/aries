@@ -32,7 +32,7 @@ import { byteLength, Transport, type FetchLike, type RejectedEvent } from "./tra
 import { uuidv7 } from "./uuid.js";
 
 export const SDK_NAME = "aries-js";
-export const SDK_VERSION = "0.1.0";
+export const SDK_VERSION = "0.2.0";
 export const SPEC_VERSION = "0.1";
 export const DEFAULT_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 export const MAX_EVENT_BYTES = 16 * 1024;
