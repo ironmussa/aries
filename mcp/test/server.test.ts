@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { checkReadOnlySql, type QueryRunner } from "../src/clickhouse";
-import { createServer, table } from "../src/server";
+import { createServer, table, telemetryLines } from "../src/server";
 import { authorized } from "../src/main";
 
 /** Answers by matching SQL fragments; records every query and its parameters. */
@@ -53,9 +53,12 @@ describe("tools", () => {
       [/FROM retention/, [[1, 15, 5, 0], [7, 12, 2, 3], [30, 0, null, 12]]],
       [/FROM sessions_daily/, [[132, 120]]],
       [/FROM revenue_daily/, [[0.161, 8.97, 120, 2]]],
+      [/FROM telemetry_gaps_daily/, [["2026-11-01", 3, 10, "too_few_installs"], ["2026-11-02", 20, 5, "gap"], ["2026-11-04", 10, 12, "ok"]]],
     ]);
     const client = await connect(db);
     const out = textOf(await client.callTool({ name: "kpi_summary", arguments: { app_id: "com.x'; DROP TABLE t; --", from: "2026-11-01", to: "2026-11-12" } }));
+    expect(out).toContain("**Telemetry gaps on 1 of 2 judged days**: 2026-11-02 (5 of 20, 25.0%)");
+    expect(out).toContain("Aries saw 17 of 30 network-reported installs (56.7%) on 2 judged days");
     expect(out).toContain("Installs: 15 (9 with no attribution reported)");
     expect(out).toContain("D1: 33.3% of 15 installs");
     expect(out).toContain("D7: 16.7% of 12 installs (3 more cohort days not finished yet, excluded)");
@@ -90,6 +93,20 @@ describe("tools", () => {
     expect(out).toContain("No rejections.");
   });
 
+  it("kpi_summary still answers when the telemetry gaps table is missing", async () => {
+    const { db } = fakeDb([
+      [/FROM installs/, [[1, 0]]],
+      [/FROM daily_active_users/, [[1, 1]]],
+      [/FROM retention/, []],
+      [/FROM sessions_daily/, [[1, 1]]],
+      [/FROM revenue_daily/, [[0, 0, 1, 0]]],
+    ]);
+    const out = await (await connect(db)).callTool({ name: "kpi_summary", arguments: { app_id: "a", from: "2026-11-01", to: "2026-11-02" } });
+    expect(out.isError).toBeFalsy();
+    expect(textOf(out)).toContain("Installs: 1");
+    expect(textOf(out)).not.toContain("Telemetry");
+  });
+
   it("kpi_summary rejects bad dates before querying", async () => {
     const { db, calls } = fakeDb([]);
     const client = await connect(db);
@@ -113,6 +130,14 @@ describe("tools", () => {
 });
 
 describe("helpers", () => {
+  it("summarizes telemetry gaps, judging only finished days with enough network installs", () => {
+    expect(telemetryLines(null)).toEqual([]);
+    expect(telemetryLines([])[0]).toMatch(/no ad spend loaded/);
+    expect(telemetryLines([["2026-11-05", 4, 6, "too_few_installs"], ["2026-11-12", 30, 2, "day_not_finished"]])[0]).toMatch(/none judged \(2 days with spend/);
+    expect(telemetryLines([["2026-11-05", 10, 12, "ok"]])[0]).toBe("- Telemetry gaps: none. Aries saw 12 of 10 network-reported installs (120.0%) on 1 judged day");
+    expect(telemetryLines([["2026-11-07", 8, 0, "gap"]])[0]).toContain("2026-11-07 (0 of 8, 0.0%)");
+  });
+
   it("formats tables and escapes pipes", () => {
     expect(table(["a", "b"], [[1, "x|y"]])).toBe("| a | b |\n| --- | --- |\n| 1 | x\\|y |");
     expect(table(["a"], [])).toBe("No rows.");
