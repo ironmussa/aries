@@ -102,3 +102,13 @@
 {#- A number that orders versions as releases (major, minor, patch; suffixes ignored), so
     2.10.0 > 2.9.1 > 2.9. Minor and patch are capped at 9999. -#}
 {% macro version_key(v) %}({{ version_part(v, 1) }} * 100000000 + least({{ version_part(v, 2) }}, 9999) * 10000 + least({{ version_part(v, 3) }}, 9999)){% endmacro %}
+
+{#- The letters an encounter name starts with (adventure_1_2 -> adventure): its game mode. -#}
+{% macro encounter_mode(s) %}{{ return(adapter.dispatch('encounter_mode', 'aries_metrics')(s)) }}{% endmacro %}
+{% macro clickhouse__encounter_mode(s) %}coalesce(nullif(extract({{ s }}, '^[A-Za-z]+'), ''), '(none)'){% endmacro %}
+{% macro default__encounter_mode(s) %}coalesce(nullif(regexp_extract({{ s }}, '^[A-Za-z]+'), ''), '(none)'){% endmacro %}
+
+{#- The n-th (1-based) whole number in a text, 0 when absent. -#}
+{% macro number_in(s, n) %}{{ return(adapter.dispatch('number_in', 'aries_metrics')(s, n)) }}{% endmacro %}
+{% macro clickhouse__number_in(s, n) %}coalesce(toFloat64OrNull(arrayElement(extractAll({{ s }}, '[0-9]+'), {{ n }})), 0){% endmacro %}
+{% macro default__number_in(s, n) %}coalesce(TRY_CAST(regexp_extract_all({{ s }}, '[0-9]+')[{{ n }}] AS DOUBLE), 0){% endmacro %}
