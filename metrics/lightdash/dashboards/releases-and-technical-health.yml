@@ -1,7 +1,7 @@
 contentType: dashboard
 description: Dashboard 7. Did the release help? Retention, the opening loop and encounter difficulty by
   app version, start-up errors, first-session diagnostics (length, consent, progress), rejected events,
-  and boot time and frame rate.
+  boot time and frame rate, and stutter by device.
 filters:
   dimensions:
   - disabled: true
@@ -31,6 +31,9 @@ filters:
       startup-errors:
         fieldId: startup_errors_daily_app_id
         tableName: startup_errors_daily
+      stutter-by-device:
+        fieldId: tech_by_device_app_id
+        tableName: tech_by_device
       technical-health:
         fieldId: tech_daily_app_id
         tableName: tech_daily
@@ -62,6 +65,9 @@ filters:
       startup-errors:
         fieldId: startup_errors_daily_app_version
         tableName: startup_errors_daily
+      stutter-by-device:
+        fieldId: tech_by_device_app_version
+        tableName: tech_by_device
       technical-health:
         fieldId: tech_daily_app_version
         tableName: tech_daily
@@ -136,6 +142,18 @@ tiles:
   y: 36
 - h: 9
   properties:
+    chartName: Stutter by device
+    chartSlug: stutter-by-device
+    hideTitle: false
+    title: Frame-rate stutter by device
+  tabSlug: null
+  tileSlug: stutter-by-device
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 45
+- h: 9
+  properties:
     chartName: 'First session: length, consent and progress'
     chartSlug: first-session-diagnostics
     hideTitle: false
@@ -145,7 +163,7 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 45
+  y: 54
 - h: 9
   properties:
     chartName: Rejected events
@@ -157,6 +175,6 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 54
+  y: 63
 verification: null
 version: 1

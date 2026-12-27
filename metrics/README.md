@@ -33,6 +33,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `retention_by_version`, `journey_by_version`, `encounter_by_version` | Retention, the first-session journey funnel and encounter difficulty (win and first-attempt win rates) by app version, to compare releases |
 | `startup_errors_daily` | Errors the game reports (`game_config.error_event`) by code, version and day; `boot.<stage>.<reason>` codes split into stage and reason, with the players hit in their first session |
 | `tech_daily` | Boot load time (median, p90) and frame rate (median, slowest frames, stutter windows) by version and day, from the `tech` module |
+| `tech_by_device` | The same frame-rate figures by version, day, device model, OS version (from the session's `session_start`) and the window's context `scene` and `mode`: where stutter concentrates |
 | `attribution_status` | Why installs are or are not attributed: the game's last attribution-lookup status per install, by cohort, version and assigned source |
 | `acquisition_cohorts` | Installs, D1/D7/D30 retention and D7/D30 revenue by acquisition source, network, campaign and creative |
 | `acquisition_spend_daily`, `acquisition_blended_daily` | Paid acquisition from the ad networks' spend exports: spend, network-reported installs, CPI, IPM and ROAS D7/D30 by network, campaign and creative where names match the attribution, and blended (all spend against all installs) |

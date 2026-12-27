@@ -1140,6 +1140,37 @@ models:
             tech_stutter_rate: {type: number, label: Stutter rate, format: percent, sql: "${tech_stutter} / NULLIF(${tech_windows}, 0)"}
       - name: refreshed_at
 
+  - name: tech_by_device
+    description: "Frame rate per app version, UTC day, device model, OS version and the window's context scene and mode, from the tech.performance windows of the spec's optional tech module: windows, median of fps_p50 and fps_p5, and windows whose slowest frames fall below 20 fps (visible stutter), as in tech_daily. The device comes from the session_start of each window's session (else the window itself). Shows whether a high stutter rate concentrates on some phones or scenes: group by device_model and read the stutter rate next to the window count. Boot loads are only in tech_daily. No rows for a game that does not send the module."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: app_version
+      - name: device_model
+        description: device.model of the window's session_start, else of the window; '(unknown)' when neither has it.
+      - name: os_version
+        description: device.os_version, taken like device_model.
+      - name: scene
+        description: The window's context.scene, when the game sends it; '(none)' otherwise.
+      - name: mode
+        description: The window's context.mode, when the game sends it; '(none)' otherwise.
+      - name: performance_windows
+        meta:
+          metrics:
+            tbd_windows: {type: sum, label: Performance windows}
+      - name: median_fps
+        description: Median of the windows' fps_p50 in the row (not additive).
+      - name: median_fps_p5
+        description: Median of the windows' fps_p5 in the row (not additive).
+      - name: stutter_windows
+        description: Windows whose 5th-percentile frame rate fell below 20 fps.
+        meta:
+          metrics:
+            tbd_stutter: {type: sum, label: Stutter windows}
+            tbd_stutter_rate: {type: number, label: Stutter rate, format: percent, sql: "${tbd_stutter} / NULLIF(${tbd_windows}, 0)"}
+      - name: refreshed_at
+
   - name: first_session_diagnostics
     description: "Installs with an observed first open, grouped by what their first session looked like: install day, app version, country, device model and OS version (from the first-open session_start, sent with or without consent), attribution source and network (unknown is never organic), analytics consent at that first open and ever, first-session length, furthest main journey step reached in it (0: none after first open) and whether the install came back on a later day. Separates a start-up closed within seconds (by device, country, version or acquisition network), play without analytics consent (no gameplay events arrive) and measurement gaps. Counts only."
     columns:

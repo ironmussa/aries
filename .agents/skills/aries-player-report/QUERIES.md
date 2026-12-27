@@ -53,9 +53,18 @@ group by app_version, error_code, stage, reason order by n_errors desc limit 20;
 select app_version, sum(boot_loads) as loads, avg(median_boot_ms) as boot_ms_p50, max(p90_boot_ms) as boot_ms_p90,  -- boot time and frame rate (tech module)
        sum(performance_windows) as windows, avg(median_fps) as fps_p50, sum(stutter_windows) / sum(performance_windows) as stutter_share
 from aries_metrics.tech_daily where app_id = 'APP' group by app_version order by app_version;
+
+select device_model, os_version, sum(performance_windows) as windows, sum(stutter_windows) as stutter,  -- where stutter concentrates
+       sum(stutter_windows) / sum(performance_windows) as stutter_share
+from aries_metrics.tech_by_device where app_id = 'APP'
+group by device_model, os_version order by windows desc limit 20;
+
+select scene, mode, sum(performance_windows) as windows, sum(stutter_windows) / sum(performance_windows) as stutter_share
+from aries_metrics.tech_by_device where app_id = 'APP'  -- '(none)': the game sends no context.scene / context.mode
+group by scene, mode order by windows desc limit 20;
 ```
 
-Errors before analytics consent never arrive: an install at step 0 that leaves in under 20 s with no error is still a start-up suspect, not a clean exit. Long first sessions without consent are players whose gameplay Aries cannot see, not drop-offs. Empty `startup_errors_daily` or `tech_daily` means `game_config.error_event` is not set or the game does not send the `tech` module: *Qué falta medir*.
+Errors before analytics consent never arrive: an install at step 0 that leaves in under 20 s with no error is still a start-up suspect, not a clean exit. Long first sessions without consent are players whose gameplay Aries cannot see, not drop-offs. A device model's stutter share means little next to few windows: quote the count. Empty `startup_errors_daily` or `tech_daily` means `game_config.error_event` is not set or the game does not send the `tech` module: *Qué falta medir*.
 
 ## Onboarding and opening loop
 
