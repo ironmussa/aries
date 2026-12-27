@@ -290,6 +290,11 @@ def journey(events: list):
     p[2].emit("custom.referrer_status", at(3), {"status": "tagged", "has_campaign": True})
     pick(p[2], 100, 190, result="timeout", completion=0.6)
     pick(p[2], 200, 260, attempt=2, weapons=2, power=4)
+    # A stuttering window in the boss scene of Pick. The event itself carries no device model or
+    # OS version: tech_by_device takes them from the session's session_start.
+    w = p[2].emit("tech.performance", at(250), {"window_ms": 60000, "fps_p50": 45, "fps_p5": 15, "context": {"scene": "boss", "mode": "pick"}})
+    for key in ("model", "os_version"):
+        del w["device"][key]
     p[2].emit("custom.game_error", at(270), {"error_code": "uncaught_error"})  # an error after start-up (game_config.error_event)
     currency(p[2], 265, "gold", "gain", 50, 50, "combat")
     currency(p[2], 266, "gems", "gain", 5, 5, "pick_clear")
@@ -340,6 +345,8 @@ def journey(events: list):
     # P5 never reaches game ready: the start-up times out loading assets 12 s in.
     start5 = DAY0 + timedelta(days=4)
     p[5].session_start(start5, first_open=True)
+    # The low-end phone stutters through the loading scene before the timeout.
+    p[5].emit("tech.performance", start5 + timedelta(seconds=11), {"window_ms": 10000, "fps_p50": 22, "fps_p5": 8, "context": {"scene": "loading"}})
     p[5].emit("custom.game_error", start5 + timedelta(seconds=12), {"error_code": "boot.assets.timeout", "load_ms": 12000})
     p[5].session_end(start5 + timedelta(seconds=15), 15)
 
