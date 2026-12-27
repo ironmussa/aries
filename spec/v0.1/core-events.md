@@ -268,6 +268,8 @@ Games MAY omit the whole module and remain conforming.
 | `phase` | string | yes | What was loaded, such as `boot`, `assets` or `level`. |
 | `duration_ms` | integer ≥ 0 | yes | |
 
+`tech.load` is not consent-exempt. A load that finishes while analytics consent is refused is not sent. A game that shows its consent prompt after it is ready MAY send a custom event once the player grants consent, such as `custom.ready_after_consent`; a metrics layer can count it as an alternative way to reach the same journey step (see "Late consent" in `metrics/README.md`).
+
 ### `tech.performance`
 
 | Property | Type | Required | Description |

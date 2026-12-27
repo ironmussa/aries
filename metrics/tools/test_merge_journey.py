@@ -53,6 +53,12 @@ def test_accepts_alternative_events_in_a_step():
     assert "com.game,f,1,ready,custom.ready_after_consent,,,,false" in out
 
 
+def test_rejects_alternative_events_that_disagree_on_follow_on():
+    bad = HEADER + "com.game,f,1,ready,tech.load,phase,eq,boot,false\ncom.game,f,1,ready,custom.ready_after_consent,,,,true\n"
+    _, added, skipped = m.merge(SEED, bad)
+    assert (added, skipped) == (0, 1)
+
+
 def test_wrong_header_changes_nothing():
     out, added, _ = m.merge(SEED, "id,name\nx,y\n")
     assert out == SEED and added == 0

@@ -48,7 +48,12 @@ def main():
         subprocess.run([sys.executable, str(project / "docker" / "merge_catalog.py"), str(project / "seeds" / "catalog.csv")],
                        env={**os.environ, "ARIES_CATALOG_CSV": game_catalog}, check=True, capture_output=True)
         game_journey = ("app_id,funnel_id,step_index,step_name,event_name,property,operator,value,follow_on\n"
-                        "com.example.idle,first_clear,1,first_win,attempt_end,result,eq,win,false\n")
+                        "com.example.idle,first_clear,1,first_win,attempt_end,result,eq,win,false\n"
+                        # One event per step (the original format) next to the same step with an
+                        # alternative event for players who grant consent after the game is ready.
+                        "com.example.journey,boot_only,1,game_ready,tech.load,phase,eq,boot,false\n"
+                        "com.example.journey,boot_or_consent,1,game_ready,tech.load,phase,eq,boot,false\n"
+                        "com.example.journey,boot_or_consent,1,game_ready,custom.ready_after_consent,,,,false\n")
         subprocess.run([sys.executable, str(project / "docker" / "merge_journey.py"), str(project / "seeds" / "journey_steps.csv")],
                        env={**os.environ, "ARIES_JOURNEY_CSV": game_journey}, check=True, capture_output=True)
         con = build(project, Path(tmp) / "scenario.duckdb")
@@ -78,6 +83,12 @@ def main():
             failures += 1
         else:
             print("ok   deployment journey: first_clear funnel computed, 1 of 10 installs (I3) won in its first session")
+        ready = con.execute("select funnel_id, sum(installs_reached), sum(cohort_size) from aries_metrics.journey_funnel where app_id = 'com.example.journey' and funnel_id in ('boot_only', 'boot_or_consent') and step_index = 1 group by funnel_id order by funnel_id").fetchall()
+        if ready != [("boot_only", 4, 6), ("boot_or_consent", 5, 6)]:
+            print(f"FAIL late consent: {ready}")
+            failures += 1
+        else:
+            print("ok   late consent: game_ready with an alternative event counts P4 (5 of 6); boot load only, 4 of 6; P7 counts once")
         segments = con.execute("select segment, sum(attempts) from aries_metrics.encounter_pacing_daily where encounter = 'pick_1_1' and activity_date = '2026-11-05' group by segment order by segment").fetchall()
         if segments != [("3 / 1", 3), ("4 / 2", 1)]:
             print(f"FAIL two segment keys: {segments}")
