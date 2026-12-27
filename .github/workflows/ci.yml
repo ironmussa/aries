@@ -2,8 +2,11 @@ name: CI
 
 on:
   pull_request:
+  # The merge queue tests each pull request on top of the ones queued before it.
+  merge_group:
+  # Branches are tested by their pull request; pushes run only on main.
   push:
-    branches: ["**"]
+    branches: [main]
 
 permissions:
   contents: read

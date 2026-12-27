@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ironmussa/funny/master/packages/shared/funny.schema.json",
+  "postCreate": [
+    { "cmd": "npm ci --prefer-offline --no-audit --no-fund --loglevel=error", "queue": "install" },
+    { "cmd": "cd metrics && uv venv --quiet --python 3.12 .venv && uv pip install --quiet -p .venv -r requirements.txt", "queue": "install" }
+  ],
+  "setup": {
+    "timeoutMs": 600000,
+    "retries": 1,
+    "queues": { "install": 3, "checks": 3 }
+  },
+  "checkpointExclude": ["metrics/*.duckdb", "metrics/*.duckdb.wal", "metrics/target/", "metrics/logs/", "metrics/.venv/"]
+}
