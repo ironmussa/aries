@@ -7,6 +7,7 @@
    codes the seed does not know.
 4. A deployment's journey funnel (ARIES_JOURNEY_CSV, merged by docker/merge_journey.py) is
    computed from the same events.
+5. A game's telemetry gap threshold (game_config.telemetry_gap_ratio) changes which days are gaps.
 """
 
 import os
@@ -44,6 +45,13 @@ def main():
                        "com.example.journey,5,level,power_level;equipped_count,entry_type=sweep;resumed=true,,,\n")
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": game_config}, check=True, capture_output=True)
+        # The same deployment, now with the current header, lowers idle's telemetry gap threshold to 0.2
+        # (its other settings unchanged).
+        gap_config = ("app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success,"
+                      "ad_show_event,ad_failure_event,error_event,attribution_status_event,telemetry_gap_ratio\n"
+                      "com.example.idle,1,stage,,,,,,,,,,0.2\n")
+        subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
+                       env={**os.environ, "ARIES_GAME_CONFIG_CSV": gap_config}, check=True, capture_output=True)
         game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"
         subprocess.run([sys.executable, str(project / "docker" / "merge_catalog.py"), str(project / "seeds" / "catalog.csv")],
                        env={**os.environ, "ARIES_CATALOG_CSV": game_catalog}, check=True, capture_output=True)
@@ -103,6 +111,12 @@ def main():
             failures += 1
         else:
             print(f"ok   attempt context: {len(rows)} pick_1_1 attempts expose the loadout they were played with")
+        gaps = con.execute("select app_id, cast(spend_date as varchar), gap_threshold, gap_status from aries_metrics.telemetry_gaps_daily where spend_date in ('2026-11-02', '2026-11-07') order by app_id").fetchall()
+        if gaps != [("com.example.idle", "2026-11-02", 0.2, "ok"), ("com.example.journey", "2026-11-07", 0.5, "gap")]:
+            print(f"FAIL telemetry gap threshold: {gaps}")
+            failures += 1
+        else:
+            print("ok   telemetry gap threshold 0.2 for idle: 11-02 (25% of network installs) is ok; journey keeps 0.5 and its gap")
         con.close()
     sys.exit(1 if failures else 0)
 

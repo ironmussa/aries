@@ -1393,3 +1393,46 @@ models:
           metrics:
             blended_revenue_d30: {type: sum, label: Cohort revenue D30 (USD), format: usd}
       - name: refreshed_at
+
+  - name: telemetry_gaps_daily
+    description: "Telemetry gap alert: on each day with ad spend loaded, the new installs Aries saw (paid and organic) against the installs the ad networks report. On a healthy day Aries sees at least as many, so far fewer means installs are not reaching Aries (a build without the native plugin, an SDK that does not start, a missing app key). Install ratio = Aries installs / network-reported installs. A finished UTC day is a telemetry gap when the ratio is below the game's threshold (game_config.telemetry_gap_ratio, default 0.5 from the telemetry_gap_ratio variable) and the networks report at least telemetry_gap_min_installs (default 5) installs. Days without spend loaded have no row and are never flagged. Networks may report in the ad account's time zone, so a single day can be off by a few hours' installs."
+    columns:
+      - name: app_id
+      - name: spend_date
+        description: UTC day of the spend (and of the Aries installs it is compared with).
+        meta: {dimension: {type: date}}
+      - name: spend_usd
+        meta:
+          metrics:
+            gap_check_spend: {type: sum, label: Spend (USD), format: usd}
+      - name: network_installs
+        description: Installs the ad networks report for the day, summed over every network and campaign; empty when none reported installs.
+        meta:
+          metrics:
+            gap_network_installs: {type: sum, label: Installs (network-reported)}
+            gap_network_installs_judged: {type: sum, sql: "case when ${TABLE}.gap_status in ('ok', 'gap') then ${TABLE}.network_installs end", label: Network installs on judged days, hidden: true}
+      - name: installs
+        description: New installs Aries saw that day (paid and organic, inferred ones included).
+        meta:
+          metrics:
+            gap_aries_installs: {type: sum, label: Installs (Aries)}
+            gap_aries_installs_judged: {type: sum, sql: "case when ${TABLE}.gap_status in ('ok', 'gap') then ${TABLE}.installs end", label: Aries installs on judged days, hidden: true}
+            gap_install_ratio: {type: number, label: Aries / network installs, format: percent, description: "Aries installs / network-reported installs, over the days that could be judged (finished, enough network installs). A ratio of sums.", sql: "${gap_aries_installs_judged} / NULLIF(${gap_network_installs_judged}, 0)"}
+      - name: missing_installs
+        description: Network-reported installs Aries did not see (0 when Aries saw as many or more).
+        meta:
+          metrics:
+            gap_missing_installs: {type: sum, label: Installs not seen by Aries, filters: [{telemetry_gap: true}]}
+      - name: install_ratio
+        description: Aries installs / network-reported installs for the day; empty without network installs.
+      - name: gap_threshold
+        description: The ratio below which the day is a gap (game_config.telemetry_gap_ratio, or the telemetry_gap_ratio variable).
+      - name: gap_status
+        description: "gap (ratio below the threshold), ok, too_few_installs (the networks report fewer than telemetry_gap_min_installs), no_network_installs (spend without installs reported) or day_not_finished (today: both sides still arriving)."
+      - name: telemetry_gap
+        description: True when gap_status is gap.
+        meta:
+          metrics:
+            telemetry_gap_days: {type: count, label: Days with a telemetry gap, filters: [{telemetry_gap: true}]}
+            gap_checked_days: {type: count, label: Days with spend loaded}
+      - name: refreshed_at

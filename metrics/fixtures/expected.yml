@@ -179,8 +179,15 @@
 - {model: acquisition_spend_daily, where: {app_id: com.example.idle, campaign: launch_us}, expect: {spend_usd: 10.0, network_installs: 3.0, attributed_installs: 2, revenue_d7: 5.04, revenue_d30: null}}
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, network: facebook}, expect: {spend_usd: 2.0, attributed_installs: 0}}
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
-- {model: acquisition_blended_daily, where: {app_id: com.example.idle}, expect: {spend_date: "2026-11-01", spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
-- {model: acquisition_blended_daily, where: {app_id: com.example.journey}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.idle, spend_date: "2026-11-01"}, expect: {spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.journey, spend_date: "2026-11-05"}, expect: {spend_usd: 12.0, network_installs: 4.0, installs: 6, revenue_d7: null}}
+- {model: acquisition_blended_daily, where: {app_id: com.example.journey, spend_date: "2026-11-07"}, expect: {spend_usd: 3.0, network_installs: 8.0, installs: 0, revenue_d7: null}}
+# Telemetry gaps: Aries installs against network-reported installs on days with spend (threshold 0.5, at least 5 network installs).
+- {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-01"}, expect: {network_installs: 3.0, installs: 10, install_ratio: 3.3333333333333335, gap_status: too_few_installs, telemetry_gap: false}}
+- {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-02"}, expect: {spend_usd: 5.0, network_installs: 20.0, installs: 5, missing_installs: 15.0, install_ratio: 0.25, gap_threshold: 0.5, gap_status: gap, telemetry_gap: true}}
+- {model: telemetry_gaps_daily, where: {app_id: com.example.idle, spend_date: "2026-11-03"}, expect: {network_installs: null, installs: 1, missing_installs: null, install_ratio: null, gap_status: no_network_installs, telemetry_gap: false}}
+- {model: telemetry_gaps_daily, where: {app_id: com.example.journey, spend_date: "2026-11-05"}, expect: {network_installs: 4.0, installs: 6, missing_installs: 0.0, gap_status: too_few_installs, telemetry_gap: false}}
+- {model: telemetry_gaps_daily, where: {app_id: com.example.journey, spend_date: "2026-11-07"}, expect: {network_installs: 8.0, installs: 0, missing_installs: 8.0, install_ratio: 0.0, gap_status: gap, telemetry_gap: true}}
 # Comparisons by app version: P3 installed 1.5.0, everyone else 1.4.2.
 - {model: installs, where: {install_id: inst-P3}, expect: {app_version: "1.5.0"}}
 - {model: retention_by_version, where: {app_id: com.example.journey, app_version: "1.4.2", day_n: 1}, expect: {cohort_date: "2026-11-05", cohort_size: 5, retained_installs: 2}}

@@ -1,0 +1,55 @@
+chartConfig:
+  config:
+    conditionalFormattings:
+      - applyTo: cell
+        color:
+          end: "#FFFFFF"
+          start: "#E03131"
+        rule:
+          max: 100
+          min: 0
+        target:
+          fieldId: telemetry_gaps_daily_gap_install_ratio
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Per day with ad spend loaded: installs the ad networks report against the installs Aries saw
+  (paid and organic). Aries should see at least as many; a gap day (below the game's
+  telemetry_gap_ratio, default 50%) means installs are not reaching Aries, for example a build
+  that stopped sending events. Days with too few network installs, or still running, are not
+  judged.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - telemetry_gaps_daily_spend_date_day
+    - telemetry_gaps_daily_gap_status
+  exploreName: telemetry_gaps_daily
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - telemetry_gaps_daily_gap_network_installs
+    - telemetry_gaps_daily_gap_aries_installs
+    - telemetry_gaps_daily_gap_install_ratio
+    - telemetry_gaps_daily_gap_missing_installs
+  sorts:
+    - descending: true
+      fieldId: telemetry_gaps_daily_spend_date_day
+  tableCalculations: []
+  timezone: project_timezone
+name: Telemetry gaps (network vs Aries installs)
+slug: telemetry-gaps
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - telemetry_gaps_daily_spend_date_day
+    - telemetry_gaps_daily_gap_status
+    - telemetry_gaps_daily_gap_network_installs
+    - telemetry_gaps_daily_gap_aries_installs
+    - telemetry_gaps_daily_gap_install_ratio
+    - telemetry_gaps_daily_gap_missing_installs
+tableName: telemetry_gaps_daily
+verification: null
+version: 1

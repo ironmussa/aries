@@ -4,7 +4,7 @@ A deployment passes its game's row with one of:
   ARIES_GAME_CONFIG_FILE  path to a CSV file
   ARIES_GAME_CONFIG_CSV   the CSV itself
 with the header of seeds/game_config.csv, or an older one that stops after ad_grant_success,
-ad_failure_event or error_event. A row replaces the seed row with the same app_id.
+ad_failure_event, error_event or attribution_status_event. A row replaces the seed row with the same app_id.
 Invalid rows are skipped with a warning; nothing is fatal, so a bad setting can never stop
 the metrics refresh.
 
@@ -18,10 +18,11 @@ import re
 import sys
 
 FIELDS = ["app_id", "stall_attempts", "encounter_key", "segment_key", "pacing_exclude", "campaign_key", "ad_grant_event", "ad_grant_success",
-          "ad_show_event", "ad_failure_event", "error_event", "attribution_status_event"]
+          "ad_show_event", "ad_failure_event", "error_event", "attribution_status_event",
+          "telemetry_gap_ratio"]
 # Headers older deployments still pass: the columns added later are left empty.
 LEGACY_FIELDS = FIELDS[:8]
-ACCEPTED_HEADERS = (FIELDS, FIELDS[:11], FIELDS[:10], LEGACY_FIELDS)
+ACCEPTED_HEADERS = (FIELDS, FIELDS[:12], FIELDS[:11], FIELDS[:10], LEGACY_FIELDS)
 EVENT = re.compile(r"^[a-z][a-z0-9_.]{0,127}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 PAIR = re.compile(r"^[a-z][a-z0-9_]{0,63}=[^;=,\n]{1,64}$")
@@ -33,6 +34,13 @@ def read_extra():
         with open(path, newline="", encoding="utf-8") as f:
             return f.read()
     return inline or ""
+
+
+def ratio_ok(text):
+    try:
+        return 0 < float(text) <= 1
+    except ValueError:
+        return False
 
 
 def row_error(row):
@@ -51,6 +59,8 @@ def row_error(row):
             return f"{key} must be an event name"
     if row["ad_grant_success"] and not PAIR.match(row["ad_grant_success"]):
         return "ad_grant_success must be one key=value pair"
+    if row["telemetry_gap_ratio"] and not ratio_ok(row["telemetry_gap_ratio"]):
+        return "telemetry_gap_ratio must be a number above 0 and at most 1"
     pairs = [p for p in row["pacing_exclude"].split(";") if p] if row["pacing_exclude"] else []
     if len(pairs) > 10 or not all(PAIR.match(p) for p in pairs):
         return "pacing_exclude must be up to 10 key=value pairs separated by ;"

@@ -16,6 +16,7 @@ How to answer well:
 - Ratios over a period are ratios of sums (for example sum(retained_installs) / sum(cohort_size)), never averages of daily ratios.
 - Events carry codes; display_names gives readable names for items, currencies, placements and products.
 - Installs whose source is 'unknown' had no attribution reported; they are not organic.
+- If installs look low, check telemetry_gaps_daily (kpi_summary reports it): days when the ad networks report far more installs than Aries saw mean a build is not sending events, so every metric of those days is undercounted.
 - Say which dates and game (app_id) a figure covers. Small samples are noisy: mention the count behind a rate.`;
 
 type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -41,6 +42,21 @@ const ratio = (a: unknown, b: unknown): string => {
   const x = Number(a), y = Number(b);
   return y > 0 && Number.isFinite(x) ? `${((100 * x) / y).toFixed(1)}%` : "n/a";
 };
+/** Telemetry gaps from telemetry_gaps_daily rows [spend_date, network_installs, installs, gap_status]. */
+export function telemetryLines(rows: unknown[][] | null): string[] {
+  if (rows === null) return [];
+  if (!rows.length) return ["- Telemetry gaps: no ad spend loaded in the range, nothing to compare installs with"];
+  const judged = rows.filter((r) => r[3] === "gap" || r[3] === "ok");
+  const gaps = rows.filter((r) => r[3] === "gap");
+  if (!judged.length) return [`- Telemetry gaps: none judged (${rows.length} days with spend, but too few network-reported installs or not finished)`];
+  const seen = judged.reduce((n, r) => n + Number(r[2]), 0), reported = judged.reduce((n, r) => n + Number(r[1]), 0);
+  const plural = (n: number) => `${n} judged day${n === 1 ? "" : "s"}`;
+  const total = `Aries saw ${seen} of ${reported} network-reported installs (${ratio(seen, reported)}) on ${plural(judged.length)}`;
+  if (!gaps.length) return [`- Telemetry gaps: none. ${total}`];
+  const days = gaps.map((r) => `${String(r[0]).slice(0, 10)} (${r[2]} of ${r[1]}, ${ratio(r[2], r[1])})`).join(", ");
+  return [`- **Telemetry gaps on ${gaps.length} of ${plural(judged.length)}**: ${days}. Installs are not reaching Aries on those days (a build not sending events?), so every metric of those days is undercounted; check with live_events. ${total}`];
+}
+
 const money = (v: unknown) => (Number.isFinite(Number(v)) ? `$${Number(v).toFixed(2)}` : "n/a");
 
 export function createServer(db: QueryRunner): McpServer {
@@ -101,7 +117,7 @@ export function createServer(db: QueryRunner): McpServer {
     {
       title: "KPI summary",
       description:
-        "Headline numbers for a game over a date range (UTC, inclusive): installs, average DAU, D1/D7/D30 retention of the cohorts installed in the range, sessions per user, ad and purchase revenue, ARPDAU and payer conversion.",
+        "Headline numbers for a game over a date range (UTC, inclusive): installs, average DAU, D1/D7/D30 retention of the cohorts installed in the range, sessions per user, ad and purchase revenue, ARPDAU and payer conversion, and any telemetry gaps (days with far fewer installs in Aries than the ad networks report).",
       inputSchema: { app_id: APP, from: DATE.describe("First day, YYYY-MM-DD (UTC)"), to: DATE.describe("Last day, YYYY-MM-DD (UTC), inclusive") },
       annotations: { readOnlyHint: true },
     },
@@ -110,12 +126,14 @@ export function createServer(db: QueryRunner): McpServer {
       const p = { app: app_id, from, to };
       const where = "app_id = {app:String} AND %c BETWEEN {from:Date} AND {to:Date}";
       try {
-        const [inst, dau, ret, sess, rev] = await Promise.all([
+        const [inst, dau, ret, sess, rev, gaps] = await Promise.all([
           run(`SELECT count() AS installs, countIf(attribution_source = 'unknown') AS unattributed FROM installs WHERE ${where.replace("%c", "install_date")}`, p),
           run(`SELECT avg(dau), count() FROM daily_active_users WHERE ${where.replace("%c", "activity_date")}`, p),
           run(`SELECT day_n, sumIf(cohort_size, retained_installs IS NOT NULL), sum(retained_installs), countIf(retained_installs IS NULL) FROM retention WHERE ${where.replace("%c", "cohort_date")} AND day_n IN (1, 7, 30) GROUP BY day_n ORDER BY day_n`, p),
           run(`SELECT sum(sessions), sum(users) FROM sessions_daily WHERE ${where.replace("%c", "activity_date")}`, p),
           run(`SELECT sum(ad_revenue), sum(purchase_revenue), sum(dau), sum(payers) FROM revenue_daily WHERE ${where.replace("%c", "activity_date")}`, p),
+          // Optional: a deployment without ad spend (or built before this table) still gets its summary.
+          run(`SELECT spend_date, network_installs, installs, gap_status FROM telemetry_gaps_daily WHERE ${where.replace("%c", "spend_date")} ORDER BY spend_date`, p).catch(() => null),
         ]);
         const [installs, unattributed] = inst.rows[0] ?? [0, 0];
         const [avgDau, days] = dau.rows[0] ?? [null, 0];
@@ -134,6 +152,7 @@ export function createServer(db: QueryRunner): McpServer {
           `- Sessions per user per day: ${Number(users) > 0 ? (Number(sessions) / Number(users)).toFixed(2) : "n/a"}`,
           `- Ad revenue: ${money(ads)}; purchase revenue (validated or local): ${money(purchases)}`,
           `- ARPDAU: ${Number(userDays) > 0 ? money((Number(ads) + Number(purchases)) / Number(userDays)) : "n/a"}; payer conversion: ${ratio(payerDays, userDays)} of user-days`,
+          ...telemetryLines(gaps?.rows ?? null),
           "",
           "Ratios are ratios of sums over the range. Retention counts only finished days.",
         ];
