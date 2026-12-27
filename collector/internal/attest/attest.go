@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -32,21 +33,32 @@ const FirebaseJWKSURL = "https://firebaseappcheck.googleapis.com/v1/jwks"
 // See https://firebase.google.com/docs/app-check/custom-resource-backend
 type FirebaseAppCheck struct {
 	ProjectNumber string
-	JWKSURL       string
-	HTTP          *http.Client
-	Now           func() time.Time
+	// AppIDs are the Firebase app IDs whose tokens are accepted. When empty, a token from
+	// any app of the project is accepted.
+	AppIDs  []string
+	JWKSURL string
+	HTTP    *http.Client
+	Now     func() time.Time
 	// CacheFor bounds how long fetched keys are reused. Firebase recommends at most 6 hours.
 	CacheFor time.Duration
 
-	mu        sync.Mutex
-	keys      map[string]*rsa.PublicKey
-	fetchedAt time.Time
+	mu          sync.Mutex // never held during a request to JWKSURL
+	keys        map[string]*rsa.PublicKey
+	fetchedAt   time.Time
+	attemptedAt time.Time     // last fetch, successful or not
+	fetchErr    error         // result of that fetch
+	fetching    chan struct{} // closed when the fetch in progress ends; nil when there is none
 }
 
-// NewFirebaseAppCheck returns a verifier for one Firebase project.
-func NewFirebaseAppCheck(projectNumber string) *FirebaseAppCheck {
+// refetchAfter is the least time between fetches caused by unknown key ids. The key id is
+// read before the signature is checked, so anyone can send unknown ones.
+const refetchAfter = time.Minute
+
+// NewFirebaseAppCheck returns a verifier for one Firebase project, limited to appIDs if given.
+func NewFirebaseAppCheck(projectNumber string, appIDs ...string) *FirebaseAppCheck {
 	return &FirebaseAppCheck{
 		ProjectNumber: projectNumber,
+		AppIDs:        appIDs,
 		JWKSURL:       FirebaseJWKSURL,
 		HTTP:          &http.Client{Timeout: 10 * time.Second},
 		Now:           time.Now,
@@ -106,6 +118,9 @@ func (f *FirebaseAppCheck) Verify(ctx context.Context, token string) error {
 	if !audienceContains(claims.Aud, "projects/"+f.ProjectNumber) {
 		return invalid("unexpected audience")
 	}
+	if len(f.AppIDs) > 0 && !slices.Contains(f.AppIDs, claims.Sub) {
+		return invalid("token is for another app")
+	}
 	if claims.Exp == 0 || f.Now().Unix() >= claims.Exp {
 		return invalid("token expired")
 	}
@@ -135,35 +150,64 @@ func decodeSegment(seg string, v any) error {
 }
 
 // key returns the signing key for kid, refreshing the cache when it is stale or the
-// key is unknown (keys rotate).
+// key is unknown (keys rotate). Known fresh keys never wait for a fetch.
 func (f *FirebaseAppCheck) key(ctx context.Context, kid string) (*rsa.PublicKey, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	fresh := f.keys != nil && f.Now().Sub(f.fetchedAt) < f.CacheFor
-	if k, ok := f.keys[kid]; ok && fresh {
-		return k, nil
+	for waited := false; ; waited = true {
+		f.mu.Lock()
+		now := f.Now()
+		fresh := f.keys != nil && now.Sub(f.fetchedAt) < f.CacheFor
+		k, known := f.keys[kid]
+		switch {
+		case known && fresh:
+			f.mu.Unlock()
+			return k, nil
+		case f.fetching == nil && (waited || fresh && now.Sub(f.attemptedAt) < refetchAfter):
+			err := f.fetchErr
+			f.mu.Unlock()
+			if err != nil {
+				return nil, err
+			}
+			return nil, invalid("unknown key id")
+		}
+		if f.fetching == nil {
+			f.fetching = make(chan struct{})
+			// The result serves every waiting request, so it must not end with this one.
+			go f.refresh(context.WithoutCancel(ctx))
+		}
+		done := f.fetching
+		f.mu.Unlock()
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
 	}
-	if err := f.refresh(ctx); err != nil {
-		return nil, err
-	}
-	if k, ok := f.keys[kid]; ok {
-		return k, nil
-	}
-	return nil, invalid("unknown key id")
 }
 
-func (f *FirebaseAppCheck) refresh(ctx context.Context) error {
+func (f *FirebaseAppCheck) refresh(ctx context.Context) {
+	keys, err := f.fetch(ctx)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.attemptedAt, f.fetchErr = f.Now(), err
+	if err == nil {
+		f.keys, f.fetchedAt = keys, f.attemptedAt
+	}
+	close(f.fetching)
+	f.fetching = nil
+}
+
+func (f *FirebaseAppCheck) fetch(ctx context.Context) (map[string]*rsa.PublicKey, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.JWKSURL, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	res, err := f.HTTP.Do(req)
 	if err != nil {
-		return fmt.Errorf("fetching App Check keys: %w", err)
+		return nil, fmt.Errorf("fetching App Check keys: %w", err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("fetching App Check keys: status %d", res.StatusCode)
+		return nil, fmt.Errorf("fetching App Check keys: status %d", res.StatusCode)
 	}
 	var jwks struct {
 		Keys []struct {
@@ -174,7 +218,7 @@ func (f *FirebaseAppCheck) refresh(ctx context.Context) error {
 		} `json:"keys"`
 	}
 	if err := json.NewDecoder(res.Body).Decode(&jwks); err != nil {
-		return fmt.Errorf("decoding App Check keys: %w", err)
+		return nil, fmt.Errorf("decoding App Check keys: %w", err)
 	}
 	keys := map[string]*rsa.PublicKey{}
 	for _, k := range jwks.Keys {
@@ -188,7 +232,5 @@ func (f *FirebaseAppCheck) refresh(ctx context.Context) error {
 		}
 		keys[k.Kid] = &rsa.PublicKey{N: new(big.Int).SetBytes(n), E: int(new(big.Int).SetBytes(e).Int64())}
 	}
-	f.keys = keys
-	f.fetchedAt = f.Now()
-	return nil
+	return keys, nil
 }

@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           repo_url="${{ github.server_url }}/${{ github.repository }}"
           release() { # <dir> <tag prefix>
-            local dir=$1 prefix=$2 name version tag file
+            local dir=$1 prefix=$2 name version tag file url sdk install
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
             tag="$prefix-v$version"
@@ -63,10 +63,17 @@ jobs:
             fi
             file=$(cd "$dir" && npm pack --silent --pack-destination "$RUNNER_TEMP")
             url="$repo_url/releases/download/$tag/$file"
+            install="npm install --save-exact $url"
+            # npm fetches a missing peer dependency from the npm registry, where the @aries scope
+            # belongs to someone else: the notes must install the SDK's release in the same command.
+            sdk=$(node -p "require('./$dir/package.json').peerDependencies?.['@aries/sdk'] ?? ''")
+            if [ -n "$sdk" ]; then
+              install="npm install --save-exact $repo_url/releases/download/sdk-typescript-v$sdk/aries-sdk-$sdk.tgz $url"
+            fi
             printf '%s\n' \
               "\`$name\` $version, built from ${{ github.sha }}." "" \
               "Install with npm (no registry or token needed):" "" \
-              '```sh' "npm install --save-exact $url" '```' > "$RUNNER_TEMP/notes.md"
+              '```sh' "$install" '```' > "$RUNNER_TEMP/notes.md"
             gh release create "$tag" "$RUNNER_TEMP/$file" --target "${{ github.sha }}" \
               --title "$name $version" --notes-file "$RUNNER_TEMP/notes.md"
             echo "$name $version: released $url"

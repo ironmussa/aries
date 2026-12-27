@@ -117,11 +117,11 @@ export class IndexedDbQueue implements EventQueue {
 }
 
 /** IndexedDB when available, memory otherwise (for example in some private modes). */
-export async function defaultQueue(): Promise<EventQueue> {
+export async function defaultQueue(namespace = "aries"): Promise<EventQueue> {
   const factory = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
   if (factory) {
     try {
-      return await IndexedDbQueue.open(factory);
+      return await IndexedDbQueue.open(factory, namespace);
     } catch {
       // fall through
     }

@@ -23,7 +23,7 @@ Run it from the repository root with the service's root directory set to `collec
 - **Size SeaweedFS volumes for the disk.** Each volume file takes its full size on disk when it is created, and every bucket gets seven. With the default sizes a 5 GB Railway volume fills up, and SeaweedFS then crash-loops with `no space left on device`. Start it with `-volume.max=40 -master.volumeSizeLimitMB=64`. If the disk is already full, wipe `/data` once (a start command of `rm -rf /data/*`), restore the real start command and create the buckets again; Lightdash only keeps cached results there.
 - **Limit ClickHouse's own logs.** With the default configuration its system log tables (`asynchronous_metric_log`, `text_log`, `trace_log`, `metric_log`...) grew by about 150 MB a day and filled the 5 GB volume in a month, while the events took 14 MB. The collector then failed every insert with `NOT_ENOUGH_SPACE`. Install [`system-logs.xml`](../clickhouse/system-logs.xml) with the start command in [template.md](template.md). If the disk is already full, `TRUNCATE TABLE system.<table>` frees the space at once.
 - **Project tokens cannot delete services.** Remove one-off helper services from the dashboard.
-- **Create the Lightdash admin right after the first deploy**: until then, anyone who finds the URL can register the first account.
+- **Create the Lightdash admin before giving Lightdash a public domain**: until then, anyone who finds the URL can register the first account and become the admin. With `LIGHTDASH_ADMIN_EMAIL` and `LIGHTDASH_ADMIN_PASSWORD`, the metrics job registers it over the private network as soon as Lightdash answers; add the domain once its log says `registered the Lightdash admin`.
 
 ## Plan and limits
 

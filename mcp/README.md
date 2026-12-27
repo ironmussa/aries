@@ -27,7 +27,7 @@ The server also gives the assistant instructions about the data:
 ## Safety
 
 - **Database permissions are the guard.** The server connects as the `lightdash` ClickHouse user, whose role (`aries_reader`) can only `SELECT` from `aries_metrics`. Raw events (`aries.events`), with their install ids, cannot be read, whatever SQL is sent.
-- **Every query** runs with `readonly=2`, a 15-second time limit and a row limit. Values are passed as query parameters, never concatenated. A SQL pre-check rejects anything but a single read statement, so mistakes give clear errors.
+- **Every query** runs with `readonly=1`, a 15-second time limit and a row limit, which a `SETTINGS` clause in the SQL cannot change. Values are passed as query parameters, never concatenated. A SQL pre-check rejects anything but a single read statement, so mistakes give clear errors.
 - **The HTTP mode needs a bearer token** (`ARIES_MCP_TOKEN`, at least 24 characters) and refuses to start without one. Treat the token like a password: anyone with it can read the metrics.
 
 ## Connect an assistant

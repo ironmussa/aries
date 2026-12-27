@@ -15,7 +15,7 @@ import { createServer as createHttpServer, type IncomingMessage, type ServerResp
 import { timingSafeEqual } from "node:crypto";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { ClickHouse } from "./clickhouse.js";
+import { ClickHouse, type QueryRunner } from "./clickhouse.js";
 import { createServer } from "./server.js";
 
 function env(name: string, fallback?: string): string {
@@ -46,27 +46,11 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
   return raw ? JSON.parse(raw) : undefined;
 }
 
-function main() {
-  const db = new ClickHouse({
-    url: env("ARIES_CLICKHOUSE_URL"),
-    user: env("ARIES_CLICKHOUSE_USER", "lightdash"),
-    password: env("ARIES_CLICKHOUSE_PASSWORD"),
-    maxRows: Number(process.env.ARIES_MCP_MAX_ROWS ?? 1000),
-  });
-
-  if (!process.argv.includes("--http")) {
-    void createServer(db).connect(new StdioServerTransport());
-    return;
-  }
-
-  const token = env("ARIES_MCP_TOKEN");
-  if (token.length < 24) {
-    console.error("ARIES_MCP_TOKEN must be at least 24 characters");
-    process.exit(1);
-  }
-  const port = Number(process.env.PORT ?? 8080);
-  const http = createHttpServer(async (req: IncomingMessage, res: ServerResponse) => {
-    const path = new URL(req.url ?? "/", "http://localhost").pathname;
+/** Serves /healthz and, with the bearer token, /mcp. */
+export function handler(db: QueryRunner, token: string) {
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    // Not `new URL()`: it throws on targets such as "//", and an error here ends the process.
+    const path = (req.url ?? "/").split("?", 1)[0];
     if (path === "/healthz") {
       res.writeHead(200).end("ok");
       return;
@@ -93,7 +77,29 @@ function main() {
     } catch (e) {
       if (!res.headersSent) res.writeHead(400, { "Content-Type": "application/json" }).end(JSON.stringify({ error: (e as Error).message }));
     }
+  };
+}
+
+function main() {
+  const db = new ClickHouse({
+    url: env("ARIES_CLICKHOUSE_URL"),
+    user: env("ARIES_CLICKHOUSE_USER", "lightdash"),
+    password: env("ARIES_CLICKHOUSE_PASSWORD"),
+    maxRows: Number(process.env.ARIES_MCP_MAX_ROWS ?? 1000),
   });
+
+  if (!process.argv.includes("--http")) {
+    void createServer(db).connect(new StdioServerTransport());
+    return;
+  }
+
+  const token = env("ARIES_MCP_TOKEN");
+  if (token.length < 24) {
+    console.error("ARIES_MCP_TOKEN must be at least 24 characters");
+    process.exit(1);
+  }
+  const port = Number(process.env.PORT ?? 8080);
+  const http = createHttpServer(handler(db, token));
   // "::" also accepts IPv4 where the system has dual-stack sockets (Railway's private network
   // is IPv6); fall back to IPv4 only on hosts without IPv6.
   http.once("listening", () => {

@@ -125,7 +125,7 @@ Player state methods: `SetConsent`, `SetUserId`, `SetAdId`, `SetEntitlements`, `
 
 ## Platform notes
 
-- **Persistence:** State and queue are stored under `Application.persistentDataPath/aries/` (`state.json` and `queue.jsonl`).
+- **Persistence:** State and queue are stored under `Application.persistentDataPath/aries/` (`state.json` and `queue.jsonl`). On Android they are in the app's internal storage (`getFilesDir()/aries/`), which other apps cannot read; files of earlier versions are moved there on the first launch.
 - **WebGL:** `AriesUnity.Initialize` automatically disables gzip request compression (`Compress = false`) on WebGL builds to avoid CORS preflight failures with custom `Content-Encoding` headers, and drives periodic flushes from `MonoBehaviour.Update` (no background threads).
 - **Attestation:** Pass `GetAttestation = () => YourAppCheckProvider.GetTokenAsync()` in `AriesConfig` to attach `X-Aries-Attestation` to every batch.
 

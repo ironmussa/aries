@@ -34,19 +34,38 @@ export class LocalStorageStore implements KeyValueStore {
   }
 }
 
-/** localStorage when it works (it can throw in private modes), memory otherwise. */
-export function defaultStore(): KeyValueStore {
+/** localStorage when it works: it can be missing, or throw in private modes. */
+function workingLocalStorage(): Storage | null {
   try {
     const ls = (globalThis as { localStorage?: Storage }).localStorage;
-    if (ls) {
-      ls.setItem("aries.__probe", "1");
-      ls.removeItem("aries.__probe");
-      return new LocalStorageStore(ls);
-    }
+    if (!ls) return null;
+    ls.setItem("aries.__probe", "1");
+    ls.removeItem("aries.__probe");
+    return ls;
   } catch {
-    // fall through
+    return null;
   }
-  return new MemoryStore();
+}
+
+/**
+ * Name under which a game keeps its state and queue. Games served from one web origin share
+ * localStorage and IndexedDB, so each needs its own. The first game to start on an origin owns
+ * "aries", the only name before games were told apart: existing installs keep their identity
+ * and queued events. Any other game gets a name with its app id.
+ */
+export function storageNamespace(appId: string): string {
+  const own = `aries:${appId}`;
+  const ls = workingLocalStorage();
+  if (!ls) return own;
+  const owner = ls.getItem("aries.__app");
+  if (owner === null) ls.setItem("aries.__app", appId);
+  return owner === null || owner === appId ? "aries" : own;
+}
+
+/** localStorage when it works, memory otherwise. */
+export function defaultStore(namespace = "aries"): KeyValueStore {
+  const ls = workingLocalStorage();
+  return ls ? new LocalStorageStore(ls, `${namespace}.`) : new MemoryStore();
 }
 
 /**

@@ -290,6 +290,49 @@ namespace Aries.Tests
             return new AriesEvent("0.1", id, "custom.ping", seq, 1763580000000L + seq, raw);
         }
 
+        [Fact]
+        public void StorageMigration_KeepsIdentityAndQueue()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "aries-move-" + Guid.NewGuid().ToString("N"));
+            string from = Path.Combine(root, "shared"), to = Path.Combine(root, "internal");
+            try
+            {
+                // Nothing to move: a new install.
+                Assert.Equal(to, StorageMigration.Move(from, to));
+
+                Directory.CreateDirectory(from);
+                new FileKeyValueStore(Path.Combine(from, "state.json")).Set("install_id", "i1");
+                File.WriteAllText(Path.Combine(from, "queue.jsonl"), "queued\n");
+                // An earlier move was interrupted after part of the queue.
+                File.WriteAllText(Path.Combine(to, "queue.jsonl"), "que");
+
+                Assert.Equal(to, StorageMigration.Move(from, to));
+                Assert.Equal("i1", new FileKeyValueStore(Path.Combine(to, "state.json")).Get("install_id"));
+                Assert.Equal("queued\n", File.ReadAllText(Path.Combine(to, "queue.jsonl")));
+                Assert.Empty(Directory.GetFiles(from));
+
+                // Later launches keep the new files, whatever is left in the old directory.
+                new FileKeyValueStore(Path.Combine(from, "state.json")).Set("install_id", "old");
+                Assert.Equal(to, StorageMigration.Move(from, to));
+                Assert.Equal("i1", new FileKeyValueStore(Path.Combine(to, "state.json")).Get("install_id"));
+
+                // The same directory: nothing is touched.
+                Assert.Equal(to, StorageMigration.Move(to, to));
+                Assert.True(File.Exists(Path.Combine(to, "state.json")));
+
+                // The new directory cannot be created: the old one stays in use, with its files.
+                string blocked = Path.Combine(root, "file");
+                File.WriteAllText(blocked, "");
+                new FileKeyValueStore(Path.Combine(from, "state.json")).Set("install_id", "i1");
+                Assert.Equal(from, StorageMigration.Move(from, Path.Combine(blocked, "aries")));
+                Assert.True(File.Exists(Path.Combine(from, "state.json")));
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
         private sealed class DelegateTransport : IHttpTransport
         {
             private readonly Func<HttpRequestData, Task<HttpResponseData>> _fn;

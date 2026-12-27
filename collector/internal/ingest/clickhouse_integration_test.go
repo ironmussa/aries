@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"sync"
 	"testing"
 	"time"
 
@@ -68,4 +69,47 @@ func TestEndToEndWithClickHouse(t *testing.T) {
 	if len(rejected) != 2 || rejected[0]["reason"] != "schema_violation" {
 		t.Fatalf("dead-letter rows: %v", rejected)
 	}
+}
+
+// A batch whose events are spread over many months must not fail the inserts of other apps,
+// which ClickHouse merges into the same block.
+func TestManyMonthsDoNotBlockOtherApps(t *testing.T) {
+	url := os.Getenv("ARIES_TEST_CLICKHOUSE_URL")
+	if url == "" {
+		t.Skip("ARIES_TEST_CLICKHOUSE_URL not set")
+	}
+	ch := store.New(url, "default", os.Getenv("ARIES_TEST_CLICKHOUSE_PASSWORD"))
+	if _, err := ch.Migrate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	h := newHandler(t, nil, defaultApps, nil)
+	h.Store = store.EventStore{C: ch}
+
+	// One batch far outside the accepted range, and two that fill its two halves.
+	spread := func(first, n int) []byte {
+		evs := events(t, n, "session_end.basic")
+		for i := range evs {
+			setClientTS(evs[i], now.AddDate(0, first+i, 0))
+		}
+		return body(evs)
+	}
+	payloads := [][]byte{spread(-400, 300), spread(-36, 36), spread(0, 37)}
+	keys := []string{"k1", "k1", "k1"}
+	for range 8 {
+		ev := setClientTS(baseEvent(t, "session_end.basic"), now)
+		ev["app"].(map[string]any)["app_id"] = "com.other.game"
+		payloads, keys = append(payloads, body([]map[string]any{ev})), append(keys, "k2")
+	}
+
+	var wg sync.WaitGroup
+	for i := range payloads {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if rec, _ := post(t, h, "/v1/batch", payloads[i], header("X-Aries-App-Key", keys[i])); rec.Code != 200 {
+				t.Errorf("request %d (%s): status %d %s", i, keys[i], rec.Code, rec.Body)
+			}
+		}()
+	}
+	wg.Wait()
 }

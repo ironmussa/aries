@@ -27,7 +27,7 @@ import type {
 } from "./generated/schema-types.js";
 import { defaultLifecycle, type Lifecycle, type LifecycleState } from "./lifecycle.js";
 import { defaultQueue, type EventQueue } from "./queue.js";
-import { CachedStore, defaultStore, type KeyValueStore } from "./storage.js";
+import { CachedStore, defaultStore, storageNamespace, type KeyValueStore } from "./storage.js";
 import { byteLength, Transport, type FetchLike, type RejectedEvent } from "./transport.js";
 import { uuidv7 } from "./uuid.js";
 
@@ -172,8 +172,9 @@ export class Aries {
   }
 
   static async init(config: AriesConfig): Promise<Aries> {
-    const store = await CachedStore.load(config.store ?? defaultStore(), KEYS);
-    const queue = config.queue ?? (await defaultQueue());
+    const namespace = config.store && config.queue ? "aries" : storageNamespace(config.app.app_id);
+    const store = await CachedStore.load(config.store ?? defaultStore(namespace), KEYS);
+    const queue = config.queue ?? (await defaultQueue(namespace));
     const aries = new Aries(config, store, queue, config.lifecycle ?? defaultLifecycle());
     await aries.start();
     return aries;

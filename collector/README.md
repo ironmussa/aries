@@ -6,10 +6,10 @@ The reference Aries receiver, written in Go. It implements `POST /v1/batch` from
 
 1. **Authenticates** the app key (`X-Aries-App-Key` header, or `app_key` query parameter for beacons) and, for apps that require it, verifies the attestation token (Firebase App Check).
 2. **Checks limits:** at most 500 events and 1 MB uncompressed (`413` otherwise). Accepts gzip and plain bodies, including `text/plain` beacon bodies.
-3. **Validates each event** and rejects it with a protocol reason: `unsupported_version`, `invalid_event_id`, `oversized`, `unknown_property`, `schema_violation`, `app_mismatch` or `consent_not_granted`. Valid events in the same batch are still stored.
+3. **Validates each event** and rejects it with a protocol reason: `unsupported_version`, `invalid_event_id`, `oversized`, `unknown_property`, `schema_violation`, `app_mismatch` or `consent_not_granted`. An event whose `time.client_ts` is more than 3 years from the collector's clock is a `schema_violation`: events are partitioned by that month, and ClickHouse refuses inserts that touch more than 100 partitions. Valid events in the same batch are still stored.
 4. **Deduplicates** by `event_id`, within the batch and against stored events.
 5. **Enriches and protects:** sets `time.server_ts`, derives `geo.country` from the connection (the IP address is never stored or logged), and removes `device.ad_id` when ad consent is missing or the audience is not `general`.
-6. **Stores** accepted events in `aries.events` and rejected ones in `aries.rejected_events` (kept 30 days). Events rejected for missing consent are recorded without their data.
+6. **Stores** accepted events in `aries.events` and rejected ones in `aries.rejected_events` (kept 30 days). Rejected events follow the same consent rules: without analytics consent only the reason is recorded, and the advertising id and raw attribution are left out unless they may be kept.
 7. **Answers** `200` with `accepted`, `duplicates` and the `rejected` list. If ClickHouse is unavailable it answers `503` with `Retry-After`, so producers retry.
 
 ## Configuration
@@ -37,12 +37,12 @@ Registered apps:
     "key": "public-key-2",
     "app_id": "com.example.other",
     "require_attestation": true,
-    "attestation": { "type": "firebase_app_check", "project_number": "123456789" }
+    "attestation": { "type": "firebase_app_check", "project_number": "123456789", "firebase_app_ids": ["1:123456789:android:0a1b2c3d"] }
   }
 ]
 ```
 
-App keys are public: they ship inside the game. Attestation is what proves a batch comes from your real app.
+App keys are public: they ship inside the game. Attestation is what proves a batch comes from your real app. List the app's Firebase app IDs (Firebase console → Project settings → Your apps) in `firebase_app_ids`: without them, a token from any other app of the same Firebase project is accepted too, and the collector logs a warning at startup.
 
 ## Endpoints
 

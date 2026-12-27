@@ -25,6 +25,9 @@ type AttestationConfig struct {
 	Type string `json:"type"`
 	// ProjectNumber is the Firebase project number, for firebase_app_check.
 	ProjectNumber string `json:"project_number"`
+	// FirebaseAppIDs are the Firebase app IDs of this game ("1:<project>:android:<hash>"), for
+	// firebase_app_check. Without them, a token from any app of the project is accepted.
+	FirebaseAppIDs []string `json:"firebase_app_ids,omitempty"`
 }
 
 // Registry looks apps up by key.

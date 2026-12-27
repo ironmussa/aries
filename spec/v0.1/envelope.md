@@ -131,6 +131,7 @@ Currency balances and inventory never appear in `state`. They are reported by `c
 | Unsupported major `spec_version` | Reject the event. |
 | Missing `spec_version`, `privacy` or `identity.install_id` | Reject the event. |
 | `event_id` not a UUIDv7 | Reject the event. |
+| `time.client_ts` implausibly far from the receiver's clock (the reference collector allows 3 years either way) | May reject the event with `schema_violation`. |
 | `event_id` already stored for this install | Count as duplicate; store nothing new. |
 | Unknown `event_name` (not core, module or `custom.*`) | Reject the event. |
 | Any event received | Set `time.server_ts`; optionally set `geo.country`; never store the IP. |

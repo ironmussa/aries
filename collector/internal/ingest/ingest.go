@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -24,6 +25,13 @@ const (
 	MaxBatchEvents = 500
 	MaxBatchBytes  = 1024 * 1024
 )
+
+// ClientClockYears is how far client_ts may be from the receiver's clock, in either
+// direction. aries.events is partitioned by the month of client_ts and ClickHouse refuses
+// an insert block that touches more than 100 partitions. It also merges concurrent inserts
+// into one block, so limiting each batch is not enough: every event the receiver accepts
+// has to fall in the same set of fewer than 100 months. Three years each way is at most 73.
+const ClientClockYears = 3
 
 // ConsentExempt lists events accepted without analytics consent.
 var ConsentExempt = map[string]bool{"session_start": true, "session_pause": true, "session_end": true, "purchase": true}
@@ -191,9 +199,6 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 	var rejectedRows [][]byte
 	reject := func(eventID, reason, detail string, raw []byte) {
 		res.Rejected = append(res.Rejected, Rejected{EventID: eventID, Reason: reason, Detail: detail})
-		if reason == validate.ReasonConsentNotGranted {
-			raw = nil // never keep data the player did not consent to
-		}
 		row, _ := json.Marshal(map[string]any{
 			"received_at": formatTS(now), "app_id": app.AppID, "event_id": eventID,
 			"reason": reason, "detail": detail, "raw": string(raw),
@@ -211,7 +216,7 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 		id, _ := event["event_id"].(string)
 
 		if v := h.Validator.Event(raw); v.Reason != "" {
-			reject(id, v.Reason, v.Detail, raw)
+			reject(id, v.Reason, v.Detail, storableRaw(event, raw))
 			continue
 		}
 		if appID, _ := dig(event, "app", "app_id").(string); appID != app.AppID {
@@ -221,6 +226,10 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 		name, _ := event["event_name"].(string)
 		if analytics, _ := dig(event, "privacy", "consent", "analytics").(bool); !analytics && !ConsentExempt[name] {
 			reject(id, validate.ReasonConsentNotGranted, "analytics consent is not granted", nil)
+			continue
+		}
+		if ts, err := millis(event, "time", "client_ts"); err != nil || !clientClockInRange(ts, now) {
+			reject(id, validate.ReasonSchemaViolation, fmt.Sprintf("time.client_ts must be within %d years of the receiver's clock", ClientClockYears), storableRaw(event, raw))
 			continue
 		}
 		if seen[id] {
@@ -276,6 +285,43 @@ func (h *Handler) process(r *http.Request, app apps.App, raws []json.RawMessage)
 	return res, nil
 }
 
+// adDataAllowed reports whether the advertising id and raw attribution may be kept.
+func adDataAllowed(event map[string]any) bool {
+	audience, _ := dig(event, "privacy", "audience").(string)
+	ads, _ := dig(event, "privacy", "consent", "ads").(bool)
+	return ads && audience == "general"
+}
+
+// storableRaw returns what aries.rejected_events may keep of a rejected event. The event can
+// be malformed in any way, so everything not explicitly allowed is left out: nil without
+// analytics consent (or when the privacy fields cannot be read), and no advertising id or raw
+// attribution, whatever the event name, unless they may be kept.
+func storableRaw(event map[string]any, raw []byte) []byte {
+	name, _ := event["event_name"].(string)
+	if analytics, stated := dig(event, "privacy", "consent", "analytics").(bool); !stated || (!analytics && !ConsentExempt[name]) {
+		return nil
+	}
+	if adDataAllowed(event) {
+		return raw
+	}
+	if device, ok := event["device"].(map[string]any); ok {
+		delete(device, "ad_id")
+	}
+	if props, ok := event["properties"].(map[string]any); ok {
+		delete(props, "referrer")
+		delete(props, "click_id")
+	}
+	out, err := json.Marshal(event)
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
+func clientClockInRange(ts, now time.Time) bool {
+	return !ts.Before(now.AddDate(-ClientClockYears, 0, 0)) && !ts.After(now.AddDate(ClientClockYears, 0, 0))
+}
+
 // enrich sets receiver fields and enforces the privacy rules on a valid event.
 func enrich(event map[string]any, now time.Time, country string) map[string]any {
 	timeObj, _ := event["time"].(map[string]any)
@@ -284,9 +330,7 @@ func enrich(event map[string]any, now time.Time, country string) map[string]any 
 	if country != "" {
 		event["geo"] = map[string]any{"country": country}
 	}
-	audience, _ := dig(event, "privacy", "audience").(string)
-	ads, _ := dig(event, "privacy", "consent", "ads").(bool)
-	rawAllowed := ads && audience == "general"
+	rawAllowed := adDataAllowed(event)
 	if device, ok := event["device"].(map[string]any); ok && !rawAllowed {
 		delete(device, "ad_id")
 	}
