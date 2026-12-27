@@ -75,7 +75,7 @@ The Meta Install Referrer, from Meta's developer docs ("Understand Facebook App 
    - This keeps the event spec's "stored as the provider sends them" rule, and normalizes historic events too.
 
 5. **Ids in the spend seed.**
-   - `ad_spend` gets `campaign_id`, `adgroup_id` and `creative_id` after `creative`. They are optional and not part of the row key.
+   - `ad_spend` gets `campaign_id`, `adgroup_id` and `creative_id` as its last three columns, so an old file is the new header minus a suffix. They are optional and not part of the row key.
    - `merge_ad_spend.py` accepts the old 12-column header and the new 15-column one.
    - `fetch_ad_spend.py` asks Meta Insights for `campaign_id,adset_id,ad_id` and Google Ads for `campaign.id, ad_group.id`.
    - `convert_ad_spend.py` fills them when the export has id columns.
