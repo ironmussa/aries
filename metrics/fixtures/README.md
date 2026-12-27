@@ -41,6 +41,6 @@ Ad spend comes from the `ad_spend` seed, not from events:
 
 | Scenario | Data | Expected |
 |---|---|---|
-| Telemetry gaps (`seeds/ad_spend.csv`) | Networks report 3 installs on idle 11-01, 20 on 11-02 (`retarget_us`), none on 11-03 (`brand_us`, spend only); 4 on journey 11-05 and 8 on 11-07 (`video_c`), when Aries saw no install | Gaps on idle 11-02 (5 of 20, 25%) and journey 11-07 (0 of 8). 11-01 and 11-05 have too few network installs to judge, 11-03 none; days without spend have no row. With `telemetry_gap_ratio` 0.2 for idle (scenario), 11-02 is ok |
+| Telemetry gaps (`seeds/ad_spend.csv`) | Networks report 3 installs on idle 11-01, 20 on 11-02 (`retarget_us`), none on 11-03 (`brand_us`, spend only); 4 on journey 11-05 and 8 on 11-07 (`video_c`), when Aries saw only P7 | Gaps on idle 11-02 (5 of 20, 25%) and journey 11-07 (1 of 8, 12.5%). 11-01 and 11-05 have too few network installs to judge, 11-03 none; days without spend have no row. With `telemetry_gap_ratio` 0.2 for idle (scenario), 11-02 is ok |
 
 `events_broken.jsonl` adds an `attempt_end` without `attempt_start` and an event without `server_ts`, to check that data-quality tests report them.
