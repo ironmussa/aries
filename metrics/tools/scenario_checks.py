@@ -116,7 +116,7 @@ def main():
             print(f"FAIL telemetry gap threshold: {gaps}")
             failures += 1
         else:
-            print("ok   telemetry gap threshold 0.2 for idle: 11-02 (25% of network installs) is ok; journey keeps 0.5 and its gap")
+            print("ok   telemetry gap threshold 0.2 for idle: 11-02 (23% of network installs) is ok; journey keeps 0.5 and its gap")
         con.close()
     sys.exit(1 if failures else 0)
 

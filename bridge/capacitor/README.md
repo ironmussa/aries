@@ -48,7 +48,7 @@ const aries = await Aries.init({
 await bridge?.attach(aries); // Install Referrer, plus the native adapters below
 ```
 
-Call `attach` on every launch. The SDK sends `install_attribution` once per install, keeps it until analytics consent is granted, and leaves out the raw referrer and `gclid` unless ad consent is granted and the audience is `general`.
+Call `attach` on every launch. The SDK sends `install_attribution` once per install, keeps it until analytics consent is granted, and leaves out the raw referrer and `gclid` unless ad consent is granted and the audience is `general`. Installs from Meta ads carry the campaign encrypted in `utm_content`. The bridge sends it only inside the raw referrer, so a Meta install gets its campaign, ad set and ad only with ad consent, and only when the collector has the app's key (`ARIES_META_INSTALL_REFERRER_KEYS`, see `collector/README.md`).
 
 ### Moving an existing install to the bridge
 

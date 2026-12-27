@@ -4,7 +4,8 @@ Ad spend comes from the ad networks (their reporting exports or APIs), never fro
 deployment passes it with one of:
   ARIES_AD_SPEND_FILE  path to a CSV file
   ARIES_AD_SPEND_CSV   the CSV itself
-with the header of seeds/ad_spend.csv (tools/convert_ad_spend.py turns Meta Ads Manager and
+with the header of seeds/ad_spend.csv, or the same header without its last three columns (the
+optional campaign_id, adgroup_id and creative_id) (tools/convert_ad_spend.py turns Meta Ads Manager and
 Google Ads exports into it). A row replaces the seed row with the same (app_id, spend_date,
 network, campaign, adgroup, creative, country). Invalid rows are skipped with a warning; nothing
 is fatal, so a bad file can never stop the metrics refresh.
@@ -19,8 +20,11 @@ import re
 import sys
 from datetime import date
 
-FIELDS = ["app_id", "spend_date", "network", "campaign", "adgroup", "creative", "country", "currency",
-          "spend", "impressions", "clicks", "installs"]
+LEGACY_FIELDS = ["app_id", "spend_date", "network", "campaign", "adgroup", "creative", "country", "currency",
+                 "spend", "impressions", "clicks", "installs"]
+# The networks' own ids, optional: spend is matched to installs by ad id (creative_id) when present.
+IDS = ["campaign_id", "adgroup_id", "creative_id"]
+FIELDS = LEGACY_FIELDS + IDS
 KEY = ["app_id", "spend_date", "network", "campaign", "adgroup", "creative", "country"]
 CURRENCY = re.compile(r"^[A-Z]{3}$")
 
@@ -42,8 +46,8 @@ def row_error(row):
         return "spend_date must be YYYY-MM-DD"
     if not row["network"] or not row["campaign"]:
         return "network and campaign are required"
-    if any(len(row[k]) > 256 for k in ("network", "campaign", "adgroup", "creative")):
-        return "names over 256 characters"
+    if any(len(row.get(k) or "") > 256 for k in ("network", "campaign", "adgroup", "creative", *IDS)):
+        return "names or ids over 256 characters"
     if row["country"] and not re.match(r"^[A-Z]{2}$", row["country"]):
         return "country must be a 2-letter code or empty"
     if not CURRENCY.match(row["currency"]):
@@ -62,8 +66,8 @@ def row_error(row):
 def merge(seed_text, extra_text):
     """Returns (merged CSV text, rows added or replaced, rows skipped)."""
     reader = csv.DictReader(io.StringIO(extra_text))
-    if reader.fieldnames and [f.strip() for f in reader.fieldnames] != FIELDS:
-        print(f"[ad_spend] ignored: header must be {','.join(FIELDS)}", file=sys.stderr)
+    if reader.fieldnames and [f.strip() for f in reader.fieldnames] not in (FIELDS, LEGACY_FIELDS):
+        print(f"[ad_spend] ignored: header must be {','.join(FIELDS)} (the last three columns are optional)", file=sys.stderr)
         return seed_text, 0, 0
     rows = {tuple(r[k] for k in KEY): r for r in csv.DictReader(io.StringIO(seed_text))}
     added = skipped = 0

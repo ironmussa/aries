@@ -166,6 +166,12 @@ def build(broken: bool = False) -> list:
     installs["J1"].emit("install_attribution", at, {"source": "other", "source_detail": "landing_page_utm", "network": "tiktok", "campaign": "spring_promo"})
     installs["J2"].emit("install_attribution", at, {"source": "organic", "network": "google-play", "medium": "organic"})
     installs["J2"].emit("install_attribution", at + timedelta(minutes=1), {"source": "other", "source_detail": "landing_page_utm", "network": "tiktok", "campaign": "spring_promo"})
+    # J3 comes from a Meta ad: Meta's default Play referrer (utm_source apps.facebook.com,
+    # utm_campaign fb4a) with the campaign, ad set and ad the collector decrypted from its
+    # utm_content. The spend for that ad id (seed ad_spend) is under a renamed campaign, so it
+    # matches by id only. J3 then earns 0.03 USD from one rewarded ad.
+    installs["J3"].emit("install_attribution", at, {"source": "play_referrer", "network": "apps.facebook.com", "campaign": "Meta Launch", "campaign_id": "120200000000001", "adgroup": "Broad BR", "adgroup_id": "120200000000002", "creative": "Video M", "creative_id": "120200000000003"})
+    installs["J3"].emit("ad_impression", at + timedelta(minutes=1), {"format": "rewarded", "placement": "rv_offline_x2", "network": "applovin", "revenue": 0.03, "revenue_currency": "USD", "revenue_precision": "estimated"})
     # Late attribution on day 7: I4 (active that day) is attributed; I1 gets a second Play
     # referrer, which loses to its earlier one.
     late = DAY0 + timedelta(days=7, minutes=5)

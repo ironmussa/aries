@@ -56,6 +56,7 @@ Reference other services through Railway's private domains (`<service>.railway.i
 | `ARIES_AUTO_MIGRATE` | `false` |
 | `ARIES_APPS` | Registered apps JSON (see `collector/README.md`) |
 | `ARIES_TRUST_FORWARDED_FOR` | `true` (Railway's edge sets `X-Forwarded-For`) |
+| `ARIES_META_INSTALL_REFERRER_KEYS` | Optional, secret: `app_id=<Meta Install Referrer decryption key>`, to attribute Meta installs to their campaign and ad (see `collector/README.md`) |
 
 **metrics**
 

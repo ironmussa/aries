@@ -184,10 +184,27 @@ describe("playReferrerAttribution", () => {
     expect(playReferrerAttribution(null)).toBeNull();
   });
 
+  it("keeps Meta's encrypted utm_content in the raw referrer, not as a creative", () => {
+    // Made-up payload: the collector decrypts it with the app's key.
+    const content = JSON.stringify({ app: 1234567890, t: 1763579400, source: { data: "ab".repeat(300), nonce: "00".repeat(12) } });
+    const referrer = `utm_source=apps.facebook.com&utm_campaign=fb4a&utm_content=${encodeURIComponent(content)}`;
+    const p = playReferrerAttribution({ available: true, referrer })!;
+    expect(p).toEqual({ source: "play_referrer", network: "apps.facebook.com", campaign: "fb4a", referrer });
+    const short = JSON.stringify({ source: { data: "abcd", nonce: "00" } });
+    expect(playReferrerAttribution({ available: true, referrer: `utm_source=apps.instagram.com&utm_content=${encodeURIComponent(short)}` })!.creative)
+      .toBeUndefined();
+    // Too long as a whole: the utm_* parameters are kept.
+    const long = playReferrerAttribution({ available: true, referrer: `${referrer}&pad=${"p".repeat(2100)}` })!;
+    expect(new URLSearchParams(long.referrer!).get("utm_content")).toBe(content);
+    expect(long.referrer!.length).toBeLessThanOrEqual(2048);
+    expect(new URLSearchParams(long.referrer!).has("pad")).toBe(false);
+  });
+
   it("leaves out raw values over their limits", () => {
     const p = playReferrerAttribution({ available: true, referrer: `utm_source=x&gclid=${"g".repeat(600)}` })!;
     expect(p.click_id).toBeUndefined();
-    expect(playReferrerAttribution({ available: true, referrer: `utm_source=x&pad=${"p".repeat(2100)}` })!.referrer).toBeUndefined();
+    expect(playReferrerAttribution({ available: true, referrer: `utm_source=x&pad=${"p".repeat(2100)}` })!.referrer).toBe("utm_source=x");
+    expect(playReferrerAttribution({ available: true, referrer: `utm_source=x&utm_content=${"p".repeat(2100)}` })!.referrer).toBeUndefined();
   });
 });
 

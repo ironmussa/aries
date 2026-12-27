@@ -25,3 +25,16 @@ func TestRequiredSettings(t *testing.T) {
 		t.Fatal("invalid boolean accepted")
 	}
 }
+
+func TestMetaInstallReferrerKeys(t *testing.T) {
+	base := map[string]string{"ARIES_CLICKHOUSE_URL": "x", "ARIES_APPS": "[]",
+		"ARIES_META_INSTALL_REFERRER_KEYS": "com.example.game=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"}
+	c, err := Load(env(base))
+	if err != nil || len(c.MetaReferrerKeys["com.example.game"]) != 32 {
+		t.Fatalf("got %v %v", c.MetaReferrerKeys, err)
+	}
+	base["ARIES_META_INSTALL_REFERRER_KEYS"] = "com.example.game=0001"
+	if _, err := Load(env(base)); err == nil {
+		t.Fatal("a malformed key was accepted")
+	}
+}

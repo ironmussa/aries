@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+
+	"github.com/argenisleon/aries/collector/internal/metaref"
 )
 
 // Config is the collector configuration.
@@ -19,6 +21,9 @@ type Config struct {
 	GeoIPDB            string
 	GeoHeader          string
 	TrustForwardedFor  bool
+	// MetaReferrerKeys are the apps' Meta Install Referrer decryption keys
+	// (ARIES_META_INSTALL_REFERRER_KEYS, a deployment secret), by app_id.
+	MetaReferrerKeys metaref.Keys
 }
 
 // Load reads the configuration with getenv (os.Getenv in production).
@@ -50,6 +55,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if c.TrustForwardedFor, err = boolEnv(getenv, "ARIES_TRUST_FORWARDED_FOR", false); err != nil {
 		return c, err
+	}
+	if c.MetaReferrerKeys, err = metaref.ParseKeys(getenv("ARIES_META_INSTALL_REFERRER_KEYS")); err != nil {
+		return c, fmt.Errorf("ARIES_META_INSTALL_REFERRER_KEYS: %w", err)
 	}
 	switch {
 	case getenv("ARIES_APPS") != "":

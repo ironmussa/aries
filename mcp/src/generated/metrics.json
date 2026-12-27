@@ -723,19 +723,29 @@
           "description": "The MMP (appsflyer, adjust, ...) when the source is mmp."
         },
         {
-          "name": "network"
+          "name": "network",
+          "description": "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
         },
         {
           "name": "campaign"
         },
         {
-          "name": "campaign_id"
+          "name": "campaign_id",
+          "description": "The network's campaign id, as an MMP reports it or as the collector decrypted it from the Meta Install Referrer."
         },
         {
           "name": "adgroup"
         },
         {
+          "name": "adgroup_id",
+          "description": "The network's ad set or ad group id."
+        },
+        {
           "name": "creative"
+        },
+        {
+          "name": "creative_id",
+          "description": "The network's ad id. Ad spend is matched to installs by it (acquisition_spend_daily)."
         },
         {
           "name": "medium"
@@ -3125,13 +3135,22 @@
           "description": "mmp, play_referrer, other, organic, or unknown when no provider reported the install (never organic)."
         },
         {
-          "name": "network"
+          "name": "network",
+          "description": "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
         },
         {
           "name": "campaign"
         },
         {
           "name": "creative"
+        },
+        {
+          "name": "campaign_id",
+          "description": "The network's campaign id, (none) when the attribution has none."
+        },
+        {
+          "name": "creative_id",
+          "description": "The network's ad id, (none) when the attribution has none."
         },
         {
           "name": "installs",
@@ -3333,7 +3352,7 @@
     },
     {
       "name": "acquisition_spend_daily",
-      "description": "Paid acquisition per day, network, campaign and creative (seeds/ad_spend.csv, ARIES_AD_SPEND_CSV): spend in USD, impressions, clicks and network-reported installs, next to the installs Aries attributed to the same network, campaign and creative (names compared lower-cased) and their D7/D30 revenue. CPI (network) = spend / network installs; IPM = 1000 * network installs / impressions; ROAS Dn = attributed revenue through day n / spend, once day n has ended. Spend whose names match no attribution keeps attributed_installs at 0: read the blended view instead.",
+      "description": "Paid acquisition per day, network, campaign and creative (seeds/ad_spend.csv, ARIES_AD_SPEND_CSV): spend in USD, impressions, clicks and network-reported installs, next to the installs Aries attributed to it and their D7/D30 revenue. A spend row with an ad id (creative_id: the Meta API gives it, and the collector decrypts the same id from the Meta Install Referrer) takes the installs with that ad id on the same day and network; one without takes the installs with the same campaign and creative names (compared lower-cased) whose ad id no spend row of the day claims. Networks are normalized on both sides (Meta is facebook). CPI (network) = spend / network installs; IPM = 1000 * network installs / impressions; ROAS Dn = attributed revenue through day n / spend, once day n has ended. Spend that matches no attribution keeps attributed_installs at 0: read the blended view instead.",
       "columns": [
         {
           "name": "app_id"
@@ -3342,13 +3361,22 @@
           "name": "spend_date"
         },
         {
-          "name": "network"
+          "name": "network",
+          "description": "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
         },
         {
           "name": "campaign"
         },
         {
           "name": "creative"
+        },
+        {
+          "name": "campaign_id",
+          "description": "The network's campaign id, when the spend has one."
+        },
+        {
+          "name": "creative_id",
+          "description": "The network's ad id, when the spend has one; installs are matched by it."
         },
         {
           "name": "spend_usd",

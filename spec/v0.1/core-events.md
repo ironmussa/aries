@@ -229,7 +229,7 @@ Sent **at most once per `source` and `provider`** for an install, as soon as the
 | `referrer` | string, ≤ 2048 chars | no | The provider's raw payload. **Only with ad consent and a `general` audience**; receivers remove it otherwise. |
 | `click_id` | string | no | A click identifier such as `gclid`. **Only with ad consent and a `general` audience**; receivers remove it otherwise. |
 
-`install_attribution` is not consent-exempt. Values are stored as the provider sends them, with no case or spelling normalization.
+`install_attribution` is not consent-exempt. Values are stored as the provider sends them, with no case or spelling normalization. The one exception is a payload that only the receiver can read (the Meta Install Referrer, below).
 
 **Organic.** Use `source` `organic` only when the provider says the install was organic:
 - the Play referrer reads `utm_medium=organic` (usually `utm_source=google-play&utm_medium=organic`);
@@ -240,20 +240,25 @@ When attribution could not be obtained (the referrer service is unavailable, or 
 
 **Mapping.** The same fields for every provider, so a metric never depends on which MMP a studio uses:
 
-| Aries | Play Install Referrer | AppsFlyer conversion data | Adjust attribution |
-|---|---|---|---|
-| `network` | `utm_source` | `media_source` | `network` |
-| `campaign` | `utm_campaign` | `campaign` | `campaign` |
-| `campaign_id` | — | `campaign_id` | — |
-| `adgroup` | `utm_term` | `adset` | `adgroup` |
-| `adgroup_id` | — | `adset_id` | — |
-| `creative` | `utm_content` | `ad` | `creative` |
-| `creative_id` | — | `ad_id` | — |
-| `medium` | `utm_medium` | — | — |
-| `touch_ts` | `referrer_click_timestamp_seconds` × 1000 | `click_time` | `click_time` |
-| `install_begin_ts` | `install_begin_timestamp_seconds` × 1000 | `install_time` | `install_begin_time` |
-| `click_id` | `gclid` | — | — |
-| `referrer` | the whole referrer string | the conversion data as JSON | the attribution as JSON |
+| Aries | Play Install Referrer | Meta Install Referrer (decrypted) | AppsFlyer conversion data | Adjust attribution |
+|---|---|---|---|---|
+| `network` | `utm_source` | `utm_source` (`apps.facebook.com`, `apps.instagram.com`) | `media_source` | `network` |
+| `campaign` | `utm_campaign` | `campaign_group_name` | `campaign` | `campaign` |
+| `campaign_id` | — | `campaign_group_id` | `campaign_id` | — |
+| `adgroup` | `utm_term` | `campaign_name` (the ad set) | `adset` | `adgroup` |
+| `adgroup_id` | — | `campaign_id` (the ad set) | `adset_id` | — |
+| `creative` | `utm_content` | `adgroup_name` (the ad) | `ad` | `creative` |
+| `creative_id` | — | `ad_id` | `ad_id` | — |
+| `medium` | `utm_medium` | — | — | — |
+| `touch_ts` | `referrer_click_timestamp_seconds` × 1000 | as Play | `click_time` | `click_time` |
+| `install_begin_ts` | `install_begin_timestamp_seconds` × 1000 | as Play | `install_time` | `install_begin_time` |
+| `click_id` | `gclid` | — | — | — |
+| `referrer` | the whole referrer string | the whole referrer string | the conversion data as JSON | the attribution as JSON |
+
+**Meta Install Referrer.** For installs from Meta ads, the Play referrer reads `utm_source=apps.facebook.com` (or `apps.instagram.com`) and `utm_campaign=fb4a`. The campaign, ad set and ad are encrypted (AES-256-GCM) in `utm_content`, a JSON object whose `source` holds `data` and `nonce`. The key is the app's *Install Referrer Decryption Key* in Meta's App Dashboard, so it never ships with the game:
+- A producer sends the referrer as usual. It does not report the encrypted `utm_content` as `creative`, and it MAY shorten a referrer over 2048 characters to its `utm_*` parameters.
+- A receiver that holds the app's key MAY decrypt it on ingest, before the ad consent rule removes `referrer`. It then sets `campaign`, `campaign_id`, `adgroup`, `adgroup_id`, `creative` and `creative_id` from the decrypted payload, as in the table above. The payload uses Meta's legacy object names: the campaign group is the campaign, the campaign is the ad set, and the adgroup is the ad.
+- The receiver keeps nothing else from the payload and leaves `network` and `source` as sent. When the payload does not decrypt, it stores the event unchanged.
 
 `touch_type` is `click` for a Play referrer with a click timestamp, and comes from AppsFlyer's `af_click_lookback` or `af_viewthrough_lookback` (or Adjust's click and impression times) otherwise.
 

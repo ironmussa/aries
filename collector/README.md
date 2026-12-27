@@ -26,6 +26,7 @@ All settings are environment variables.
 | `ARIES_GEOIP_DB` | none | Path to a MaxMind-format country database, such as the free [DB-IP IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite) (CC BY 4.0). The Docker image includes it at `/geoip/country.mmdb` (IP geolocation by [DB-IP](https://db-ip.com)) |
 | `ARIES_TRUST_FORWARDED_FOR` | `false` | Use the first `X-Forwarded-For` address for the country lookup. Enable only behind a proxy you control (Railway, a load balancer). |
 | `ARIES_GEO_HEADER` | none | Trust a country header set by an edge proxy, such as `CF-IPCountry` |
+| `ARIES_META_INSTALL_REFERRER_KEYS` | none | **Secret.** The apps' Meta Install Referrer decryption keys, `app_id=<64 hex>` comma-separated (Meta App Dashboard → Settings → Basic → Android → *Install Referrer Decryption Key*). With a key, an `install_attribution` whose `referrer` carries Meta's encrypted `utm_content` (AES-256-GCM) gets its `campaign`, `adgroup` and `creative` and their ids from it: Meta's campaign, ad set and ad. This happens before the raw referrer is removed without ad consent. Nothing else from the payload is kept, and `network` stays as sent. A malformed value stops the collector at start-up. An event that does not decrypt (a rotated key) is stored as sent, and a warning names the app. |
 
 Registered apps:
 
