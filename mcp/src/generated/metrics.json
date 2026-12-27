@@ -411,7 +411,7 @@
         },
         {
           "name": "context_order",
-          "description": "Sorts contexts by the first two numbers in their name (1_2 before 1_3 before 10_1).",
+          "description": "Sorts contexts by the first two numbers in their name (1_2 before 1_3 before 10_1). Empty when the game sets no encounter_key.",
           "metrics": [
             {
               "name": "context_position",

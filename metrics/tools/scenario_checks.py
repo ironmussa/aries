@@ -48,10 +48,10 @@ def main():
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": game_config}, check=True, capture_output=True)
         # The same deployment, now with the current header, lowers idle's telemetry gap threshold to 0.2
-        # (its other settings unchanged).
+        # and sets no encounter_key, so its stalls are per whole context.
         gap_config = ("app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success,"
                       "ad_show_event,ad_failure_event,error_event,attribution_status_event,telemetry_gap_ratio\n"
-                      "com.example.idle,1,stage,,,,,,,,,,0.2\n")
+                      "com.example.idle,1,,,,,,,,,,,0.2\n")
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": gap_config}, check=True, capture_output=True)
         # A row with the full header: the versions game raises its minimum to 2.1.0.
@@ -87,6 +87,12 @@ def main():
             failures += 1
         else:
             print("ok   stall threshold changed to 1: I1 and I2 stalled, recomputed from the same events")
+        order = con.execute("select context_key, context_mode, context_order from aries_metrics.stall_summary where app_id = 'com.example.idle'").fetchall()
+        if len(order) != 1 or not order[0][0].startswith("{") or order[0][1:] != ("(none)", None):
+            print(f"FAIL context without an encounter_key: {order}")
+            failures += 1
+        else:
+            print("ok   context without an encounter_key: no mode and no level order")
         placement = con.execute("select placement_name from aries_metrics.ad_placements_daily where placement = 'main_menu'").fetchall()
         if placement != [("Main menu banner",)]:
             print(f"FAIL deployment catalog: {placement}")
