@@ -37,7 +37,7 @@ export const SPEC_VERSION = "0.1";
 export const DEFAULT_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 export const MAX_EVENT_BYTES = 16 * 1024;
 /** Events a producer may send without analytics consent. */
-export const CONSENT_EXEMPT_EVENTS: readonly string[] = ["session_start", "session_end", "purchase"];
+export const CONSENT_EXEMPT_EVENTS: readonly string[] = ["session_start", "session_pause", "session_end", "purchase"];
 
 export type Consent = EnvelopePrivacy["consent"];
 export type Audience = EnvelopePrivacy["audience"];
@@ -249,12 +249,19 @@ export class Aries {
     const now = this.now();
     const s = this.session;
     if (state === "background") {
+      // visibilitychange and pagehide can both report one move to the background.
+      const wasForeground = s.foregroundSince !== null;
       if (s.foregroundSince !== null) s.foregroundMs += now - s.foregroundSince;
       s.foregroundSince = null;
       s.hiddenAt = now;
       s.lastActivity = now;
       this.saveSession();
-      this.transport.beacon([...this.unsent.values()]);
+      const older = [...this.unsent.values()];
+      const pause = wasForeground ? this.emit("session_pause", { duration_ms: Math.max(0, s.foregroundMs) }) : null;
+      // The beacon's size is limited and the player may never come back: the pause goes first, with
+      // its session's start, without which the metrics layer cannot use it.
+      const isStart = (e: AriesEvent) => e.event_name === "session_start" && e.identity.session_id === s.id;
+      this.transport.beacon(pause ? [pause, ...older.filter(isStart), ...older.filter((e) => !isStart(e))] : older);
       return;
     }
     if (s.hiddenAt !== null && now - s.hiddenAt > this.timeoutMs) {

@@ -58,7 +58,7 @@ By default the fake collector answers every request with `200` and accepts all e
 
 Producer behaviors the vectors rely on:
 - `attempt_start` accepts an optional `context`; `attempt_end` without `duration_ms` measures the time since `attempt_start`.
-- `session_start` and `session_end` are emitted automatically.
+- `session_start`, `session_pause` and `session_end` are emitted automatically.
 
 ## Expectations
 
@@ -99,3 +99,7 @@ Matching rules inside an entry:
 | `019-attribution-after-consent` | Attribution waits for analytics consent, then is sent |
 | `020-attribution-once-per-source` | One `install_attribution` per source and provider, across restarts |
 | `021-attribution-raw-needs-ad-consent` | Raw referrer and click id need ad consent |
+| `022-session-pause-no-return` | Going to the background emits `session_pause` at once |
+| `023-session-pause-accumulates` | Pauses carry the session's accumulated foreground time |
+| `024-session-pause-consent-exempt` | `session_pause` needs no analytics consent |
+| `025-session-pause-then-killed` | `session_end` is still recovered after a pause |

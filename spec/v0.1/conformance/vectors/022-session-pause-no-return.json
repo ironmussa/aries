@@ -1,0 +1,47 @@
+{
+  "name": "022-session-pause-no-return",
+  "description": "Going to the background emits session_pause at once with the foreground time so far: a player who never returns still reports how long they played.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 90000
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 86400000
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 90000
+          }
+        },
+        "properties": {
+          "duration_ms": 90000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      }
+    ]
+  }
+}

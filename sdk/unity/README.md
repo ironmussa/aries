@@ -5,9 +5,9 @@ The Aries v0.1 telemetry producer for Unity (2021.3 LTS and newer). It has **zer
 It handles everything the game should not have to build by hand:
 
 - **Envelope:** RFC 9562 UUIDv7 `event_id`, per-install monotonic `seq`, identity scopes, `state` snapshot, and `privacy` block.
-- **Sessions:** automatic `session_start` and `session_end` hooked into Unity's `OnApplicationPause` and `OnApplicationQuit`, including the 30-minute background timeout and crash recovery on next launch.
+- **Sessions:** automatic `session_start`, `session_pause` (every time the app goes to the background, with the foreground time so far) and `session_end` hooked into Unity's `OnApplicationPause` and `OnApplicationQuit`, including the 30-minute background timeout and crash recovery on next launch.
 - **Attempts & runs:** `attempt_id` and `run_id` are automatically attached while active; an attempt left open by a crash is recovered as `interrupted` on next launch.
-- **Consent & privacy:** without analytics consent only `session_start`, `session_end`, and `purchase` are sent; `device.ad_id` and raw attribution fields (`referrer`, `click_id`) require ad consent and a `general` audience.
+- **Consent & privacy:** without analytics consent only `session_start`, `session_pause`, `session_end`, and `purchase` are sent; `device.ad_id` and raw attribution fields (`referrer`, `click_id`) require ad consent and a `general` audience.
 - **Offline delivery:** events persist to `Application.persistentDataPath/aries/queue.jsonl`, are delivered in gzipped batches of up to 500 events / 1 MB via `UnityWebRequest`, split on HTTP 413, pause 1 hour on HTTP 401, and retry with exponential backoff respecting `Retry-After`.
 
 ## Installation (Unity Package Manager)

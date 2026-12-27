@@ -325,12 +325,15 @@ func TestConsent(t *testing.T) {
 	}
 	attempt := noConsent(baseEvent(t, "attempt_end.idle_timeout"))
 	purchase := noConsent(baseEvent(t, "purchase.server"))
-	rec, res := post(t, h, "/v1/batch", body([]map[string]any{attempt, purchase}))
-	if rec.Code != 200 || res.Accepted != 1 || len(res.Rejected) != 1 || res.Rejected[0].Reason != "consent_not_granted" {
+	pause := noConsent(baseEvent(t, "session_pause.basic"))
+	rec, res := post(t, h, "/v1/batch", body([]map[string]any{attempt, purchase, pause}))
+	if rec.Code != 200 || res.Accepted != 2 || len(res.Rejected) != 1 || res.Rejected[0].Reason != "consent_not_granted" {
 		t.Fatalf("got %d %+v", rec.Code, res)
 	}
-	if _, ok := store.events[purchase["event_id"].(string)]; !ok {
-		t.Fatal("consent-exempt purchase was not stored")
+	for _, ev := range []map[string]any{purchase, pause} {
+		if _, ok := store.events[ev["event_id"].(string)]; !ok {
+			t.Fatalf("consent-exempt %s was not stored", ev["event_name"])
+		}
 	}
 	for _, r := range store.rejected {
 		if r["reason"] == "consent_not_granted" && r["raw"] != "" {

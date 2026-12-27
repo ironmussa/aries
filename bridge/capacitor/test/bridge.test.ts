@@ -134,7 +134,7 @@ describe("createAriesBridge", () => {
     t += 31 * 60_000;
     fake.setState("foreground");
     const names = (await queued(aries, queue)).map((e) => e.event_name);
-    expect(names).toEqual(["session_start", "session_end", "session_start"]);
+    expect(names).toEqual(["session_start", "session_pause", "session_end", "session_start"]);
     await aries.shutdown();
   });
 

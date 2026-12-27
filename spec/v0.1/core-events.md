@@ -6,7 +6,7 @@ Version 0.1 defines 9 genre-agnostic primitives and an optional `tech` module. E
 
 | Primitive | Events |
 |---|---|
-| [Session](#session) | `session_start`, `session_end` |
+| [Session](#session) | `session_start`, `session_pause`, `session_end` |
 | [Attempt](#attempt) | `attempt_start`, `attempt_end` |
 | [Economy](#economy) | `currency_change`, `item_change` |
 | [Ad](#ad) | `ad_offer`, `ad_impression`, `ad_reward` |
@@ -34,6 +34,19 @@ A session is a period of foreground use. It ends when the app has been in the ba
 |---|---|---|---|
 | `first_open` | boolean | yes | `true` only for the first session of an install. There is no separate install event. |
 | `inactivity_timeout_s` | integer ≥ 1 | no | Declares a non-default inactivity timeout in seconds. |
+
+### `session_pause`
+
+Emitted every time the app goes from the foreground to the background, before the operating system can kill it. It is not the end of the session: a player who returns within the inactivity timeout continues the same session, which can have several pauses. Consent-exempt.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `duration_ms` | integer ≥ 0 | yes | Foreground time of the session so far, not since the previous pause. |
+
+- A producer emits one `session_pause` per move to the background, even when the platform signals it more than once.
+- It SHOULD try to deliver the event at once, ahead of older queued events when the delivery is limited in size (such as a browser beacon): it may be the last chance to send anything.
+- `session_end` is emitted as before, whether or not a pause came first.
+- A metrics layer takes a session's length from `session_end`. Without one, it takes the largest `duration_ms` of the session's pauses. It never adds them up, and never reads a pause as the player leaving.
 
 ### `session_end`
 

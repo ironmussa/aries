@@ -8,7 +8,7 @@
 | **Attempt** | One bounded unit of play with a start and an end: a level, match, race, battle or timed round. Recorded by `attempt_start` and `attempt_end`. |
 | **Audience** | Who a game is directed at: `general`, `mixed` (children among others) or `child`. Declared in every event's `privacy` object. |
 | **Consent** | The player's current choices for analytics and advertising, carried in `privacy.consent`. |
-| **Consent-exempt event** | An event a producer may send when analytics consent is not granted: `session_start`, `session_end` and `purchase`. |
+| **Consent-exempt event** | An event a producer may send when analytics consent is not granted: `session_start`, `session_pause`, `session_end` and `purchase`. |
 | **Context** | A small, flat object of game-defined attributes on a core event, in `properties.context`. |
 | **Core event** | One of the events defined by the 9 core primitives in [core-events.md](core-events.md). |
 | **Currency** | Any fungible balance: soft or hard currency, lives, energy. Changes are recorded by `currency_change`. |
@@ -28,7 +28,7 @@
 | **Reference genres** | The genres every core primitive is checked against: match-3/puzzle, idle, roguelike, multiplayer shooter/battle royale, RPG/gacha, racing, narrative/sandbox. |
 | **Run** | Everything a player does between two prestige resets, identified by `run_id`. |
 | **Sequence number (`seq`)** | A per-install counter that increases by 1 for every event created, used to detect lost events. |
-| **Session** | A period of foreground use, ended by 30 minutes in the background by default. |
+| **Session** | A period of foreground use, ended by 30 minutes in the background by default. Shorter stays in the background are pauses (`session_pause`) of the same session. |
 | **Spend tier** | A bucket of a player's cumulative validated spend in USD: `none`, `low`, `mid`, `high`, `top`. |
 | **State snapshot** | The small, fixed `state` object carried by events: entitlements, player level, run number and spend tier. |
 | **Transaction** | A group of economy changes caused by one player action, linked by `transaction_id`. |

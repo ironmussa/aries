@@ -31,6 +31,21 @@
         }
       },
       {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 120000
+          }
+        },
+        "properties": {
+          "duration_ms": 120000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
         "event_name": "session_end",
         "time": {
           "client_ts": {

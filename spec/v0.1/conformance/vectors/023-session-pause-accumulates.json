@@ -1,0 +1,103 @@
+{
+  "name": "023-session-pause-accumulates",
+  "description": "Each move to the background emits a session_pause of the same session with its accumulated foreground time; session_end then reports the same total.",
+  "config": {},
+  "responses": [],
+  "steps": [
+    {
+      "op": "advance",
+      "ms": 60000
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 600000
+    },
+    {
+      "op": "foreground"
+    },
+    {
+      "op": "advance",
+      "ms": 30000
+    },
+    {
+      "op": "background"
+    },
+    {
+      "op": "advance",
+      "ms": 2700000
+    },
+    {
+      "op": "foreground"
+    }
+  ],
+  "expect": {
+    "events": [
+      {
+        "event_name": "session_start",
+        "time": {
+          "client_ts": "$t0"
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 60000
+          }
+        },
+        "properties": {
+          "duration_ms": 60000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_pause",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 690000
+          }
+        },
+        "properties": {
+          "duration_ms": 90000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_end",
+        "time": {
+          "client_ts": {
+            "$offset": "$t0",
+            "ms": 690000
+          }
+        },
+        "properties": {
+          "duration_ms": 90000
+        },
+        "identity": {
+          "session_id": "$s1"
+        }
+      },
+      {
+        "event_name": "session_start",
+        "properties": {
+          "first_open": false
+        },
+        "identity": {
+          "session_id": "$s2"
+        }
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@ Reference for step 5 of [SKILL.md](SKILL.md). Property names and allowed values 
 | Game loaded and playable | `tech` `phase: boot` (`tech.load`) | |
 | Anything else | `custom.<event_name>` | Cleaned parameters; the name stays the game's own. |
 
-Sessions (`session_start`, `session_end`) and `install_attribution` come from the SDK and the bridge: map nothing for them.
+Sessions (`session_start`, `session_pause`, `session_end`) and `install_attribution` come from the SDK and the bridge: map nothing for them.
 
 ## Rules
 
@@ -26,4 +26,4 @@ Sessions (`session_start`, `session_end`) and `install_attribution` come from th
 - **Unavailable means absent.** A value the game cannot read is left out, never sent as `0` or `""`.
 - **Ids, not names.** Send stable codes for items, currencies, placements and products; readable names go in the catalog CSV (step 8). When ids of different kinds overlap, prefix the kind (`guns:14`, `pets:14`).
 - **Context for analysis.** Values worth slicing attempts by (loadout, power level, buffs) go in the attempt's `context`, read once at `attempt_start`.
-- **Consent is the game's.** Gameplay events wait for analytics consent like the existing sink does; the SDK enforces the consent-exempt list (`session_start`, `session_end`, `purchase`).
+- **Consent is the game's.** Gameplay events wait for analytics consent like the existing sink does; the SDK enforces the consent-exempt list (`session_start`, `session_pause`, `session_end`, `purchase`).

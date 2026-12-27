@@ -131,6 +131,9 @@
 - {model: playtime_reach, where: {app_id: com.example.journey, app_version: "1.4.2", minutes: 10}, expect: {reached_first_session: 0, reached_d1: 0}}
 - {model: playtime_reach, where: {app_id: com.example.journey, app_version: "1.5.0", minutes: 1}, expect: {cohort_size: 1, reached_first_session: 1, rate_first_session: 1.0, median_first_session_minutes: 1.2666666666666666}}
 - {model: playtime_sessions, where: {install_id: inst-P3}, expect: {first_session: 1, day_n: 0, seconds: 76.0, estimated: 1}}
+# session_pause: P1's first session has an end, which wins over its pause; P7's second one has only pauses, so the largest counts.
+- {model: playtime_sessions, where: {install_id: inst-P1, first_session: 1}, expect: {seconds: 500.0, estimated: 0}}
+- {model: playtime_sessions, where: {install_id: inst-P7, first_session: 0}, expect: {day_n: 0, seconds: 140.0, estimated: 0}}
 
 # Economy flows on 11-05.
 - {model: economy_flows_daily, where: {currency_id: gold, direction: gain}, expect: {reason: combat, amount: 150.0, changes: 2, players: 2}}
@@ -165,6 +168,7 @@
 # (P1 verified/granted, exits in 20 s; P2 stays 70 s); on 1.5.0 P3 sees an impression (unknown follow-up).
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, app_version: "1.4.2", placement: double_reward}, expect: {format: rewarded, offers_accepted: 2, displays: 2, failures: 1, impressions: 2, rewards_verified: 1, rewards_granted: 1, viewers: 2, exited_60s: 1, stayed_60s: 1, unknown_follow_up: 0}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, app_version: "1.5.0", placement: double_reward}, expect: {format: rewarded, offers_accepted: 0, displays: 1, failures: 1, impressions: 1, rewards_verified: 0, rewards_granted: 0, viewers: 1, exited_60s: 0, stayed_60s: 0, unknown_follow_up: 1}}
+- {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, app_version: "1.6.0", placement: level_end}, expect: {format: interstitial, impressions: 1, exited_60s: 0, stayed_60s: 0, unknown_follow_up: 1}}  # only a session_pause follows it
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: load_failed}, expect: {activity_date: "2026-11-05", placement: double_reward, format: rewarded, error_code: "-1009", failures: 1, players: 1}}
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: not_ready}, expect: {error_code: null, failures: 1, players: 1}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2, activity_date: "2026-11-01"}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}

@@ -218,6 +218,12 @@ export type SessionEndProperties = {
   context?: Context;
 };
 
+/** The app goes to the background; duration is the session's foreground time so far. The session may continue. */
+export type SessionPauseProperties = {
+  duration_ms: number;
+  context?: Context;
+};
+
 /** A new session begins. */
 export type SessionStartProperties = {
   first_open: boolean;
@@ -260,6 +266,7 @@ export interface EventPropertiesMap {
   "onboarding_step": OnboardingStepProperties;
   "purchase": PurchaseProperties;
   "session_end": SessionEndProperties;
+  "session_pause": SessionPauseProperties;
   "session_start": SessionStartProperties;
   "tech.load": TechLoadProperties;
   "tech.performance": TechPerformanceProperties;
@@ -267,7 +274,7 @@ export interface EventPropertiesMap {
 
 export type CoreEventName = keyof EventPropertiesMap;
 export type CustomEventName = `custom.${string}`;
-export const CORE_EVENT_NAMES: readonly CoreEventName[] = ["ad_impression","ad_offer","ad_reward","attempt_end","attempt_start","currency_change","experiment_exposure","install_attribution","item_change","milestone","offer_shown","onboarding_step","purchase","session_end","session_start","tech.load","tech.performance"];
+export const CORE_EVENT_NAMES: readonly CoreEventName[] = ["ad_impression","ad_offer","ad_reward","attempt_end","attempt_start","currency_change","experiment_exposure","install_attribution","item_change","milestone","offer_shown","onboarding_step","purchase","session_end","session_pause","session_start","tech.load","tech.performance"];
 
 /** Any Aries event. */
 export type AriesEvent =

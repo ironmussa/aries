@@ -73,6 +73,9 @@ class Install:
             props["recovered"] = True
         self.emit("session_end", at, props)
 
+    def session_pause(self, at, duration_s):
+        self.emit("session_pause", at, {"duration_ms": duration_s * 1000})
+
     def session(self, day, duration_s=30, first_open=False, recovered=False, hour=0):
         at = DAY0 + timedelta(days=day, hours=hour)
         self.session_start(at, first_open)
@@ -284,6 +287,7 @@ def journey(events: list):
     pick(p[1], 420, 470, level="mine_1_1", mode="mine", weapons=2, campaign_id="weekly_event_t1", campaign_week=1)
     campaign(p[1], 475, "event_goal_complete", campaign_week=1, value=10)
     ad(p[1], 480, rewarded=True)  # the session ends 20 s later: a post-ad exit
+    p[1].session_pause(at(485), 485)  # the ad sends the app to the background: neither the exit nor extra play time
     p[1].session_end(at(500), 500)
     # D1: an instant sweep of a cleared Adventure stage (excluded from pacing).
     p[1].session_start(at(0, day=1))
@@ -378,6 +382,13 @@ def journey(events: list):
     p7.emit("custom.ready_after_consent", at(12, day=2), {"ready": True})
     p7.emit("tech.load", at(14, day=2), {"phase": "boot", "duration_ms": 1500})
     p7.session_end(at(30, day=2), 30)
+    # Its second session never ends: 20 s, a minute away, an ad, then it leaves for good. The last
+    # session_pause gives its foreground time (140 s, not 20 + 140 nor the 200 s on the clock), and is
+    # not activity after the ad.
+    p7.session_start(at(600, day=2))
+    p7.session_pause(at(620, day=2), 20)
+    p7.emit("ad_impression", at(700, day=2), {"format": "interstitial", "placement": "level_end", "network": "applovin"})
+    p7.session_pause(at(800, day=2), 140)
 
 
 def versions(events: list):

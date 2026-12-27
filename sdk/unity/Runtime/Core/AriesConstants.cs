@@ -23,6 +23,7 @@ namespace Aries
         public static readonly string[] ConsentExemptEvents =
         {
             "session_start",
+            "session_pause",
             "session_end",
             "purchase"
         };

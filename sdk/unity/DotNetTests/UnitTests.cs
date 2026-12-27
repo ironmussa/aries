@@ -235,6 +235,46 @@ namespace Aries.Tests
             Assert.Throws<InvalidOperationException>(() => client.SetRunNumber(3));
         }
 
+        [Theory]
+        [InlineData(15000, 1)] // automatic delivery on: sent at once
+        [InlineData(0, 0)]     // automatic delivery off: stays queued
+        public void GoingToTheBackgroundEmitsSessionPauseAndTriesToSendIt(int flushIntervalMs, int expectedRequests)
+        {
+            long clock = 1763580000000L;
+            var queue = new MemoryEventQueue();
+            var lifecycle = new ManualLifecycle();
+            var bodies = new List<string>();
+            var client = new AriesClient(new AriesConfig
+            {
+                Endpoint = "https://collector.test",
+                AppKey = "key",
+                App = new AppInfo { AppId = "com.test", AppVersion = "1.0.0", Store = Store.Steam },
+                Consent = new Consent(false, false), // session_pause is consent-exempt
+                Queue = queue,
+                Lifecycle = lifecycle,
+                Compress = false,
+                FlushIntervalMs = flushIntervalMs,
+                FlushAtEvents = int.MaxValue,
+                NowMs = () => clock,
+                HttpTransport = new DelegateTransport(req =>
+                {
+                    bodies.Add(Encoding.UTF8.GetString(req.Body));
+                    return Task.FromResult(new HttpResponseData { StatusCode = 503 }); // keeps events queued
+                })
+            });
+
+            clock += 42000;
+            lifecycle.SetState(LifecycleState.Background);
+
+            var events = queue.Peek(10);
+            Assert.Equal(2, events.Count);
+            Assert.Equal("session_pause", events[1].EventName);
+            Assert.Equal(42000L, ((Dictionary<string, object>)events[1].RawEnvelope["properties"])["duration_ms"]);
+            Assert.Equal(expectedRequests, bodies.Count);
+            if (expectedRequests > 0) Assert.Contains("session_pause", bodies[0]);
+            client.Shutdown();
+        }
+
         private static AriesEvent MakeDummyEvent(long seq)
         {
             string id = UuidV7.Generate(1763580000000L + seq);
