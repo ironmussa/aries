@@ -8,7 +8,7 @@ namespace Aries
     public static class AriesConstants
     {
         public const string SdkName = "aries-unity";
-        public const string SdkVersion = "0.1.0";
+        public const string SdkVersion = "0.2.0";
         public const string SpecVersion = "0.1";
 
         public const long DefaultSessionTimeoutMs = 30L * 60L * 1000L;

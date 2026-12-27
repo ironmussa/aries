@@ -13,7 +13,7 @@ describe("envelope (event-envelope requirements, producer side)", () => {
       expect(e.spec_version).toBe("0.1");
       expect(e.event_id).toMatch(UUIDV7);
       expect(e.time.client_ts).toBe(r.clock.t);
-      expect(e.app.sdk).toEqual({ name: "aries-js", version: "0.1.0" });
+      expect(e.app.sdk).toEqual({ name: "aries-js", version: "0.2.0" });
     }
     expect(new Set(events.map((e) => e.event_id)).size).toBe(events.length);
     expect(r.warnings).toEqual([]);
