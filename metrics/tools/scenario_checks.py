@@ -8,6 +8,8 @@
 4. A deployment's journey funnel (ARIES_JOURNEY_CSV, merged by docker/merge_journey.py) is
    computed from the same events.
 5. A game's telemetry gap threshold (game_config.telemetry_gap_ratio) changes which days are gaps.
+6. A deployment's version settings (fallback_versions, min_version in ARIES_GAME_CONFIG_CSV, full
+   header) change which new installs version_installs_daily flags.
 """
 
 import os
@@ -52,6 +54,12 @@ def main():
                       "com.example.idle,1,stage,,,,,,,,,,0.2\n")
         subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
                        env={**os.environ, "ARIES_GAME_CONFIG_CSV": gap_config}, check=True, capture_output=True)
+        # A row with the full header: the versions game raises its minimum to 2.1.0.
+        versions_config = ("app_id,stall_attempts,encounter_key,segment_key,pacing_exclude,campaign_key,ad_grant_event,ad_grant_success,"
+                           "ad_show_event,ad_failure_event,error_event,attribution_status_event,telemetry_gap_ratio,fallback_versions,min_version\n"
+                           "com.example.versions,5,,,,,,,,,,,,0.1.0,2.1.0\n")
+        subprocess.run([sys.executable, str(project / "docker" / "merge_game_config.py"), str(project / "seeds" / "game_config.csv")],
+                       env={**os.environ, "ARIES_GAME_CONFIG_CSV": versions_config}, check=True, capture_output=True)
         game_catalog = "app_id,kind,code,display_name\ncom.example.idle,placement,main_menu,Main menu banner\n"
         subprocess.run([sys.executable, str(project / "docker" / "merge_catalog.py"), str(project / "seeds" / "catalog.csv")],
                        env={**os.environ, "ARIES_CATALOG_CSV": game_catalog}, check=True, capture_output=True)
@@ -117,6 +125,15 @@ def main():
             failures += 1
         else:
             print("ok   telemetry gap threshold 0.2 for idle: 11-02 (23% of network installs) is ok; journey keeps 0.5 and its gap")
+        flagged = con.execute("select cast(install_date as varchar), app_version, suspect_reason from aries_metrics.version_installs_daily "
+                              "where app_id = 'com.example.versions' and suspect order by 1, 2").fetchall()
+        want = [("2026-11-05", "2.0.0", "below_minimum"), ("2026-11-09", "2.9.0", "reappeared"), ("2026-11-11", "0.1.0", "fallback"),
+                ("2026-11-12", "1.9.0", "below_minimum"), ("2026-11-12", "2.0.0", "below_minimum")]
+        if flagged != want:
+            print(f"FAIL deployment version settings: {flagged}")
+            failures += 1
+        else:
+            print("ok   deployment version settings: min_version 2.1.0 flags every 2.0.0 install, and 2.9.0 is still a reappearance")
         con.close()
     sys.exit(1 if failures else 0)
 

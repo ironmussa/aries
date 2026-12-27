@@ -17,6 +17,7 @@ How to answer well:
 - Events carry codes; display_names gives readable names for items, currencies, placements and products.
 - Installs whose source is 'unknown' had no attribution reported; they are not organic.
 - If installs look low, check telemetry_gaps_daily (kpi_summary reports it): days when the ad networks report far more installs than Aries saw mean a build is not sending events, so every metric of those days is undercounted.
+- Installs on a suspect app version (version_installs_daily: a fallback version, one below the game's minimum, or an old one reappearing) may belong to a release that does not report its version: mention them when kpi_summary or live_events flags them.
 - Say which dates and game (app_id) a figure covers. Small samples are noisy: mention the count behind a rate.`;
 
 type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -56,6 +57,25 @@ export function telemetryLines(rows: unknown[][] | null): string[] {
   const days = gaps.map((r) => `${String(r[0]).slice(0, 10)} (${r[2]} of ${r[1]}, ${ratio(r[2], r[1])})`).join(", ");
   return [`- **Telemetry gaps on ${gaps.length} of ${plural(judged.length)}**: ${days}. Installs are not reaching Aries on those days (a build not sending events?), so every metric of those days is undercounted; check with live_events. ${total}`];
 }
+
+/** Orders versions as releases (major.minor.patch, suffixes ignored), as version_installs_daily does. */
+export function versionKey(v: string): number {
+  const part = (n: number) => Number(/^[0-9]+/.exec(v.split(".")[n] ?? "")?.[0] ?? 0);
+  return part(0) * 1e8 + Math.min(part(1), 9999) * 1e4 + Math.min(part(2), 9999);
+}
+
+/** Why a version is suspect under a game's settings (game_config), or null. */
+export function suspectVersion(version: string, fallbackVersions: string, minVersion: string): string | null {
+  if (version === "(unknown)" || fallbackVersions.split(";").includes(version)) return "a fallback version (game_config.fallback_versions): the build may not be reporting its own";
+  if (minVersion && versionKey(version) < versionKey(minVersion)) return `below the game's minimum version ${minVersion} (game_config.min_version)`;
+  return null;
+}
+
+const SUSPECT_REASONS: Record<string, (row: unknown[]) => string> = {
+  fallback: () => "a fallback version (the build may not be reporting its own)",
+  below_minimum: () => "below the game's minimum version",
+  reappeared: (r) => (r[5] === null || r[5] === undefined ? "an older version never installed before" : `an older version back after ${r[5]} days without installs`),
+};
 
 const money = (v: unknown) => (Number.isFinite(Number(v)) ? `$${Number(v).toFixed(2)}` : "n/a");
 
@@ -117,7 +137,7 @@ export function createServer(db: QueryRunner): McpServer {
     {
       title: "KPI summary",
       description:
-        "Headline numbers for a game over a date range (UTC, inclusive): installs, average DAU, D1/D7/D30 retention of the cohorts installed in the range, sessions per user, ad and purchase revenue, ARPDAU and payer conversion, and any telemetry gaps (days with far fewer installs in Aries than the ad networks report).",
+        "Headline numbers for a game over a date range (UTC, inclusive): installs, average DAU, D1/D7/D30 retention of the cohorts installed in the range, sessions per user, ad and purchase revenue, ARPDAU and payer conversion, any telemetry gaps (days with far fewer installs in Aries than the ad networks report), and new installs on suspect app versions (fallback, below the minimum, or an old version reappearing).",
       inputSchema: { app_id: APP, from: DATE.describe("First day, YYYY-MM-DD (UTC)"), to: DATE.describe("Last day, YYYY-MM-DD (UTC), inclusive") },
       annotations: { readOnlyHint: true },
     },
@@ -135,6 +155,11 @@ export function createServer(db: QueryRunner): McpServer {
           // Optional: a deployment without ad spend (or built before this table) still gets its summary.
           run(`SELECT spend_date, network_installs, installs, gap_status FROM telemetry_gaps_daily WHERE ${where.replace("%c", "spend_date")} ORDER BY spend_date`, p).catch(() => null),
         ]);
+        // A deployment refreshed before version_installs_daily existed has no such table: no warning then.
+        const suspects = await run(
+          `SELECT install_date, app_version, suspect_reason, installs, latest_version, days_since_previous FROM version_installs_daily WHERE ${where.replace("%c", "install_date")} AND suspect ORDER BY install_date, app_version LIMIT 50`,
+          p,
+        ).catch(() => null);
         const [installs, unattributed] = inst.rows[0] ?? [0, 0];
         const [avgDau, days] = dau.rows[0] ?? [null, 0];
         const [sessions, users] = sess.rows[0] ?? [0, 0];
@@ -153,6 +178,13 @@ export function createServer(db: QueryRunner): McpServer {
           `- Ad revenue: ${money(ads)}; purchase revenue (validated or local): ${money(purchases)}`,
           `- ARPDAU: ${Number(userDays) > 0 ? money((Number(ads) + Number(purchases)) / Number(userDays)) : "n/a"}; payer conversion: ${ratio(payerDays, userDays)} of user-days`,
           ...telemetryLines(gaps?.rows ?? null),
+          ...(suspects?.rows.length
+            ? [
+                `Warning: new installs on suspect app versions (version_installs_daily), possibly a release that does not report its own version:`,
+                ...suspects.rows.map((r) => `- ${r[0]}: ${r[3]} installs on ${r[1]}, ${(SUSPECT_REASONS[String(r[2])] ?? (() => String(r[2])))(r)}${r[4] ? `; latest version ${r[4]}` : ""}`),
+                "A telemetry gap the same day (telemetry_gaps_daily) points to the release behind it.",
+              ]
+            : []),
           "",
           "Ratios are ratios of sums over the range. Retention counts only finished days.",
         ];
@@ -168,7 +200,7 @@ export function createServer(db: QueryRunner): McpServer {
     {
       title: "Live events",
       description:
-        "What a game has sent in the last minutes, read live (seconds old, no wait for the hourly metrics refresh): events by name and app version, when each was last seen, and any rejections by reason. Use it to check that a build or a test device is sending data.",
+        "What a game has sent in the last minutes, read live (seconds old, no wait for the hourly metrics refresh): events by name and app version, when each was last seen, and any rejections by reason. Warns when a version sending is one of the game's fallback versions or below its minimum (game_config). Use it to check that a build or a test device is sending data.",
       inputSchema: {
         app_id: APP,
         minutes: z.number().int().min(1).max(1440).default(15).describe("How far back to look, in minutes (default 15, at most 1440)"),
@@ -181,14 +213,22 @@ export function createServer(db: QueryRunner): McpServer {
       // The counter tables themselves (not the dbt views), so this works before any metrics refresh.
       const scope = "app_id = {app:String} AND minute >= now() - toIntervalMinute({minutes:UInt32})";
       try {
-        const [events, rejected] = await Promise.all([
+        const [events, rejected, config] = await Promise.all([
           run(`SELECT app_version, event_name, sum(events) AS events, max(minute) AS last_seen_utc FROM aries.live_event_counts WHERE ${scope} AND ({version:String} = '' OR app_version = {version:String}) GROUP BY app_version, event_name ORDER BY app_version, events DESC`, p),
           run(`SELECT reason, sum(rejected) AS rejected, max(minute) AS last_seen_utc FROM aries.live_rejection_counts WHERE ${scope} GROUP BY reason ORDER BY rejected DESC`, p),
+          // Older deployments have no version settings in game_config: no warning then.
+          run("SELECT ifNull(fallback_versions, ''), ifNull(min_version, '') FROM game_config WHERE app_id = {app:String} LIMIT 1", { app: app_id }).catch(() => null),
         ]);
         const total = events.rows.reduce((n, r) => n + Number(r[2]), 0);
+        const [fallbacks, minimum] = (config?.rows[0] ?? ["", ""]).map((v) => String(v ?? ""));
+        const warnings = [...new Set(events.rows.map((r) => String(r[0])))].flatMap((v) => {
+          const why = suspectVersion(v, fallbacks!, minimum!);
+          return why ? [`- ${v}: ${why}`] : [];
+        });
         const parts = [
           `**${app_id}**, last ${minutes} minutes${app_version ? `, version ${app_version}` : ""}: ${total} events received.`,
           total ? table(events.columns, events.rows) : "Nothing received in this window. Check that the build has Aries enabled, the collector endpoint and app key, and analytics consent (without it only sessions and purchases are sent).",
+          ...(warnings.length ? [`Warning: suspect app versions are sending:\n${warnings.join("\n")}`] : []),
           rejected.rows.length ? `Rejected by the collector:\n${table(rejected.columns, rejected.rows)}` : "No rejections.",
           "Counts are of arrivals (duplicates not removed); minutes are UTC.",
         ];

@@ -1112,6 +1112,41 @@ models:
       - name: last_date
       - name: refreshed_at
 
+  - name: version_installs_daily
+    description: "New installs per UTC day and the app version they were installed with (installs.app_version), with a warning when the version is suspect: a release that sends a fallback version (for example 0.1.0, when the native bridge returned no version name) or none at all mixes its installs with those of real old versions. suspect_reason: fallback (one of game_config.fallback_versions, or unknown), below_minimum (below game_config.min_version), or reappeared (older, by major.minor.patch, than the latest version first installed on an earlier day, and with no new installs for at least version_reappear_days days, 7 by default, or never before). The latest version leaves out fallback and below-minimum versions. A steady trickle on an older version is not flagged, nor are the versions of an app's first day. To find the version behind a telemetry gap, read it with telemetry_gaps_daily (the same app_id, spend_date = install_date)."
+    columns:
+      - name: app_id
+      - name: install_date
+        meta: {dimension: {type: date}}
+      - name: app_version
+        description: Version of the installs' earliest event.
+      - name: installs
+        description: New installs that day on this version.
+        meta:
+          metrics:
+            version_new_installs: {type: sum, label: New installs, description: "New installs, by the version they were installed with."}
+            suspect_version_installs: {type: sum, label: Installs on suspect versions, description: "New installs on a fallback, below-minimum or reappeared version.", filters: [{suspect: true}]}
+      - name: inferred_installs
+        description: Of them, installs whose first-open event was lost (dated by their earliest event).
+      - name: version_first_install_date
+        description: First day with an install on this version.
+        meta: {dimension: {type: date}}
+      - name: previous_install_date
+        description: The version's previous day with new installs; empty when this is its first.
+        meta: {dimension: {type: date}}
+      - name: days_since_previous
+        description: Days from previous_install_date to install_date; empty on the version's first day.
+      - name: latest_version
+        description: "The app's latest version on that day: the highest major.minor.patch first installed on or before it, leaving out fallback and below-minimum versions."
+      - name: latest_version_since
+        description: First install day of latest_version.
+        meta: {dimension: {type: date}}
+      - name: suspect
+        description: True when suspect_reason is set.
+      - name: suspect_reason
+        description: "fallback, below_minimum or reappeared; empty when the version looks normal."
+      - name: refreshed_at
+
   - name: startup_errors_daily
     description: "Errors a game reports (game_config.error_event, with an error_code) per code, app version and UTC day. Codes boot.<stage>.<reason> are start-up failures, split into stage and reason. Only errors sent with analytics consent arrive: a game that fails before the consent prompt is answered is invisible here, so read it next to the installs whose first session is very short."
     columns:

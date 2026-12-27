@@ -92,3 +92,13 @@
 {% macro contains_text(h, n) %}{{ return(adapter.dispatch('contains_text', 'aries_metrics')(h, n)) }}{% endmacro %}
 {% macro clickhouse__contains_text(h, n) %}(position({{ h }}, {{ n }}) > 0){% endmacro %}
 {% macro default__contains_text(h, n) %}(strpos({{ h }}, {{ n }}) > 0){% endmacro %}
+
+{#- The n-th dot-separated part (1-based) of a version as a number: its leading digits, 0 when
+    it has none ('2.10.0-debug' gives 2, 10, 0). -#}
+{% macro version_part(v, n) %}{{ return(adapter.dispatch('version_part', 'aries_metrics')(v, n)) }}{% endmacro %}
+{% macro clickhouse__version_part(v, n) %}toInt64OrZero(extract(arrayElement(splitByChar('.', ifNull({{ v }}, '')), {{ n }}), '^[0-9]+')){% endmacro %}
+{% macro default__version_part(v, n) %}coalesce(try_cast(regexp_extract(split_part({{ v }}, '.', {{ n }}), '^[0-9]+') AS BIGINT), 0){% endmacro %}
+
+{#- A number that orders versions as releases (major, minor, patch; suffixes ignored), so
+    2.10.0 > 2.9.1 > 2.9. Minor and patch are capped at 9999. -#}
+{% macro version_key(v) %}({{ version_part(v, 1) }} * 100000000 + least({{ version_part(v, 2) }}, 9999) * 10000 + least({{ version_part(v, 3) }}, 9999)){% endmacro %}
