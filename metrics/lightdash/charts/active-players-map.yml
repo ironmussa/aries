@@ -1,11 +1,15 @@
 chartConfig:
   config:
+    backgroundColor: "#FFFFFF"
     colorRange:
       - "#cce3fd"
       - "#84b9f3"
       - "#338ced"
       - "#1757ac"
       - "#0e3d7e"
+    defaultCenterLat: 25
+    defaultCenterLon: 10
+    defaultZoom: 2
     fieldConfig:
       player_days_country_iso3:
         visible: false
@@ -20,6 +24,7 @@ chartConfig:
     locationType: area
     mapType: world
     noDataColor: "#EFEFEF"
+    saveMapExtent: true
     showLegend: true
     tileBackground: none
     valueFieldId: player_days_players_active

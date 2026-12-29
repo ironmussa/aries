@@ -110,7 +110,7 @@ slug: players-by-country
 spaceSlug: aries-starter-dashboards
 tabs: []
 tiles:
-- h: 12
+- h: 11
   properties:
     chartName: Active players by country
     chartSlug: active-players-map
@@ -119,22 +119,10 @@ tiles:
   tabSlug: null
   tileSlug: active-players-map
   type: saved_chart
-  w: 18
+  w: 36
   x: 0
   y: 0
-- h: 12
-  properties:
-    chartName: Installs by country
-    chartSlug: installs-map
-    hideTitle: false
-    title: Installs by country
-  tabSlug: null
-  tileSlug: installs-map
-  type: saved_chart
-  w: 18
-  x: 18
-  y: 0
-- h: 12
+- h: 10
   properties:
     chartName: Players by country
     chartSlug: players-by-country
@@ -145,6 +133,18 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 12
+  y: 11
+- h: 11
+  properties:
+    chartName: Installs by country
+    chartSlug: installs-map
+    hideTitle: false
+    title: Installs by country
+  tabSlug: null
+  tileSlug: installs-map
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 21
 verification: null
 version: 1
