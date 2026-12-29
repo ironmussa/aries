@@ -100,7 +100,9 @@ def main():
         print(f"ok   Lightdash project {project} created with the starter dashboards")
 
         # Send the fixture to the collector.
+        # An app key only accepts its own game's events, and the fixture has several games.
         events = [json.loads(l) for l in FIXTURE.read_text().splitlines() if l.strip()]
+        events = [e for e in events if e["app"]["app_id"] == "com.example.idle"]
         status, res = http("POST", f"{COLLECTOR}/v1/batch", {"sent_at": int(time.time() * 1000), "events": events}, {"X-Aries-App-Key": APP_KEY})
         assert status == 200 and res["accepted"] == len(events), f"collector: {status} {res}"
         print(f"ok   collector accepted {res['accepted']} events")
