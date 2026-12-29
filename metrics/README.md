@@ -8,6 +8,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 |---|---|
 | `installs` | One row per install; `inferred` when the first-open event was lost |
 | `daily_active_users` | DAU: installs with any event on the UTC day |
+| `player_days` | One row per install and active day with its country: active players, installs and D1 retention by country, for any date range |
 | `retention` | D1, D3, D7, D14, D30 by install cohort; empty until the day has ended |
 | `sessions_daily` | Sessions per user; exact median session length (recovered sessions excluded) |
 | `onboarding_funnel` | Share of each cohort that reached each step |
@@ -56,6 +57,7 @@ Every model's description in [`models/core/schema.yml`](models/core/schema.yml) 
 | `journey_steps.csv` | Journey funnels, one row per step condition (see below) |
 | `ad_spend.csv` | Paid acquisition spend per day, network, campaign, ad group, creative and country, in the billing currency. Deployments read it from the Meta and Google Ads APIs on every refresh (see "Ad spend from the networks"), or pass it with `ARIES_AD_SPEND_CSV` or `ARIES_AD_SPEND_FILE`. The seed's example rows (`com.example.*`) are dropped in deployments. `tools/convert_ad_spend.py` converts Meta Ads Manager and Google Ads exports (English or Spanish) into this format. |
 | `campaign_steps.csv` | Live-event steps per game, with the same matching rules as journey funnels (one event per step), and an optional `amount_property` to sum (for example the Diamonds a goal paid). Deployments pass theirs with `ARIES_CAMPAIGN_CSV` or `ARIES_CAMPAIGN_FILE`. |
+| `countries.csv` | ISO 3166-1 countries: two-letter code (events), three-letter code (maps) and English name |
 | `exchange_rates.csv` | Daily USD rates for purchase currencies (USD is always 1). Before every run the job refreshes it with the ECB's reference rates (about 30 currencies, last 400 days), plus the deployment's own rates for other currencies from `ARIES_EXCHANGE_RATES_CSV` or `ARIES_EXCHANGE_RATES_FILE` (`rate_date,currency,usd_rate`). A purchase uses the latest rate on or before its day. Without network the previous rates are kept. |
 
 ## Journey funnels
@@ -139,8 +141,10 @@ the collector decrypts the same ids from the Meta Install Referrer when it has t
 (`ARIES_META_INSTALL_REFERRER_KEYS`, see the collector README). Rows without an ad id (Google
 Ads, or a CSV without the `campaign_id,adgroup_id,creative_id` columns) are matched by campaign
 and creative names, which must match those in `install_attribution`. Networks are normalized on
-both sides: Meta's `apps.facebook.com`, `apps.instagram.com`, `instagram`, `meta`... are all
-`facebook`.
+both sides: Meta's `apps.facebook.com`, `apps.instagram.com`, `apps.whatsapp.com`, `instagram`,
+`meta`... are all `facebook`; `network_app` keeps which of Meta's apps the install came from. An
+install whose ad id is not in the day's spend is matched by ad set id and ad name, when they name
+exactly one ad.
 
 ## Fallback and stale versions
 

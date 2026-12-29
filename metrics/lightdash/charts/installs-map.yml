@@ -1,0 +1,65 @@
+chartConfig:
+  config:
+    colorRange:
+      - "#cce3fd"
+      - "#84b9f3"
+      - "#338ced"
+      - "#1757ac"
+      - "#0e3d7e"
+    fieldConfig:
+      player_days_country_iso3:
+        visible: false
+      player_days_country_name:
+        label: Country
+        visible: true
+      player_days_players_new:
+        label: Installs
+        visible: true
+    geoJsonPropertyKey: ISO3166-1-Alpha-3
+    locationFieldId: player_days_country_iso3
+    locationType: area
+    mapType: world
+    noDataColor: "#EFEFEF"
+    showLegend: true
+    tileBackground: none
+    valueFieldId: player_days_players_new
+  type: map
+contentType: chart
+description: >-
+  Installs whose first day is in the selected days, by country. Installs without a known country are not on the map; the table by country counts them.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - player_days_country_iso3
+    - player_days_country_name
+  exploreName: player_days
+  filters:
+    dimensions:
+      and:
+        - id: known-country
+          operator: notNull
+          target:
+            fieldId: player_days_country_iso3
+          values: []
+      id: known-country-group
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - player_days_players_new
+  sorts:
+    - descending: true
+      fieldId: player_days_players_new
+  tableCalculations: []
+  timezone: project_timezone
+name: Installs by country
+slug: installs-map
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - player_days_country_iso3
+    - player_days_country_name
+    - player_days_players_new
+tableName: player_days
+verification: null
+version: 1

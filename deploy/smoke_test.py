@@ -137,7 +137,7 @@ def main():
                          ["retention_by_attribution_attributed_cohort_installs"])
         by_source = {r["retention_by_attribution_attribution_source"]: float(r["retention_by_attribution_attributed_cohort_installs"])
                      for r in rows if int(r["retention_by_attribution_day_n"]) == 1}
-        want = {"play_referrer": 2, "mmp": 1, "organic": 1, "other": 2, "unknown": 10}
+        want = {"play_referrer": 4, "mmp": 1, "organic": 1, "other": 2, "unknown": 8}
         assert by_source == want, f"installs by attribution through Lightdash: {by_source}, want {want}"
         print("ok   installs by attribution visible through Lightdash")
 
@@ -150,8 +150,8 @@ def main():
 
         _, dashboards = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/dashboards", headers=auth)
         names = [d["name"] for d in dashboards["results"]]
-        assert "Aries overview" in names, names
-        print("ok   'Aries overview' dashboard present")
+        assert "Aries overview" in names and "Players by country" in names, names
+        print("ok   'Aries overview' and 'Players by country' dashboards present")
         _, charts = http("GET", f"{LIGHTDASH}/api/v1/projects/{project}/charts", headers=auth)
         chart_names = [c["name"] for c in charts["results"]]
         assert "Installs and retention by campaign" in chart_names and "Live events" in chart_names, chart_names

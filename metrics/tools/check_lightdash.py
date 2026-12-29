@@ -37,8 +37,7 @@ def chart_fields(chart):
     used += [f["target"]["fieldId"] for f in config.get("conditionalFormattings", [])]
     layout = config.get("layout") or {}
     used += ([layout["xField"]] if layout.get("xField") else []) + list(layout.get("yField", []))
-    if config.get("fieldId"):
-        used.append(config["fieldId"])
+    used += [config[k] for k in ("fieldId", "locationFieldId", "valueFieldId") if config.get(k)]
     return used
 
 
