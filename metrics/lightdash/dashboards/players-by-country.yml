@@ -1,0 +1,150 @@
+contentType: dashboard
+description: Where do players come from, and where do they come back? Active players, installs and
+  D1 retention by country for the selected days, game, version and network.
+filters:
+  dimensions:
+  - disabled: false
+    id: filter-date
+    label: Days
+    operator: inThePast
+    required: false
+    settings:
+      completed: false
+      unitOfTime: days
+    target:
+      fieldId: player_days_activity_date
+      tableName: player_days
+    tileTargets:
+      active-players-map:
+        fieldId: player_days_activity_date
+        tableName: player_days
+      installs-map:
+        fieldId: player_days_activity_date
+        tableName: player_days
+      players-by-country:
+        fieldId: player_days_activity_date
+        tableName: player_days
+    values:
+    - 30
+  - disabled: true
+    id: filter-app-id
+    label: Game (app_id)
+    operator: equals
+    required: false
+    target:
+      fieldId: player_days_app_id
+      tableName: player_days
+    tileTargets:
+      active-players-map:
+        fieldId: player_days_app_id
+        tableName: player_days
+      installs-map:
+        fieldId: player_days_app_id
+        tableName: player_days
+      players-by-country:
+        fieldId: player_days_app_id
+        tableName: player_days
+    values: []
+  - disabled: true
+    id: filter-app-version
+    label: App version
+    operator: equals
+    required: false
+    target:
+      fieldId: player_days_app_version
+      tableName: player_days
+    tileTargets:
+      active-players-map:
+        fieldId: player_days_app_version
+        tableName: player_days
+      installs-map:
+        fieldId: player_days_app_version
+        tableName: player_days
+      players-by-country:
+        fieldId: player_days_app_version
+        tableName: player_days
+    values: []
+  - disabled: true
+    id: filter-network
+    label: Network
+    operator: equals
+    required: false
+    target:
+      fieldId: player_days_network
+      tableName: player_days
+    tileTargets:
+      active-players-map:
+        fieldId: player_days_network
+        tableName: player_days
+      installs-map:
+        fieldId: player_days_network
+        tableName: player_days
+      players-by-country:
+        fieldId: player_days_network
+        tableName: player_days
+    values: []
+  - disabled: true
+    id: filter-network-app
+    label: Network app (Instagram, Facebook)
+    operator: equals
+    required: false
+    target:
+      fieldId: player_days_network_app
+      tableName: player_days
+    tileTargets:
+      active-players-map:
+        fieldId: player_days_network_app
+        tableName: player_days
+      installs-map:
+        fieldId: player_days_network_app
+        tableName: player_days
+      players-by-country:
+        fieldId: player_days_network_app
+        tableName: player_days
+    values: []
+  metrics: []
+  tableCalculations: []
+name: Players by country
+ownerEmail: admin@example.com
+slug: players-by-country
+spaceSlug: aries-starter-dashboards
+tabs: []
+tiles:
+- h: 11
+  properties:
+    chartName: Active players by country
+    chartSlug: active-players-map
+    hideTitle: false
+    title: Active players by country
+  tabSlug: null
+  tileSlug: active-players-map
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 0
+- h: 10
+  properties:
+    chartName: Players by country
+    chartSlug: players-by-country
+    hideTitle: false
+    title: Players by country
+  tabSlug: null
+  tileSlug: players-by-country
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 11
+- h: 11
+  properties:
+    chartName: Installs by country
+    chartSlug: installs-map
+    hideTitle: false
+    title: Installs by country
+  tabSlug: null
+  tileSlug: installs-map
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 21
+verification: null
+version: 1

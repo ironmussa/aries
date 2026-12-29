@@ -53,8 +53,9 @@
 - {model: install_attribution, where: {install_id: inst-I2}, expect: {attribution_source: mmp, provider: appsflyer, network: facebook, campaign: meta_launch}}
 # J3 comes from a Meta ad: its Play referrer network apps.facebook.com is normalized to facebook, and
 # the campaign, ad set and ad ids are the ones the collector decrypted from the Meta Install Referrer.
-- {model: install_attribution, where: {install_id: inst-J3}, expect: {attribution_source: play_referrer, network: facebook, campaign: Meta Launch, campaign_id: "120200000000001", adgroup_id: "120200000000002", creative: Video M, creative_id: "120200000000003"}}
+- {model: install_attribution, where: {install_id: inst-J3}, expect: {attribution_source: play_referrer, network: facebook, network_app: facebook, campaign: Meta Launch, campaign_id: "120200000000001", adgroup_id: "120200000000002", creative: Video M, creative_id: "120200000000003"}}
 - {model: install_attribution, where: {install_id: inst-I3}, expect: {attribution_source: organic, network: google-play, campaign: null}}
+- {model: install_attribution, where: {install_id: inst-J4}, expect: {network: facebook, network_app: instagram, creative_id: "120299999999999"}}
 - {model: install_attribution, where: {install_id: inst-J2}, expect: {attribution_source: other, network: tiktok}}
 - {model: installs, where: {install_id: inst-I4}, expect: {install_date: "2026-11-01", attribution_source: play_referrer, campaign: launch_us}}
 - {model: installs, where: {install_id: inst-I5}, expect: {attribution_source: unknown, network: (none), campaign: (none)}}
@@ -179,7 +180,7 @@
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: mmp}, expect: {installs: 1, retained_d1: 1, retained_d7: 0, revenue_d7: 4.0}}
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: unknown}, expect: {installs: 6, retained_d1: 0, revenue_d7: 0.051}}
 - {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-01", attribution_source: mmp}, expect: {network: facebook, campaign_id: (none), creative_id: (none)}}
-- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-02", attribution_source: play_referrer}, expect: {network: facebook, campaign: Meta Launch, campaign_id: "120200000000001", creative_id: "120200000000003", installs: 1, revenue_d7: 0.03}}
+- {model: acquisition_cohorts, where: {app_id: com.example.idle, cohort_date: "2026-11-02", network_app: facebook}, expect: {network: facebook, campaign: Meta Launch, campaign_id: "120200000000001", creative_id: "120200000000003", installs: 1, revenue_d7: 0.03}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, creative: video_a}, expect: {installs: 1, retained_d1: 1, retained_d7: null, revenue_d7: null}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, app_version: "1.4.2", attribution_source: unknown}, expect: {installs: 3, retained_d1: 1}}
 - {model: acquisition_cohorts, where: {app_id: com.example.journey, app_version: "1.5.0", attribution_source: unknown}, expect: {installs: 1, retained_d1: 0}}
@@ -195,8 +196,9 @@
 - {model: acquisition_spend_daily, where: {app_id: com.example.idle, campaign: launch_us}, expect: {spend_usd: 10.0, network_installs: 3.0, attributed_installs: 2, revenue_d7: 5.04, revenue_d30: null}}
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, network: facebook}, expect: {spend_usd: 2.0, attributed_installs: 0, creative_id: null}}
 # Idle 11-02: 5 USD of Meta spend (network Facebook, normalized) for ad 120200000000003 under a renamed campaign;
-# J3's decrypted referrer has that ad id, so it matches by id: 1 install and its 0.03 USD by D7.
-- {model: acquisition_spend_daily, where: {app_id: com.example.idle, network: facebook}, expect: {spend_date: "2026-11-02", campaign: meta launch br v2, creative: video m v2, campaign_id: "120200000000001", creative_id: "120200000000003", spend_usd: 5.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: 0.03, revenue_d30: null}}
+# J3's decrypted referrer has that ad id, so it matches by id, with its 0.03 USD by D7. J4's ad id is
+# not in the spend, but its ad set id and ad name are: 2 installs.
+- {model: acquisition_spend_daily, where: {app_id: com.example.idle, network: facebook}, expect: {spend_date: "2026-11-02", campaign: meta launch br v2, creative: video m v2, campaign_id: "120200000000001", creative_id: "120200000000003", spend_usd: 5.0, network_installs: 2.0, attributed_installs: 2, revenue_d7: 0.03, revenue_d30: null}}
 - {model: acquisition_spend_daily, where: {app_id: com.example.journey, creative: video_a}, expect: {spend_usd: 4.0, impressions: 1000.0, network_installs: 2.0, attributed_installs: 1, revenue_d7: null}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.idle, spend_date: "2026-11-01"}, expect: {spend_usd: 10.0, installs: 10, revenue_d7: 9.131}}
 - {model: acquisition_blended_daily, where: {app_id: com.example.idle, spend_date: "2026-11-02"}, expect: {spend_usd: 10.0, network_installs: 22.0, installs: 5, revenue_d7: 0.03}}
@@ -244,7 +246,7 @@
 - {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: organic}, expect: {network: google-play, installs: 1}}
 - {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: unknown, install_date: "2026-11-01"}, expect: {network: (none), first_session_length: 2 20-60 s, installs: 6}}
 - {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer, network: google}, expect: {installs: 2}}
-- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer, network: facebook}, expect: {install_date: "2026-11-02", installs: 1}}
+- {model: first_session_diagnostics, where: {app_id: com.example.idle, attribution_source: play_referrer, network: facebook}, expect: {install_date: "2026-11-02", installs: 2}}
 # Rejected events (ClickHouse only): two install_attribution over the referrer limit, one unparsable body.
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: install_attribution}, expect: {reason: schema_violation, app_version: "1.4.2", detail: "/properties/referrer: string longer than 2048", rejected: 2}}
 - {model: rejections_daily, engines: [clickhouse], where: {event_name: (unparsable)}, expect: {reason: invalid_json, rejected: 1}}
@@ -262,3 +264,10 @@
 - {model: version_installs_daily, where: {app_id: com.example.versions, install_date: "2026-11-08", app_version: "2.10.0"}, expect: {suspect: false, latest_version: "2.10.0"}}
 # The journey app's first day brings 1.4.2 and 1.5.0 at once: neither is flagged.
 - {model: version_installs_daily, where: {app_id: com.example.journey, app_version: "1.4.2"}, expect: {install_date: "2026-11-05", installs: 5, inferred_installs: 1, latest_version: "1.5.0", suspect: false}}
+# Players by country: P5 is from Germany; P1 plays again on 11-06, V9's country comes from its second
+# event and V8 never sends one. D1 is empty on later days, and for V9, whose day 1 has not ended.
+- {model: player_days, where: {install_id: inst-P5, activity_date: "2026-11-05"}, expect: {country: DE, country_iso3: DEU, country_name: Germany, app_version: "1.4.2", is_new: true, d1_retained: 0}}
+- {model: player_days, where: {install_id: inst-P1, activity_date: "2026-11-05"}, expect: {country_iso3: COL, country_name: Colombia, network: google, network_app: (none), is_new: true, d1_retained: 1}}
+- {model: player_days, where: {install_id: inst-P1, activity_date: "2026-11-06"}, expect: {is_new: false, d1_retained: null}}
+- {model: player_days, where: {install_id: inst-V9}, expect: {country: CO, country_iso3: COL, is_new: true, d1_retained: null}}
+- {model: player_days, where: {install_id: inst-V8}, expect: {country: (unknown), country_iso3: null, country_name: (unknown), is_new: true}}

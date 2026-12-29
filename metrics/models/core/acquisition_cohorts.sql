@@ -3,14 +3,14 @@
 -- D7/D30 revenue (ads plus purchases from day 0 through day n, as in `cohort_revenue`). Every
 -- day-n value is empty until day n has ended. Ratios (retention, revenue per install) are left to
 -- the metrics, so they stay correct when cohorts are summed. This is the quality side of paid
--- acquisition; spend (CPI, ROAS) needs ad network cost data. campaign_id and creative_id are the
+-- acquisition; spend (CPI, ROAS) needs ad network cost data. campaign_id, adgroup_id and creative_id are the
 -- network's ids ('(none)' when the attribution has none), so spend can be matched by ad id.
 with base as (
     select
         i.app_id as app_id, i.install_id as install_id, i.install_date as install_date, i.app_version as app_version,
-        i.attribution_source as attribution_source, i.network as network, i.campaign as campaign,
+        i.attribution_source as attribution_source, i.network as network, i.network_app as network_app, i.campaign as campaign,
         coalesce(a.creative, '(none)') as creative,
-        coalesce(a.campaign_id, '(none)') as campaign_id, coalesce(a.creative_id, '(none)') as creative_id
+        coalesce(a.campaign_id, '(none)') as campaign_id, coalesce(a.adgroup_id, '(none)') as adgroup_id, coalesce(a.creative_id, '(none)') as creative_id
     from {{ ref('installs') }} i
     left join {{ ref('install_attribution') }} a on a.app_id = i.app_id and a.install_id = i.install_id
 ),
@@ -51,9 +51,11 @@ select
     b.app_version as app_version,
     b.attribution_source as attribution_source,
     b.network as network,
+    b.network_app as network_app,
     b.campaign as campaign,
     b.creative as creative,
     b.campaign_id as campaign_id,
+    b.adgroup_id as adgroup_id,
     b.creative_id as creative_id,
     count(*) as installs,
     case when {{ add_days('b.install_date', 1) }} < {{ as_of_date() }} then sum(r.d1) end as retained_d1,
@@ -65,4 +67,4 @@ select
 from base b
 join returned r on r.app_id = b.app_id and r.install_id = b.install_id
 join earned e on e.app_id = b.app_id and e.install_id = b.install_id
-group by b.app_id, b.install_date, b.app_version, b.attribution_source, b.network, b.campaign, b.creative, b.campaign_id, b.creative_id
+group by b.app_id, b.install_date, b.app_version, b.attribution_source, b.network, b.network_app, b.campaign, b.creative, b.campaign_id, b.adgroup_id, b.creative_id

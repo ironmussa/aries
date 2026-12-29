@@ -7,6 +7,7 @@ select
     {{ json_str('properties', 'source') }} as source,
     {{ json_str('properties', 'provider') }} as provider,
     {{ normalize_network(json_str('properties', 'network')) }} as network,
+    {{ network_app(json_str('properties', 'network')) }} as network_app,
     {{ json_str('properties', 'campaign') }} as campaign,
     {{ json_str('properties', 'campaign_id') }} as campaign_id,
     {{ json_str('properties', 'adgroup') }} as adgroup,

@@ -41,7 +41,7 @@ func referrer(content string) string {
 	return "utm_source=apps.instagram.com&utm_campaign=fb4a&utm_content=" + url.QueryEscape(content)
 }
 
-const decrypted = `{"ad_id":"120200000000003","adgroup_id":"120200000000003","adgroup_name":"Video M",
+const decrypted = `{"ad_id":"120299999999999","adgroup_id":"120200000000003","adgroup_name":"Video M",
 "campaign_id":"120200000000002","campaign_name":"Broad BR","campaign_group_id":"120200000000001",
 "campaign_group_name":"Meta Launch","account_id":"100000000000001","ad_objective_name":"APP_INSTALLS",
 "is_instagram":true,"publisher_platform":"instagram","platform_position":"instagram_stories"}`
@@ -59,12 +59,23 @@ func TestDecryptMapsMetaObjectsToAttribution(t *testing.T) {
 }
 
 func TestDecryptAcceptsNumericIDsAndADoubleEncodedContent(t *testing.T) {
-	c := encrypt(t, testKey, `{"ad_id":120200000000003,"campaign_group_name":"Meta Launch"}`)
+	c := encrypt(t, testKey, `{"adgroup_id":120200000000003,"campaign_group_name":"Meta Launch"}`)
 	a, err := Decrypt(referrer(url.QueryEscape(c)), testKey)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if a.CreativeID != "120200000000003" || a.Campaign != "Meta Launch" || a.AdgroupID != "" {
+		t.Fatalf("got %+v", a)
+	}
+}
+
+// ad_id is not the Marketing API's id of the ad: without adgroup_id there is no creative_id.
+func TestDecryptNeverReportsAdID(t *testing.T) {
+	a, err := Decrypt(referrer(encrypt(t, testKey, `{"ad_id":"120299999999999","adgroup_name":"Video M"}`)), testKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.CreativeID != "" || a.Creative != "Video M" {
 		t.Fatalf("got %+v", a)
 	}
 }
@@ -104,7 +115,7 @@ func TestDecryptFailures(t *testing.T) {
 
 func TestFillOnlyTouchesCampaignFields(t *testing.T) {
 	long := strings.Repeat("x", 300)
-	plain := `{"ad_id":"120200000000003","adgroup_name":"` + long + `","campaign_group_name":"Meta Launch"}`
+	plain := `{"adgroup_id":"120200000000003","adgroup_name":"` + long + `","campaign_group_name":"Meta Launch"}`
 	props := map[string]any{"source": "play_referrer", "network": "apps.instagram.com", "campaign": "fb4a",
 		"creative": "kept when too long", "referrer": referrer(encrypt(t, testKey, plain))}
 	event := map[string]any{"event_name": "install_attribution", "properties": props}

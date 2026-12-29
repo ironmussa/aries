@@ -23,6 +23,7 @@ select
     x.funnel_id as funnel_id,
     i.attribution_source as attribution_source,
     i.network as network,
+    i.network_app as network_app,
     i.campaign as campaign,
     coalesce(a.creative, '(none)') as creative,
     count(*) as cohort_size,
@@ -31,4 +32,4 @@ select
 from per_install x
 join {{ ref('installs') }} i on i.app_id = x.app_id and i.install_id = x.install_id
 left join {{ ref('install_attribution') }} a on a.app_id = x.app_id and a.install_id = x.install_id
-group by x.app_id, x.cohort_date, i.app_version, x.funnel_id, i.attribution_source, i.network, i.campaign, coalesce(a.creative, '(none)')
+group by x.app_id, x.cohort_date, i.app_version, x.funnel_id, i.attribution_source, i.network, i.network_app, i.campaign, coalesce(a.creative, '(none)')

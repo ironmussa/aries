@@ -1,0 +1,42 @@
+chartConfig:
+  config:
+    conditionalFormattings: []
+    showColumnCalculation: false
+  type: table
+contentType: chart
+description: >-
+  Installs, active players and D1 retention by country in the selected days. D1 retention only
+  counts installs whose next day has ended (Installs with D1 known): read it with that count,
+  small countries are noisy. (unknown) means no event carried a country.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+    - player_days_country_name
+  exploreName: player_days
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+    - player_days_players_new
+    - player_days_players_active
+    - player_days_players_d1_cohort
+    - player_days_players_d1_rate
+  sorts:
+    - descending: true
+      fieldId: player_days_players_new
+  tableCalculations: []
+  timezone: project_timezone
+name: Players by country
+slug: players-by-country
+spaceSlug: aries-starter-dashboards
+tableConfig:
+  columnOrder:
+    - player_days_country_name
+    - player_days_players_new
+    - player_days_players_active
+    - player_days_players_d1_cohort
+    - player_days_players_d1_rate
+tableName: player_days
+verification: null
+version: 1

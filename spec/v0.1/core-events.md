@@ -261,7 +261,7 @@ When attribution could not be obtained (the referrer service is unavailable, or 
 | `adgroup` | `utm_term` | `campaign_name` (the ad set) | `adset` | `adgroup` |
 | `adgroup_id` | — | `campaign_id` (the ad set) | `adset_id` | — |
 | `creative` | `utm_content` | `adgroup_name` (the ad) | `ad` | `creative` |
-| `creative_id` | — | `ad_id` | `ad_id` | — |
+| `creative_id` | — | `adgroup_id` (the ad) | `ad_id` | — |
 | `medium` | `utm_medium` | — | — | — |
 | `touch_ts` | `referrer_click_timestamp_seconds` × 1000 | as Play | `click_time` | `click_time` |
 | `install_begin_ts` | `install_begin_timestamp_seconds` × 1000 | as Play | `install_time` | `install_begin_time` |
@@ -270,7 +270,7 @@ When attribution could not be obtained (the referrer service is unavailable, or 
 
 **Meta Install Referrer.** For installs from Meta ads, the Play referrer reads `utm_source=apps.facebook.com` (or `apps.instagram.com`) and `utm_campaign=fb4a`. The campaign, ad set and ad are encrypted (AES-256-GCM) in `utm_content`, a JSON object whose `source` holds `data` and `nonce`. The key is the app's *Install Referrer Decryption Key* in Meta's App Dashboard, so it never ships with the game:
 - A producer sends the referrer as usual. It does not report the encrypted `utm_content` as `creative`, and it MAY shorten a referrer over 2048 characters to its `utm_*` parameters.
-- A receiver that holds the app's key MAY decrypt it on ingest, before the ad consent rule removes `referrer`. It then sets `campaign`, `campaign_id`, `adgroup`, `adgroup_id`, `creative` and `creative_id` from the decrypted payload, as in the table above. The payload uses Meta's legacy object names: the campaign group is the campaign, the campaign is the ad set, and the adgroup is the ad.
+- A receiver that holds the app's key MAY decrypt it on ingest, before the ad consent rule removes `referrer`. It then sets `campaign`, `campaign_id`, `adgroup`, `adgroup_id`, `creative` and `creative_id` from the decrypted payload, as in the table above. The payload uses Meta's legacy object names: the campaign group is the campaign, the campaign is the ad set, and the adgroup is the ad. The payload also has an `ad_id`, which is not the ad's id in Meta's Marketing API: do not use it.
 - The receiver keeps nothing else from the payload and leaves `network` and `source` as sent. When the payload does not decrypt, it stores the event unchanged.
 
 `touch_type` is `click` for a Play referrer with a click timestamp, and comes from AppsFlyer's `af_click_lookback` or `af_viewthrough_lookback` (or Adjust's click and impression times) otherwise.

@@ -20,6 +20,7 @@ select
     source as attribution_source,
     provider,
     network,
+    network_app,
     campaign,
     campaign_id,
     adgroup,

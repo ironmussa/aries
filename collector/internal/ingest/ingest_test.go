@@ -514,7 +514,7 @@ func metaReferrer(t *testing.T, key []byte) string {
 	}
 	gcm, _ := cipher.NewGCM(block)
 	nonce := make([]byte, 12)
-	plain := `{"ad_id":"120200000000003","adgroup_name":"Video M","campaign_id":"120200000000002",` +
+	plain := `{"adgroup_id":"120200000000003","adgroup_name":"Video M","campaign_id":"120200000000002",` +
 		`"campaign_name":"Broad BR","campaign_group_id":"120200000000001","campaign_group_name":"Meta Launch","account_id":"100000000000001"}`
 	content, _ := json.Marshal(map[string]any{"app": 1234567890, "t": 1763579400, "source": map[string]string{
 		"data": hex.EncodeToString(gcm.Seal(nil, nonce, []byte(plain), nil)), "nonce": hex.EncodeToString(nonce)}})

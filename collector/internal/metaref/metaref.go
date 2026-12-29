@@ -9,8 +9,9 @@
 // https://developers.facebook.com/docs/app-ads/meta-install-referrer.
 //
 // The decrypted JSON uses Meta's legacy object names: the campaign group is the Marketing API
-// campaign, the campaign is the ad set and the adgroup is the ad. Only these campaign-level
-// names and ids are kept, mapped to the install_attribution fields.
+// campaign, the campaign is the ad set and the adgroup is the ad. The payload's ad_id is not that
+// ad's id (the Marketing API and Insights do not know it), so it is never read. Only these
+// campaign-level names and ids are kept, mapped to the install_attribution fields.
 package metaref
 
 import (
@@ -125,16 +126,12 @@ func Decrypt(referrer string, key []byte) (Attribution, error) {
 	if err := dec.Decode(&fields); err != nil {
 		return Attribution{}, errors.New("decrypted data is not a JSON object")
 	}
-	str := func(names ...string) string {
-		for _, n := range names {
-			switch v := fields[n].(type) {
-			case string:
-				if s := strings.TrimSpace(v); s != "" {
-					return s
-				}
-			case json.Number:
-				return v.String()
-			}
+	str := func(name string) string {
+		switch v := fields[name].(type) {
+		case string:
+			return strings.TrimSpace(v)
+		case json.Number:
+			return v.String()
 		}
 		return ""
 	}
@@ -144,7 +141,7 @@ func Decrypt(referrer string, key []byte) (Attribution, error) {
 		Adgroup:    str("campaign_name"),
 		AdgroupID:  str("campaign_id"),
 		Creative:   str("adgroup_name"),
-		CreativeID: str("ad_id", "adgroup_id"),
+		CreativeID: str("adgroup_id"),
 	}, nil
 }
 

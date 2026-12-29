@@ -56,7 +56,7 @@ class Install:
             "app": {"app_id": self.app, "app_version": self.version, "store": "google_play", "sdk": {"name": "aries-js", "version": "0.1.0"}},
             "device": {"platform": "android", "runtime": "webview", **self.device},
             "privacy": {"audience": "general", "consent": {"analytics": consent, "ads": False}},
-            "geo": {"country": self.country},
+            "geo": {"country": self.country} if self.country else {},
             "state": {"spend_tier": "none"},
             "properties": props,
         }
@@ -176,6 +176,9 @@ def build(broken: bool = False) -> list:
     # matches by id only. J3 then earns 0.03 USD from one rewarded ad.
     installs["J3"].emit("install_attribution", at, {"source": "play_referrer", "network": "apps.facebook.com", "campaign": "Meta Launch", "campaign_id": "120200000000001", "adgroup": "Broad BR", "adgroup_id": "120200000000002", "creative": "Video M", "creative_id": "120200000000003"})
     installs["J3"].emit("ad_impression", at + timedelta(minutes=1), {"format": "rewarded", "placement": "rv_offline_x2", "network": "applovin", "revenue": 0.03, "revenue_currency": "USD", "revenue_precision": "estimated"})
+    # J4 comes from an ad of the same ad set on Instagram, stored by an older collector: its
+    # creative_id is an id the spend does not have, so it matches by ad set id and ad name.
+    installs["J4"].emit("install_attribution", at, {"source": "play_referrer", "network": "apps.instagram.com", "campaign": "Meta Launch", "campaign_id": "120200000000001", "adgroup": "Broad BR", "adgroup_id": "120200000000002", "creative": "Video M v2", "creative_id": "120299999999999"})
     # Late attribution on day 7: I4 (active that day) is attributed; I1 gets a second Play
     # referrer, which loses to its earlier one.
     late = DAY0 + timedelta(days=7, minutes=5)
@@ -406,7 +409,11 @@ def versions(events: list):
         ("V9", 11, "2.1.0"),                     # 11-12: older than 2.10.0 but installed 5 days ago: a trickle, not flagged
     ]
     for name, day, version in plan:
-        Install(f"inst-{name}", events, VERSIONS_APP, version=version).session(day, 30, first_open=True)
+        # Countries (player_days): V8 never gets one, and V9's first event arrives without it.
+        inst = Install(f"inst-{name}", events, VERSIONS_APP, version=version, country="" if name == "V8" else "CO")
+        inst.session(day, 30, first_open=True)
+        if name == "V9":
+            next(e for e in events if e["identity"]["install_id"] == "inst-V9")["geo"] = {}
 
 
 def main():

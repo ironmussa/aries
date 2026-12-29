@@ -63,10 +63,10 @@ The Meta Install Referrer, from Meta's developer docs ("Understand Facebook App 
    | `adgroup` | `campaign_name` |
    | `adgroup_id` | `campaign_id` |
    | `creative` | `adgroup_name` |
-   | `creative_id` | `ad_id` (or `adgroup_id` when `ad_id` is missing) |
+   | `creative_id` | `adgroup_id` |
 
    - **Caveat.** Meta's docs do not state this mapping. It follows the Graph API naming: the Ad Set reference types its `ads` edge as `Edge<Adgroup>`, and its `campaign` edge links to `ad-campaign-group`.
-   - **Why it is safe.** Matching uses `creative_id`, which is `ad_id` either way, so a wrong guess would only mislabel names, not break the match.
+   - **Correction (2026-12-29).** `creative_id` first came from `ad_id`, and no install matched its spend. With production data, the payload's `campaign_group_id` and `campaign_id` were the Marketing API's campaign and ad set, but its `ad_id` was unknown to the Marketing API and in no Insights row. `ad_id` is no longer read. Installs already stored are matched by ad set id and ad name (decision 6).
    - **Values.** Values over 256 characters are not set (schema `label`). Fields missing from the payload keep what the producer sent. `network` and `source` are never changed.
 
 4. **Network normalization in dbt, not in events.**
@@ -84,6 +84,7 @@ The Meta Install Referrer, from Meta's developer docs ("Understand Facebook App 
    - Spend is grouped by app, day, network, campaign, creative and `creative_id`.
    - **Id match.** A spend row with a `creative_id` takes the cohorts of the same app, day and normalized network with that `creative_id`.
    - **Name match.** A spend row without one takes the cohorts matched by names, as today, except cohorts whose `creative_id` is claimed by an id-matched spend row that day. So no install is counted twice.
+   - **Ad set match.** A cohort whose `creative_id` no spend row claims takes the id of the ad with the same ad set id and name that day, when there is exactly one.
    - `acquisition_cohorts` carries `campaign_id` and `creative_id` (`(none)` when missing). They are 1:1 with the names in practice, so the grain is unchanged for the dashboards.
 
 7. **The bridge.**
@@ -96,7 +97,7 @@ The Meta Install Referrer, from Meta's developer docs ("Understand Facebook App 
   - The SDK sends `referrer` only with ad consent, so those Meta installs get `network` `facebook` and `campaign` `fb4a`, and no campaign or ad.
   - Sending the encrypted payload in a non-raw field would close this gap, because the decrypted values are campaign-level, like `utm_campaign`. But that is a spec and consent decision, left for a follow-up.
   - Meanwhile, the network-level totals (`acquisition_blended_daily`) count them.
-- **[Field mapping not stated by Meta]** Mitigated by matching on `ad_id`. Check it against one real decrypted payload, outside the repo, before trusting the campaign and ad set names.
+- **[Field mapping not stated by Meta]** Mitigated by matching on `adgroup_id`. Check it against one real decrypted payload, outside the repo, before trusting the campaign and ad set names.
 - **[Key rotation]** A rotated key in the Meta dashboard breaks decryption until the variable is updated. The events are still stored, and the collector logs a warning per failed decryption with the app id only.
 - **[Seed header change]**
   - Deployments that pass `ARIES_AD_SPEND_CSV` keep working, because the old header is still accepted.

@@ -30,6 +30,7 @@ select
     -- Attribution (see install_attribution). 'unknown' is not organic: no provider reported it.
     coalesce(a.attribution_source, 'unknown') as attribution_source,
     coalesce(a.network, '(none)') as network,
+    coalesce(a.network_app, '(none)') as network_app,
     coalesce(a.campaign, '(none)') as campaign,
     {{ refreshed_at() }} as refreshed_at
 from per_install p

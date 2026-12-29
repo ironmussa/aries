@@ -26,6 +26,8 @@ models:
         description: "Where the install came from, from install_attribution: mmp, play_referrer, other, organic, or unknown when no provider reported it. unknown is never organic. A late attribution moves an install out of unknown on the next refresh, so the split of the last few days is provisional; install_date never changes."
       - name: network
         description: "Ad network or traffic source of the install's attribution; (none) when not reported."
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, (none) when the network does not say."
       - name: campaign
         description: "Campaign of the install's attribution; (none) when not reported. Names are stored as the provider sends them."
 
@@ -331,7 +333,9 @@ models:
       - name: provider
         description: The MMP (appsflyer, adjust, ...) when the source is mmp.
       - name: network
-        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
+        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, apps.whatsapp.com, instagram, meta, Facebook Ads...) is facebook."
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, empty when the network does not say."
       - name: campaign
       - name: campaign_id
         description: The network's campaign id, as an MMP reports it or as the collector decrypted it from the Meta Install Referrer.
@@ -357,6 +361,8 @@ models:
       - name: attribution_source
         description: mmp, play_referrer, other, organic or unknown.
       - name: network
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, (none) when the network does not say."
       - name: campaign
       - name: day_n
       - name: cohort_size
@@ -377,6 +383,44 @@ models:
               round: 1
               description: "Retained installs / cohort installs for the selected attribution and cohorts. Filter or pivot by day_n."
               sql: "${attributed_retained} / NULLIF(${attributed_cohort_installs}, 0)"
+      - name: refreshed_at
+
+  - name: player_days
+    description: "One row per install and UTC day with at least one event, with the install's country and attribution: active players, installs and D1 retention by country for any date range (an install active on several days counts once). The country is the earliest one known for the install, from its connection; (unknown) when no event carried one."
+    columns:
+      - name: app_id
+      - name: activity_date
+        meta: {dimension: {type: date}}
+      - name: install_id
+        meta:
+          dimension: {hidden: true}
+          metrics:
+            players_active: {type: count_distinct, label: Active players, description: "Distinct installs with any event in the selected days."}
+      - name: app_version
+        description: The install's latest version that day.
+      - name: country
+        description: Two-letter country code (ISO 3166-1), or (unknown).
+      - name: country_iso3
+        description: Three-letter country code (ISO 3166-1), used by the maps; empty when unknown.
+      - name: country_name
+        meta: {dimension: {label: Country}}
+      - name: network
+        description: "The install's attribution network, or (none)."
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, (none) when the network does not say."
+      - name: is_new
+        description: True on the install's first day (installs.install_date).
+        meta:
+          metrics:
+            players_new: {type: sum, sql: "case when ${TABLE}.is_new then 1 else 0 end", label: Installs, description: "Installs whose first day is in the selected days."}
+      - name: d1_retained
+        description: "On the install's first day: 1 when it had a session the next day, 0 when it did not, empty until that day has ended. Empty on other days."
+        meta:
+          dimension: {hidden: true}
+          metrics:
+            players_d1_cohort: {type: count, label: Installs with D1 known}
+            players_d1_retained: {type: sum, label: Came back on D1}
+            players_d1_rate: {type: number, label: D1 retention, format: percent, round: 1, description: "Same definition as retention for day 1: installs that came back the day after, over installs whose day 1 has ended.", sql: "${players_d1_retained} / NULLIF(${players_d1_cohort}, 0)"}
       - name: refreshed_at
 
   - name: revenue_by_attribution
@@ -881,6 +925,8 @@ models:
       - name: attribution_source
         description: "mmp, play_referrer, other, organic, or unknown when no provider reported the install (never organic)."
       - name: network
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, (none) when the network does not say."
       - name: campaign
       - name: creative
         description: Creative of the install's attribution; (none) when not reported.
@@ -1350,11 +1396,15 @@ models:
       - name: attribution_source
         description: "mmp, play_referrer, other, organic, or unknown when no provider reported the install (never organic)."
       - name: network
-        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
+        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, apps.whatsapp.com, instagram, meta, Facebook Ads...) is facebook."
+      - name: network_app
+        description: "The network's own app the install came from: facebook, instagram or whatsapp for Meta, (none) when the network does not say."
       - name: campaign
       - name: creative
       - name: campaign_id
         description: "The network's campaign id, (none) when the attribution has none."
+      - name: adgroup_id
+        description: "The network's ad set or ad group id, (none) when the attribution has none."
       - name: creative_id
         description: "The network's ad id, (none) when the attribution has none."
       - name: installs
@@ -1425,13 +1475,13 @@ models:
       - name: refreshed_at
 
   - name: acquisition_spend_daily
-    description: "Paid acquisition per day, network, campaign and creative (seeds/ad_spend.csv, ARIES_AD_SPEND_CSV): spend in USD, impressions, clicks and network-reported installs, next to the installs Aries attributed to it and their D7/D30 revenue. A spend row with an ad id (creative_id: the Meta API gives it, and the collector decrypts the same id from the Meta Install Referrer) takes the installs with that ad id on the same day and network; one without takes the installs with the same campaign and creative names (compared lower-cased) whose ad id no spend row of the day claims. Networks are normalized on both sides (Meta is facebook). CPI (network) = spend / network installs; IPM = 1000 * network installs / impressions; ROAS Dn = attributed revenue through day n / spend, once day n has ended. Spend that matches no attribution keeps attributed_installs at 0: read the blended view instead."
+    description: "Paid acquisition per day, network, campaign and creative (seeds/ad_spend.csv, ARIES_AD_SPEND_CSV): spend in USD, impressions, clicks and network-reported installs, next to the installs Aries attributed to it and their D7/D30 revenue. A spend row with an ad id (creative_id: the Meta API gives it, and the collector decrypts the same id from the Meta Install Referrer) takes the installs with that ad id on the same day and network; one without takes the installs with the same campaign and creative names (compared lower-cased) whose ad id no spend row of the day claims. An install whose ad id is not in the day's spend is matched by ad set id and ad name when they name exactly one ad. Networks are normalized on both sides (Meta is facebook). CPI (network) = spend / network installs; IPM = 1000 * network installs / impressions; ROAS Dn = attributed revenue through day n / spend, once day n has ended. Spend that matches no attribution keeps attributed_installs at 0: read the blended view instead."
     columns:
       - name: app_id
       - name: spend_date
         meta: {dimension: {type: date}}
       - name: network
-        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, instagram, meta, Facebook Ads...) is facebook."
+        description: "Normalized: lower-cased, and every spelling of Meta traffic (apps.facebook.com, apps.instagram.com, apps.whatsapp.com, instagram, meta, Facebook Ads...) is facebook."
       - name: campaign
       - name: creative
       - name: campaign_id

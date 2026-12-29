@@ -6,6 +6,9 @@
 -- cohorts of that day and network with the same ad id; a spend row without one takes the cohorts
 -- with the same campaign and creative names, compared lower-cased, except those whose ad id a
 -- spend row of the day already claims, so no install is counted twice.
+-- An install whose ad id no spend row of the day claims, but whose ad set id and ad name match
+-- exactly one ad of the day's spend, takes that ad's id first (collectors before December 2026
+-- stored another id from the Meta Install Referrer).
 -- CPI (network) = spend / network installs. IPM = 1000 * network installs / impressions.
 -- ROAS Dn = attributed revenue through day n / spend, once day n has ended. Rows that match no
 -- attribution keep their spend with no attributed installs.
@@ -17,18 +20,38 @@ with spend as (
     from {{ ref('stg_ad_spend') }}
     group by app_id, spend_date, network, campaign, creative, coalesce(creative_id, '')
 ),
-cohorts as (
+raw_cohorts as (
     select app_id, cohort_date, network as match_network, lower(campaign) as match_campaign, lower(creative) as match_creative,
-           creative_id as match_creative_id,
+           adgroup_id as match_adgroup_id, creative_id as raw_creative_id,
            sum(installs) as attributed_installs,
            sum(revenue_d7) as cohort_revenue_d7, sum(revenue_d30) as cohort_revenue_d30
     from {{ ref('acquisition_cohorts') }}
-    group by app_id, cohort_date, network, lower(campaign), lower(creative), creative_id
+    group by app_id, cohort_date, network, lower(campaign), lower(creative), adgroup_id, creative_id
 ),
 claimed as (
     select distinct app_id, spend_date, network, ad_id, 1 as is_claimed
     from spend
     where ad_id <> ''
+),
+adset_ads as (
+    select app_id, spend_date, network, adgroup_id, creative, max(creative_id) as ad_id, 1 as is_known
+    from {{ ref('stg_ad_spend') }}
+    where adgroup_id is not null and creative_id is not null
+    group by app_id, spend_date, network, adgroup_id, creative
+    having count(distinct creative_id) = 1
+),
+cohorts as (
+    select r.app_id as app_id, r.cohort_date as cohort_date, r.match_network as match_network,
+           r.match_campaign as match_campaign, r.match_creative as match_creative,
+           case when coalesce(k.is_claimed, 0) = 0 and coalesce(g.is_known, 0) = 1 then g.ad_id else r.raw_creative_id end as match_creative_id,
+           r.attributed_installs as attributed_installs, r.cohort_revenue_d7 as cohort_revenue_d7, r.cohort_revenue_d30 as cohort_revenue_d30
+    from raw_cohorts r
+    left join claimed k
+        on k.app_id = r.app_id and k.spend_date = r.cohort_date and k.network = r.match_network
+        and k.ad_id = r.raw_creative_id
+    left join adset_ads g
+        on g.app_id = r.app_id and g.spend_date = r.cohort_date and g.network = r.match_network
+        and g.adgroup_id = r.match_adgroup_id and g.creative = r.match_creative
 ),
 matched as (
     select s.app_id as app_id, s.spend_date as spend_date, s.network as network, s.campaign as campaign,
