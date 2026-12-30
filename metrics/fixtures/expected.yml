@@ -173,6 +173,12 @@
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.journey, app_version: "1.6.0", placement: level_end}, expect: {format: interstitial, impressions: 1, exited_60s: 0, stayed_60s: 0, unknown_follow_up: 1}}  # only a session_pause follows it
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: load_failed}, expect: {activity_date: "2026-11-05", placement: double_reward, format: rewarded, error_code: "-1009", failures: 1, players: 1}}
 - {model: ad_failures_daily, where: {app_id: com.example.journey, failure_reason: not_ready}, expect: {error_code: null, failures: 1, players: 1}}
+
+# Failures by player: the key is a hash, not the install id. P2 (Colombia, SM-A556E) accepts 1 offer, fails once and
+# then sees an ad; P3 fails without an offer; P7 accepts 2 of 3 offers and fails 3 times, twice max_unreachable.
+- {model: ad_failures_by_player_daily, where: {app_id: com.example.journey, player_key: "64a1e7ff41a0cad7"}, expect: {activity_date: "2026-11-05", app_version: "1.4.2", country: CO, device_model: SM-A556E, format: rewarded, requests: 1, displays: 1, failures: 1, unreachable_failures: 0, offline_failures: 0, timeout_failures: 0}}
+- {model: ad_failures_by_player_daily, where: {app_id: com.example.journey, app_version: "1.5.0"}, expect: {player_key: "0aa7547d17b1b5be", requests: 0, displays: 1, failures: 1}}
+- {model: ad_failures_by_player_daily, where: {app_id: com.example.journey, app_version: "1.6.0"}, expect: {player_key: "3f209ddbc3ccaba7", activity_date: "2026-11-07", requests: 2, displays: 0, failures: 3, unreachable_failures: 2, offline_failures: 0, timeout_failures: 1}}
 - {model: ad_placement_funnel_daily, where: {app_id: com.example.idle, placement: rv_offline_x2, activity_date: "2026-11-01"}, expect: {impressions: 9, offers_accepted: 0, rewards_granted: 0}}
 
 # Acquisition cohorts (same definitions as retention and cohort_revenue, by creative too).

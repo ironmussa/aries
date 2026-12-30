@@ -17,6 +17,7 @@ A dbt package that computes the canonical Aries metrics from raw events. The sam
 | `ads_daily`, `ad_placements_daily` | Impressions per user, ad revenue, per placement |
 | `ad_placement_funnel_daily` | Per placement: accepted offers, ads displayed and failed requests (when the game names them), impressions, verified rewards, rewards the game confirmed it gave (delivery rate), and post-ad exits (session ended within 60 s; unknown follow-ups apart) |
 | `ad_failures_daily` | Failed ad requests by placement, reason and the ad network's error code (`game_config.ad_failure_event`) |
+| `ad_failures_by_player_daily` | Ad requests, displays and failures per anonymized player, country and device model: whether `max_unreachable` and other failures concentrate in a few players, countries or phones |
 | `offer_conversion_daily` | Real-money offers (`offer_shown`): viewers, buyers within 24 h, conversion and revenue per offer |
 | `ad_fatigue` | Next-day churn by number of rewarded and interstitial impressions |
 | `revenue_daily` | Ad and purchase revenue (USD), ARPDAU, payer conversion; `*_server` columns for server-validated purchases only |
