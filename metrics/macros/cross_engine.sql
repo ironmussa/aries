@@ -112,3 +112,9 @@
 {% macro number_in(s, n) %}{{ return(adapter.dispatch('number_in', 'aries_metrics')(s, n)) }}{% endmacro %}
 {% macro clickhouse__number_in(s, n) %}coalesce(toFloat64OrNull(arrayElement(extractAll({{ s }}, '[0-9]+'), {{ n }})), 0){% endmacro %}
 {% macro default__number_in(s, n) %}coalesce(TRY_CAST(regexp_extract_all({{ s }}, '[0-9]+')[{{ n }}] AS DOUBLE), 0){% endmacro %}
+
+{#- A one-way key for an install (16 hex digits), the same on both engines, for tables that need to
+    count or follow players without showing their install id. -#}
+{% macro player_key(app_id, install_id) %}{{ return(adapter.dispatch('player_key', 'aries_metrics')(app_id, install_id)) }}{% endmacro %}
+{% macro clickhouse__player_key(app_id, install_id) %}substring(lower(hex(MD5(concat({{ app_id }}, ':', {{ install_id }})))), 1, 16){% endmacro %}
+{% macro default__player_key(app_id, install_id) %}substring(md5(concat({{ app_id }}, ':', {{ install_id }})), 1, 16){% endmacro %}

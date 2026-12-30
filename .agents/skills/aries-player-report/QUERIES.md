@@ -137,6 +137,11 @@ from aries_metrics.ad_fatigue where app_id = 'APP' group by k order by k;
 select placement, format, failure_reason, error_code, sum(failures) as n_failures  -- why accepted offers did not become displays (game_config.ad_failure_event)
 from aries_metrics.ad_failures_daily where app_id = 'APP'
 group by placement, format, failure_reason, error_code order by n_failures desc limit 20;
+
+select country, device_model, uniqExact(player_key) as players, sum(requests) as n_requests,  -- where failures concentrate; read rates next to n_requests
+       sum(unreachable_failures) as unreachable, sum(unreachable_failures) / nullIf(sum(requests), 0) as unreachable_rate
+from aries_metrics.ad_failures_by_player_daily where app_id = 'APP' and format = 'rewarded'
+group by country, device_model order by unreachable desc limit 20;
 ```
 
 Read the ad funnel in order: accepted → displays → paid impressions → verified rewards → granted. Offers without displays are an availability problem (see the failure reasons); displays without paid impressions are a reporting gap (the revenue callback), not lost ads. With `displays` all 0 the game does not send `ad_show_event`: compare offers with impressions only, and say the gap cannot be split.

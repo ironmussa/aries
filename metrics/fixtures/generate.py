@@ -384,6 +384,12 @@ def journey(events: list):
     p7.session_start(at(0, day=2), first_open=True, consent=False)  # consent-exempt, sent before the prompt
     p7.emit("custom.ready_after_consent", at(12, day=2), {"ready": True})
     p7.emit("tech.load", at(14, day=2), {"phase": "boot", "duration_ms": 1500})
+    # It accepts two rewarded offers and declines one; the ad network cannot be reached for the first
+    # (and again on a second tap) and the second times out: 2 requests, 3 failures, nothing shown.
+    for s, accepted in ((16, True), (22, True), (26, False)):
+        p7.emit("ad_offer", at(s, day=2), {"placement": "double_reward", "format": "rewarded", "accepted": accepted})
+    for s, reason in ((17, "max_unreachable"), (18, "max_unreachable"), (24, "load_timeout")):
+        p7.emit("custom.ad_failure", at(s, day=2), {"placement": "double_reward", "ad_format": "rewarded", "failure_reason": reason, "error_code": -1000})
     p7.session_end(at(30, day=2), 30)
     # Its second session never ends: 20 s, a minute away, an ad, then it leaves for good. The last
     # session_pause gives its foreground time (140 s, not 20 + 140 nor the 200 s on the clock), and is
