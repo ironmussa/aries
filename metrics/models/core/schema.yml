@@ -1409,6 +1409,7 @@ models:
         meta:
           metrics:
             adplayer_requests: {type: sum, label: Ad requests}
+            adplayer_rewarded_requests: {type: sum, hidden: true, label: Rewarded requests, sql: "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.requests ELSE 0 END"}
       - name: displays
         description: Ads confirmed on screen (game_config.ad_show_event).
         meta:
@@ -1419,13 +1420,15 @@ models:
         meta:
           metrics:
             adplayer_failures: {type: sum, label: Failures (any reason)}
-            adplayer_failure_rate: {type: number, label: Failure rate (any reason), format: percent, sql: "${adplayer_failures} / NULLIF(${adplayer_requests}, 0)"}
+            adplayer_rewarded_failures: {type: sum, hidden: true, label: Rewarded failures, sql: "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.failures ELSE 0 END"}
+            adplayer_failure_rate: {type: number, label: Rewarded failure rate (any reason), format: percent, sql: "${adplayer_rewarded_failures} / NULLIF(${adplayer_rewarded_requests}, 0)", description: "Rewarded failures over rewarded requests. Other formats are left out: they have no requests."}
       - name: unreachable_failures
         description: "Failures with reason max_unreachable: the device was online, but the request to the ad network failed."
         meta:
           metrics:
             adplayer_unreachable: {type: sum, label: max_unreachable failures}
-            adplayer_unreachable_rate: {type: number, label: max_unreachable rate, format: percent, sql: "${adplayer_unreachable} / NULLIF(${adplayer_requests}, 0)", description: "max_unreachable failures over ad requests."}
+            adplayer_rewarded_unreachable: {type: sum, hidden: true, label: Rewarded max_unreachable failures, sql: "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.unreachable_failures ELSE 0 END"}
+            adplayer_unreachable_rate: {type: number, label: Rewarded max_unreachable rate, format: percent, sql: "${adplayer_rewarded_unreachable} / NULLIF(${adplayer_rewarded_requests}, 0)", description: "Rewarded max_unreachable failures over rewarded requests. Other formats are left out: they have no requests."}
       - name: offline_failures
         description: Failures with reason offline or no_internet.
         meta:

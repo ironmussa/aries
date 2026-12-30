@@ -3352,6 +3352,12 @@
               "name": "adplayer_requests",
               "type": "sum",
               "label": "Ad requests"
+            },
+            {
+              "name": "adplayer_rewarded_requests",
+              "type": "sum",
+              "label": "Rewarded requests",
+              "sql": "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.requests ELSE 0 END"
             }
           ]
         },
@@ -3376,10 +3382,17 @@
               "label": "Failures (any reason)"
             },
             {
+              "name": "adplayer_rewarded_failures",
+              "type": "sum",
+              "label": "Rewarded failures",
+              "sql": "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.failures ELSE 0 END"
+            },
+            {
               "name": "adplayer_failure_rate",
               "type": "number",
-              "label": "Failure rate (any reason)",
-              "sql": "${adplayer_failures} / NULLIF(${adplayer_requests}, 0)"
+              "label": "Rewarded failure rate (any reason)",
+              "description": "Rewarded failures over rewarded requests. Other formats are left out: they have no requests.",
+              "sql": "${adplayer_rewarded_failures} / NULLIF(${adplayer_rewarded_requests}, 0)"
             }
           ]
         },
@@ -3393,11 +3406,17 @@
               "label": "max_unreachable failures"
             },
             {
+              "name": "adplayer_rewarded_unreachable",
+              "type": "sum",
+              "label": "Rewarded max_unreachable failures",
+              "sql": "CASE WHEN ${TABLE}.format = 'rewarded' THEN ${TABLE}.unreachable_failures ELSE 0 END"
+            },
+            {
               "name": "adplayer_unreachable_rate",
               "type": "number",
-              "label": "max_unreachable rate",
-              "description": "max_unreachable failures over ad requests.",
-              "sql": "${adplayer_unreachable} / NULLIF(${adplayer_requests}, 0)"
+              "label": "Rewarded max_unreachable rate",
+              "description": "Rewarded max_unreachable failures over rewarded requests. Other formats are left out: they have no requests.",
+              "sql": "${adplayer_rewarded_unreachable} / NULLIF(${adplayer_rewarded_requests}, 0)"
             }
           ]
         },
